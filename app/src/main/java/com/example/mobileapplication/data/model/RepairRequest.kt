@@ -17,7 +17,7 @@ import java.time.LocalDate
  * @property appointmentPreference When the resident would prefer a repair visit.
  * @property createdDate The date the request was made.
  * @property status How far the repair has progressed (demonstration value only).
- * @property imageUri An optional photo of the problem. It is null until photo support is added.
+ * @property photoUris Optional photos of the problem (up to [MAX_REPAIR_PHOTOS]), as URIs of files in app storage.
  * @property isSample True for the built-in demonstration requests, so screens can label them as sample data.
  */
 data class RepairRequest(
@@ -28,9 +28,12 @@ data class RepairRequest(
     val appointmentPreference: AppointmentPreference,
     val createdDate: LocalDate,
     val status: RepairStatus,
-    val imageUri: String? = null,
+    val photoUris: List<String> = emptyList(),
     val isSample: Boolean = false
 )
+
+/** The most photos a resident can add to one repair request. */
+const val MAX_REPAIR_PHOTOS = 3
 
 /**
  * The rooms a resident can choose from on the repair form.

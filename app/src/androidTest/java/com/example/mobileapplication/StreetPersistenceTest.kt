@@ -18,7 +18,7 @@ import java.util.UUID
 class StreetPersistenceTest {
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun open(name: String) = Room.databaseBuilder(context, AppDatabase::class.java, name)
-        .addMigrations(AppDatabase.MIGRATION_1_2).build()
+        .addMigrations(*AppDatabase.ALL_MIGRATIONS).build()
 
     @Test fun reportsAndPhotoReferencesSurviveDatabaseReopen() = runBlocking {
         val name = "street-test-${UUID.randomUUID()}.db"
