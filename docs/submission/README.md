@@ -15,12 +15,14 @@ The student number is held only in the local generated report/package. Group ID 
 
 ## Ownership
 
-Omar: Admin/Staff dashboard, Parking and Streets. Mohammad: Home dashboard, Profile, Housing and Clean Air Zone. Shared work covers navigation integration, common components, testing and assessment deliverables. The agent-created Home/Profile implementation has been removed; Home is back to its pre-existing placeholder and the full Profile dashboard is not implemented. Admin is reached through Profile → Admin dashboard; Profile is only a navigation placeholder.
+Omar: Admin/Staff features (Reports, Map, Analytics, Parking editing), Parking and Streets. Mohammad: Home dashboard, Profile, Login and roles, the admin section shell and its Repairs tab, Housing (repairs and rent) and Clean Air Zone. Shared work covers navigation integration, common components, testing and assessment deliverables.
+
+**Current app (2 December 2026):** the full Home dashboard and Profile are on `main` (PR #8). The app opens on Login with guest, resident and admin demo accounts. An admin gets a separate admin section with its own bottom tabs (Reports, Repairs, Parking, Analytics, Account) (PR #10). Earlier statements that Home/Profile were removed or are placeholders, and that Admin is reached through Profile → Admin dashboard, describe 25 November and are superseded.
 
 ## Prepared material
 
-- `Contribution_Mini_Report.docx`: corrected contribution/environment record for both members to review and sign. This supersedes the earlier `Contribution_Mini_Report_Review.docx`. Home/Profile is assigned to Mohammad and Admin to Omar; no signature, authorship or peer approval is fabricated.
-- `Design_Document_Review.docx`: review copy of the existing design draft, with named owners, corrected implementation choices, approved mockups and implementation changes distinguished from the original proposal. The original Desktop document is preserved.
+- `Contribution_Mini_Report.docx`: contribution/environment record for both members to review and sign. **Must be regenerated before signing:** the 25 November draft says Home/Profile are not implemented, which is no longer true. This supersedes the earlier `Contribution_Mini_Report_Review.docx`. Home/Profile is assigned to Mohammad and Admin to Omar; no signature, authorship or peer approval is fabricated.
+- `Design_Document_Review.docx`: review copy of the existing design draft (**needs updating** for the Home dashboard, Profile, Login and admin section added after 25 November), with named owners, corrected implementation choices, approved mockups and implementation changes distinguished from the original proposal. The original Desktop document is preserved.
 - [Omar walkthrough](omar-walkthrough.md): timed code/UI explanation and rehearsal questions.
 - [Final verification](../evidence/finalization/README.md): actual test results and screenshot evidence.
 - `tools/package-submission.ps1`: creates the review ZIP from tracked project files and the documents, excluding local caches, credentials and build directories.
@@ -33,8 +35,9 @@ After reviewing the documents, run `tools/package-submission.ps1 -GroupId YOUR_G
 
 - Confirm Group ID and Mohammad's student number; review the design and contribution text together.
 - Both members sign the mini report and supply the final video or accessible link.
-- Mohammad resolves/accepts his existing Housing photo gap; Omar's work does not claim it is implemented.
-- PR #7 is merged into `main` at `c7f48b3`; post-merge local build/unit/lint checks pass. Record human peer review separately; no approval is inferred from the requested merge.
+- Mohammad's Housing repair Photos step still says "coming soon"; it is either implemented or stated as a known limitation.
+- All feature work is merged into `main` (latest: PR #10, 1 December 2026). Reviews are recorded in `contributions.md`.
+- Update the design document and regenerate the mini report for the final app (see above).
 - Check Blackboard for any later assessment announcements before uploading individually.
 
 ## Use of AI

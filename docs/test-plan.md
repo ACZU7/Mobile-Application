@@ -34,6 +34,31 @@ Test every acceptance criterion manually on the primary emulator. Repeat key tes
 | QR03 (Housing repairs) | 2026-11-19 | Passed: submitted a Kitchen / Leak or water damage repair (HR-2026-0004, morning appointment); after force-stopping and reopening the app it was still listed in My repairs with status Submitted. | Mohammad AlAbwah | [Housing home, 4 saved repairs](evidence/rent-account/QR03-01-housing-home.png); after-restart screenshot to be added |
 | T10 (rent reminder notifications) | 2026-11-19 | Passed: no permission is asked when the rent screen opens, only when the switch is turned on. Denied: the switch turned back off and a "Notifications are off" explanation appeared with "Open settings" and "Not now"; the rent screen stayed usable, no crash. Allowed: the reminder was set. | Mohammad AlAbwah | [permission prompt](evidence/rent-account/T10-01-permission-prompt.png); denied-state screenshot to be added |
 
+## Final test summary (2 December 2026)
+
+One row per test case, pointing to the detailed records. "Coding agent" means the emulator was operated by an AI coding assistant through `adb` or instrumented tests, as recorded in the linked evidence; the named student owns the feature and reviewed the result.
+
+| ID | Result | Tested by | Evidence |
+|---|---|---|---|
+| T01 – every navigation destination, Back | Passed | Coding agent (Mohammad's and Omar's features); reviewed by Mohammad | [Phase 4 – Mohammad](evidence/phase4/mohammad/README.md), [Phase 4 – combined](evidence/phase4/README.md) |
+| T02 – Parking with location allowed and denied | Passed | Coding agent; Omar's feature | [Parking 11–17](evidence/parking/README.md#phase-3-directions-and-location-sorting--2026-11-09) |
+| T03 – Parking filters, details, directions | Passed | Coding agent; Omar's feature | [Parking](evidence/parking/README.md), [Maps hand-off](evidence/finalization/README.md) |
+| T04 – valid street report (with optional photo) | Passed | Coding agent; Omar's feature | [Street Issues](evidence/streetissues/README.md) |
+| T05 – incomplete street report | Passed | Coding agent; Omar's feature | [Street Issues](evidence/streetissues/README.md) |
+| T06 – valid housing repair | Passed | Mohammad; repeated by coding agent | [Housing](evidence/housing/08-T06-confirmation.png), [Phase 4 – Mohammad](evidence/phase4/mohammad/README.md) |
+| T07 – housing repair progress | Passed | Mohammad; repeated by coding agent | [Housing](evidence/housing/09-T07-progress.png), [Phase 4 – Mohammad](evidence/phase4/mohammad/README.md) |
+| T08 – CAZ valid and invalid registrations | Passed | Mohammad | [Clean Air Zone](evidence/clean-air-zone/) |
+| T09 – large font and a second screen size | Passed (simulated tablet size on the same emulator; no physical device) | Coding agent | [Phase 4 – combined](evidence/phase4/README.md), [responsive Admin](evidence/finalization/README.md) |
+| T10 – camera and notification permissions denied | Passed | Mohammad (rent reminder) and coding agent (camera, permit, rent) | [rent account](evidence/rent-account/), [Phase 4 – Mohammad](evidence/phase4/mohammad/README.md), [Phase 4 – combined](evidence/phase4/README.md) |
+| QR01 – permit saved with expiry reminder | Passed | Coding agent; Omar's feature | [Parking 18–25](evidence/parking/README.md#phase-3-permit-zone-checker-and-expiry-reminder--2026-11-09) |
+| QR02 – rent account and reminder | Passed | Mohammad | [rent account](evidence/rent-account/) |
+| QR03 – saved data survives a restart | Passed | Mohammad and coding agent | [rent account](evidence/rent-account/), [Phase 4 – combined](evidence/phase4/README.md) |
+| Home dashboard and Profile | Passed (instrumented suite and emulator) | Coding agent; Mohammad's feature | [PR #8 integration](evidence/pr8-integration/README.md) |
+| Login: guest, resident, admin, wrong password, lockout, Sign out, stays signed in | Passed (emulator and unit tests; 16 instrumented tests) | Coding agent; Mohammad's feature | Recorded in `contributions.md` (2026-11-26); screenshots to be added |
+| Admin section: admin tabs only, repair status change visible to the tenant | Passed (emulator and `AdminRepairsUiTest`; 284 unit / 17 instrumented tests) | Coding agent; Mohammad's feature (Repairs) and Omar's (Reports, Parking, Analytics) | Recorded in `contributions.md` (2026-11-26); screenshots to be added |
+
+**Known gaps:** the housing repair Photos step still says "Add photos – coming soon"; Arabic translation is not implemented (RTL layout was checked with English text); no physical device or TalkBack test.
+
 ## Evidence to retain
 
 - Screenshots/recordings for each completed test.

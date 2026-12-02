@@ -1,5 +1,7 @@
 # Omar final handover verification
 
+> **Update, 2 December 2026:** this record describes the app on 25 November. Since then Mohammad's full Home dashboard and Profile were merged (PR #8), a Login with guest/resident/admin roles was added, and admins now have their own section with bottom tabs (PR #10). Statements below that Home/Profile were removed or are placeholders, that Admin is reached through Profile → Admin dashboard, or that there is no staff authentication are superseded. The test results below remain valid for that date.
+
 ## Merged main checkpoint
 
 PR [#7](https://github.com/ACZU7/Mobile-Application/pull/7) was merged to `main` at `c7f48b3bf081536bb2e74c6156d3a7fe06bf30e3` on 25 November 2026 at Omar's explicit request. The local checkout was fast-forwarded to that commit, preserving the existing local IDE settings. Post-merge `gradlew.bat test assembleDebug assembleRelease lintDebug` passed. The earlier branch-pending/merge-pending statements below are historical and superseded by this checkpoint; no human peer approval is inferred from the merge. Profile remains a minimal Admin entry placeholder for Mohammad's future dashboard.
