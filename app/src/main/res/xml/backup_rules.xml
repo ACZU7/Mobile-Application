@@ -1,13 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Auto Backup rules for Android 11 (API 30) and older.
-   Android 12 and newer use data_extraction_rules.xml instead; keep the two in step.
-   See https://developer.android.com/guide/topics/data/autobackup
-
-   Only exclusions are listed, so everything else is still backed up as before.
--->
+<?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <!-- The demo profile is "stored only on this phone", so it is never backed up. -->
-    <exclude domain="file" path="datastore/demo_profile.preferences_pb" />
-    <!-- The signed-in session stays on this phone too. -->
-    <exclude domain="file" path="datastore/auth_session.preferences_pb" />
+        <!-- Reports, photos, profile/session and permit settings stay on this device. -->
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
 </full-backup-content>

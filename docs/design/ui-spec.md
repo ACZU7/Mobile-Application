@@ -2,7 +2,7 @@
 
 > The mockups say "Bristol Connect"; the team agreed on 26 Nov 2026 to call the app **Bristol City Companion** everywhere.
 
-The approved mockups are in `docs/design/ui-mockups.png` (12 screens). Every screen must match them: layout, colours, spacing, icons and wording. When this spec and the image disagree, the image wins. Colours below were sampled from the image.
+The original visual reference is `docs/design/ui-mockups.png`. The template-aligned design report and the implementation refinements below supersede unsupported concepts in that historical board. Preserve the shared layout hierarchy, colours, spacing and controls. Do not implement language switching, payments or official Council decisions merely because an old concept depicts them. Colours below were sampled from the original board.
 
 ## Colour tokens
 
@@ -51,22 +51,24 @@ Put these in `ui/theme/Color.kt` and map them into the Material 3 colour scheme 
 ## Screens
 
 1. **Login** – Bristol bridge illustration and "Bristol City Companion" title in teal, subtitle "Council services for a cleaner, fairer Bristol"; email and password fields; teal "Sign in"; "or"; outlined "Continue as guest"; landscape illustration at the bottom.
-2. **Home** – header image of Bristol with "Good morning, {name}" and "How can we help you today?"; search field; 3×2 grid of ServiceTiles (Find parking, Permit zones, Report an issue, Clean Air Zone, Report a repair, Rent account); "Your street report – In progress" card; bottom nav.
-3. **Car park finder** – search bar, filter chips (All, Multi-storey, Surface, EV charging), map with pins, bottom sheet "Nearest car parks" with photo, name, distance, spaces, price and chevron.
+2. **Home** – header image of Bristol with "Good morning, {name}" and "How can we help you today?"; search field; 3×2 grid of ServiceTiles (Find parking, Permit zones, Report an issue, Clean Air Zone, Report a repair, Rent account); "Your latest repair – In progress" card; bottom nav.
+3. **Car park finder** - working case-insensitive search over sample names, addresses, area and type; search combines with type/area/EV filters and can be cleared; map with sample pins and nearest-car-park cards showing name, distance, sample spaces/price and details action.
 4. **Permit zone checker** – map with the zone shaded coral and the user's dot; result card "You are inside Zone CM, Permit required 9am–5pm Mon–Fri"; "Your resident's permit" card with expiry; "Remind me before it expires" toggle.
 5. **Report a street issue – camera** – full-screen camera, close and flash buttons, category chips (Pothole, Street light, Fly-tipping, Graffiti; selected = coral), shutter, gallery and flip buttons.
 6. **Report a street issue – details** – photo thumbnail + "Add another photo" tile, location map with address and edit pencil, Issue type dropdown, Description with character counter (0/500), coral "Submit report".
 7. **My reports** – filter chips (All, Submitted, In progress, Fixed); top card with photo, title, reference and a 3-stage progress timeline (Submitted → In progress → Fixed, coral dots); list rows with StatusChip and date.
 8. **Clean Air Zone checker** – illustration and "Check if your vehicle can drive in Bristol's Clean Air Zone"; yellow UK number-plate input; result card with green tick ("No charge – your vehicle meets the standard"); "Vehicle details" table (Make, Model, Fuel type, Euro standard).
-9. **Report a repair** – Stepper with 4 steps: Room, Problem, Photos, Appointment. Step 1 title "Which room is the problem in?" with subtitle; 2×2 grid of SelectableTiles (Kitchen, Bathroom, Bedroom, Living room); coral "Next" at the bottom. Later steps follow the same layout.
-10. **Rent account** – `surfaceTint` card with house icon, "£0.00", "You're up to date" and green tick; "Next payment" row with date and amount; coral "Pay rent"; list rows: Payment history, View your tenancy, Report a housing issue, Update your details.
-11. **Staff dashboard** – title "Bristol City Companion Staff" with avatar; segmented tabs (Reports, Map, Analytics); two dropdown filters; "12 reports"; report cards with photo, title, reference, date, StatusChip, and on the selected card a "Change status" dropdown with a teal "Update" button.
-12. **Settings – Arabic** – full right-to-left layout; profile header; rows with icons (language, notifications, privacy, help, about); language picker showing English, العربية (ticked), Polski; bottom nav mirrored.
+9. **Report a repair** – Stepper with 4 steps: Room, Problem, Photos, Appointment. Step 1 title "Which room is the problem in?" with subtitle; 2×2 grid of SelectableTiles (Kitchen, Bathroom, Bedroom, Living room); coral "Next" at the bottom. Later steps follow the same layout. Step 3 supports up to three optional private CameraX/gallery photos, removal, loading/error previews and permission fallback. Schema v3 migrates prior single-photo repairs without losing them.
+10. **Rent account** - sample balance, next payment and payment history; opt-in reminder. Any Pay rent action explains the demonstration boundary and collects no payment. Do not depict live tenancy or payment integration.
+11. **Staff area** - separate Reports, Repairs, Parking, Analytics and Account tabs. Reports includes status/category filters, count, report cards, status update and Reports/Map selector. Repairs includes status/room filters and up to three attachments. Parking edits sample spaces, price, EV and category; Analytics counts local records; Account signs out. Resident tabs never appear in this area.
+12. **Profile / edit** - English profile with name/email/postcode/saved vehicle, Save/Cancel, clear-profile confirmation and sign out. The old Arabic Settings concept is excluded from the submitted scope.
+
+The Street details form also provides **Use my current location**. It updates the map coordinates explicitly; editing the address label does not geocode or move the pin. Map tiles use visible OpenStreetMap attribution. Permit boundaries, stored permit details, parking availability and rent figures remain clearly labelled samples.
 
 ## Rules for building screens
 
-- Match the mockup for the screen you are building; open `docs/design/ui-mockups.png` and compare before finishing.
+- Compare the original visual reference and the current template-aligned report; apply the supported refinements above when they differ.
 - Use only theme colours, typography and the shared components above.
 - All text in `strings.xml`. Icons from Material Symbols, with content descriptions.
-- Must also work in dark mode, landscape, on a tablet and in Arabic (RTL) without breaking the layout.
+- Must also work in dark mode, landscape, on a tablet without breaking the layout. English is the supported language; no translated-language or RTL test claim is made.
 - Sample data shown in the UI must be clearly labelled as demonstration data where the implementation plan requires it.

@@ -1,29 +1,32 @@
-# Omar assessment walkthrough
+# Group video rehearsal guide
 
-Target group runtime: 7 minutes 30 seconds, leaving 30 seconds below the brief's eight-minute limit. Both members must speak and explain their own code. Record from the final reviewed build; the timings below are a rehearsal guide.
+Target runtime: 7 minutes 40 seconds. Both students must demonstrate and explain their own code. This guide is not evidence of a recorded video or student understanding.
 
-| Time | Speaker | Demonstration and explanation |
+| Time | Speaker | Show and explain |
 |---|---|---|
-| 0:00–0:20 | Mohammad | Introduce Bristol City Companion as a native Android pilot with local/sample data. State the ownership split and show navigation. Home remains a placeholder in this branch; do not claim a completed Home/full Profile dashboard implementation. |
-| 0:20–1:15 | Omar | Parking: filter EV charging, open matching details, confirm external directions, show location on request and explain the denial fallback. Explain `ParkingViewModel`, immutable UI state, repository filtering and haversine distance sorting. |
-| 1:15–1:50 | Omar | Permit: show fictional Zone CM, permit expiry and reminder. Explain why one permit uses DataStore, why WorkManager survives process restarts, and why notifications require consent. |
-| 1:50–2:45 | Omar | Streets: show invalid submission, choose a category, enter a fictional description, attach/remove an optional photo and edit the location label. Submit, show the reference and My Reports. Explain validation, private photo copies, Room and save-before-confirmation. The map pin is illustrative, not GPS. |
-| 2:45–3:35 | Omar | Open Profile → Admin dashboard. Filter reports, update a report status and show the matching resident status. Show report map/analytics, then change sample parking spaces and show the finder update. Explain shared repository flows and saving before publishing an update. |
-| 3:35–4:00 | Omar | Show `StreetStorageTest`, `ParkingAdminTest`, migration/device results and one responsive screenshot. Explain one defect found and fixed: confirmation on the main thread or gallery-return navigation. State emulator/physical-device limits honestly. |
-| 4:00–6:50 | Mohammad | Explain the planned Home/Profile work and any implementation Mohammad completes, then demonstrate Housing repair/progress, saved Room data, rent/history/reminders, and CAZ validation/prototype outcomes/official checker. Mohammad chooses his code examples and confirms his contribution. |
-| 6:50–7:30 | Both | Explain prototype limitations, testing evidence and next steps. State that no live Council reports, payments, official permit boundaries or authoritative CAZ decisions are provided. |
+| 0:00?0:20 | Mohammad | Introduce the three Council service areas and the local pilot boundary. Show the resident Home service tiles. |
+| 0:20?1:15 | Omar | Parking search/filter, selected map pin, location sorting and directions confirmation. In ParkingViewModel and DistanceCalculator, explain immutable state, filtering and haversine distance; explain the denied-location fallback. |
+| 1:15?1:45 | Omar | Permit reminder and fictional zone. Explain DataStore, WorkManager and notification consent. Do not claim an official permit decision. |
+| 1:45?2:45 | Omar | Street validation, camera/gallery attachment, current-location action, submission/reference and saved status. Explain coordinate persistence, private image copies and save-before-confirmation. Permission refusal keeps a usable sample-location flow. |
+| 2:45?3:30 | Omar | Sign out and use the admin demo account. Filter reports, inspect Map, change status, edit parking sample values and explain shared repository flows. Show one error-path or persistence test and its result. |
+| 3:30?4:15 | Mohammad | Explain LoginViewModel, AuthRepository, password hashing/lockout and RouteAccess. Show why residents cannot enter the admin area. Explain that credentials/session are local demonstrations. |
+| 4:15?5:25 | Mohammad | Housing wizard, up to three optional photos, confirmation and saved progress. Explain HousingViewModel, RepairRepository and Room; show the photo reference surviving a database reopen. Explain the schema-v3 migration and original photo work from Mohammad's branch, plus the separately acknowledged Codex-assisted integration and hardening. |
+| 5:25?6:10 | Mohammad | Admin repair status update and Analytics, then resident repair status. Explain observation of the shared Room records and errors when writes fail. |
+| 6:10?6:50 | Mohammad | Profile editing, saved-vehicle CAZ check and official checker; rent/history/reminder. Explain prototype rules and show one validator/reminder test. |
+| 6:50?7:40 | Both | Show actual test totals and one landscape/large-font example. Explain a bug/fix, limitations, sources and AI assistance. State what each person checked and can justify. |
 
-## Code questions to rehearse
+## Questions each student should answer without reading code aloud
 
-- How do composables render state while ViewModels own user actions?
-- Why does a failed database write leave a draft intact instead of showing confirmation?
-- How does the version 1-to-2 migration preserve Mohammad's Housing table?
-- Why use Room for report lists and DataStore for a single permit/reminder preference?
-- Why copy a picker URI into private storage, and how is photo removal constrained to that folder?
-- How do location denial, no Maps handler and no camera permission leave a usable journey?
-- Why is the admin screen a local demonstration rather than a secured production staff system?
-- Which work was AI-assisted, what did you check, and can you explain each accepted change?
+- Where does state live, and why are composables kept separate from repositories?
+- How do asynchronous writes fail without losing a draft or publishing a false result?
+- What survives rotation, process death and a device restart? These are different cases.
+- Why Room for lists of reports/repairs, and DataStore for preferences?
+- Why copy a picker image into private storage, restrict deletion and bound import size?
+- How do the map marker, address label and saved coordinates relate?
+- How are staff/resident routes separated, and why is local sign-in still only a prototype?
+- How are the next reminder date and reference numbers calculated?
+- Which tests were skipped, which were actually run, and which claims remain unverified?
 
-## Recording and submission
+## Recording
 
-Use screen recording and your own spoken explanation; include code as well as UI. Keep the combined video below eight minutes. If hosting the video on OneDrive, add the accessible link to the mini report and verify the marker can open it. Each member submits their own ZIP. Do not present this script as evidence that either member has recorded or reviewed the work.
+Use your own voices and explain decisions in your own words. Show the app and relevant code, rather than only scrolling through files. Use fictional inputs. Rehearse once with a timer and keep the final combined runtime strictly below eight minutes. If using a OneDrive link, include it in the signed mini report and check marker access. Each student submits their own correctly named ZIP.

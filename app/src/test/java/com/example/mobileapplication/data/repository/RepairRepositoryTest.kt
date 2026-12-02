@@ -130,6 +130,21 @@ class RepairRepositoryTest {
     }
 
     @Test
+    fun addRequest_savesPhotos_andKeepsAtMostThree() = runTest {
+        val photos = (1..4).map { "file:///photos/$it.jpg" }
+
+        val added = repository.addRequest(Room.KITCHEN, IssueType.LEAK, "Tap is leaking constantly", AppointmentPreference.MORNING, photos)
+
+        assertEquals(photos.take(3), added.photoUris)
+        assertEquals(photos.take(3), repository.getRequest(added.reference)?.photoUris)
+    }
+
+    @Test
+    fun addRequest_withoutPhotos_savesAnEmptyList() = runTest {
+        assertEquals(emptyList<String>(), repository.getRequest(addSample().reference)?.photoUris)
+    }
+
+    @Test
     fun entityConversion_roundTripsEveryField() {
         val request = RepairRequest(
             reference = "HR-2026-0042",
@@ -139,7 +154,7 @@ class RepairRepositoryTest {
             appointmentPreference = AppointmentPreference.AFTERNOON,
             createdDate = LocalDate.of(2026, 2, 28),
             status = RepairStatus.IN_PROGRESS,
-            imageUri = "content://photo/1",
+            photoUris = listOf("file:///photos/one.jpg", "file:///photos/two\nthree.jpg"),
             isSample = true
         )
         assertEquals(request, request.toEntity().toModel())

@@ -37,7 +37,7 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
                 onSubmit = { scope.launch(Dispatchers.Main.immediate) {
                     if (vm.submit()) navController.navigate(CONFIRMATION) { popUpTo(FORM) }
                 } },
-                onReports = { navController.navigate(REPORTS) }, onBack = { navController.popBackStack() }, saving = saving)
+                onReports = { navController.navigate(REPORTS) }, onBack = { navController.popBackStack() }, saving = saving, onCoordinates = vm::coordinates)
         }
         composable(STREET_CAMERA_ROUTE) { entry ->
             val vm = streetViewModel(navController, entry)

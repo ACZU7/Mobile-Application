@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="4" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-02T18:23:00" hostname="localhost">
+  <testsuite name="com.example.mobileapplication.StreetPersistenceTest" tests="4" failures="0" errors="0" skipped="0" time="0.131" timestamp="2026-12-02T18:23:00" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="reportsAndPhotoReferencesSurviveDatabaseReopen" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.024" />
+    <testcase name="versionOneMigrationKeepsHousingAndAllowsStreetReports" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.060" />
+    <testcase name="repairPhotoSurvivesDatabaseReopen" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.033" />
+    <testcase name="importedPhotoRemainsReadableAfterSourceRemovalAndRejectsInvalidContent" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.014" />
+  </testsuite>
+</testsuites>

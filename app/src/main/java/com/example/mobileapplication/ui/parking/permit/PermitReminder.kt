@@ -101,7 +101,7 @@ class PermitReminderWorker(context: Context, params: WorkerParameters) : Worker(
         )
         val expiryText = expiry.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification_permit)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.permit_notification_title))
             .setContentText(context.getString(R.string.permit_notification_text, zone, expiryText))
             .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.permit_notification_text, zone, expiryText)))

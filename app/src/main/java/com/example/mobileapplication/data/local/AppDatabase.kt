@@ -20,7 +20,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 @Database(
     entities = [RepairRequestEntity::class, StreetReportEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -46,6 +46,40 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Version 3 replaces the single optional `imageUri` column of `repair_requests`
+         * with `photoUris`, a list of up to three photos (see [PhotoUriList]).
+         * Every existing repair is kept; a photo already in `imageUri` becomes the first
+         * (and only) entry of its list. SQLite cannot drop a column on older Android
+         * versions, so the table is rebuilt and renamed.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""CREATE TABLE IF NOT EXISTS `repair_requests_new` (
+                    `reference` TEXT NOT NULL, `room` TEXT NOT NULL, `issueType` TEXT NOT NULL,
+                    `description` TEXT NOT NULL, `appointmentPreference` TEXT NOT NULL,
+                    `createdEpochDay` INTEGER NOT NULL, `status` TEXT NOT NULL,
+                    `photoUris` TEXT NOT NULL, `isSample` INTEGER NOT NULL, PRIMARY KEY(`reference`))""")
+                db.execSQL("""INSERT INTO `repair_requests_new` (`reference`, `room`, `issueType`, `description`,
+                    `appointmentPreference`, `createdEpochDay`, `status`, `photoUris`, `isSample`)
+                    SELECT `reference`, `room`, `issueType`, `description`, `appointmentPreference`,
+                    `createdEpochDay`, `status`, '', `isSample` FROM `repair_requests`""")
+                db.query("SELECT `reference`, `imageUri` FROM `repair_requests` WHERE `imageUri` IS NOT NULL AND `imageUri` != ''").use { rows ->
+                    while (rows.moveToNext()) {
+                        db.execSQL(
+                            "UPDATE `repair_requests_new` SET `photoUris` = ? WHERE `reference` = ?",
+                            arrayOf<Any>(PhotoUriList.encode(listOf(rows.getString(1))), rows.getString(0))
+                        )
+                    }
+                }
+                db.execSQL("DROP TABLE `repair_requests`")
+                db.execSQL("ALTER TABLE `repair_requests_new` RENAME TO `repair_requests`")
+            }
+        }
+
+        /** Every migration, oldest first, so the app and tests open the database the same way. */
+        val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -61,7 +95,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     DATABASE_NAME
-                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+                ).addMigrations(*ALL_MIGRATIONS).build().also { instance = it }
             }
     }
 }

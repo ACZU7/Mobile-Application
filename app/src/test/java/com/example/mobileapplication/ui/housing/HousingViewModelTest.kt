@@ -1,6 +1,7 @@
 package com.example.mobileapplication.ui.housing
 
 import com.example.mobileapplication.R
+import com.example.mobileapplication.data.local.toModel
 import com.example.mobileapplication.data.model.AppointmentPreference
 import com.example.mobileapplication.data.model.IssueType
 import com.example.mobileapplication.data.model.Room
@@ -43,6 +44,43 @@ class HousingViewModelTest {
     }
 
     @Test
+    fun failedSaveRetainsPhotoAndRetrySavesExactlyOneRepair() {
+        fillValidForm()
+        viewModel.onPhotoAdded("file:///private/repair.jpg")
+        dao.failInserts = true
+        assertTrue(viewModel.submit())
+        assertEquals(SaveStatus.FAILED, viewModel.saveStatus.value)
+        assertNull(viewModel.selectedRequest.value)
+        assertEquals(listOf("file:///private/repair.jpg"), viewModel.formState.value.photos)
+        dao.failInserts = false
+        assertTrue(viewModel.submit())
+        assertEquals(1, dao.stored.count { !it.isSample })
+        assertEquals(listOf("file:///private/repair.jpg"), viewModel.selectedRequest.value?.photoUris)
+    }
+
+    @Test
+    fun attachedPhotoSurvivesStepChangesAndIsSavedWithRepair() {
+        fillValidForm()
+        viewModel.onPhotoAdded("file:///private/repair.jpg")
+        viewModel.onNext()
+        viewModel.onPreviousStep()
+        assertEquals(listOf("file:///private/repair.jpg"), viewModel.formState.value.photos)
+        assertTrue(viewModel.submit())
+        assertEquals(listOf("file:///private/repair.jpg"), viewModel.selectedRequest.value?.photoUris)
+        assertEquals(listOf("file:///private/repair.jpg"), dao.stored.last().toModel().photoUris)
+        assertTrue(viewModel.formState.value.photos.isEmpty())
+    }
+
+    @Test
+    fun removedPhotoIsNotSaved() {
+        fillValidForm()
+        viewModel.onPhotoAdded("file:///private/repair.jpg")
+        viewModel.onPhotoRemoved("file:///private/repair.jpg")
+        assertTrue(viewModel.submit())
+        assertTrue(viewModel.selectedRequest.value!!.photoUris.isEmpty())
+    }
+
+    @Test
     fun invalidSubmit_returnsFalseShowsErrorsAndSavesNothing() {
         assertFalse(viewModel.submit())
 
@@ -82,6 +120,48 @@ class HousingViewModelTest {
         assertEquals(SaveStatus.FAILED, viewModel.saveStatus.value)
         assertNull(viewModel.selectedRequest.value)
         assertEquals(Room.BATHROOM, viewModel.formState.value.room)
+    }
+
+    @Test
+    fun photos_areOptional_andAtMostThreeWithoutDuplicates() {
+        (1..4).forEach { viewModel.onPhotoAdded("file:///photos/$it.jpg") }
+        viewModel.onPhotoAdded("file:///photos/1.jpg")
+
+        val state = viewModel.formState.value
+        assertEquals((1..3).map { "file:///photos/$it.jpg" }, state.photos)
+        assertFalse(state.canAddPhoto)
+        assertFalse(state.hasErrorOn(RepairStep.PHOTOS))
+    }
+
+    @Test
+    fun removingAPhoto_allowsAddingAnotherAgain() {
+        (1..3).forEach { viewModel.onPhotoAdded("file:///photos/$it.jpg") }
+
+        viewModel.onPhotoRemoved("file:///photos/2.jpg")
+
+        assertEquals(listOf("file:///photos/1.jpg", "file:///photos/3.jpg"), viewModel.formState.value.photos)
+        assertTrue(viewModel.formState.value.canAddPhoto)
+    }
+
+    @Test
+    fun validSubmit_savesThePhotos_andTheNewFormHasNone() {
+        fillValidForm()
+        viewModel.onPhotoAdded("file:///photos/leak.jpg")
+
+        assertTrue(viewModel.submit())
+
+        assertEquals(listOf("file:///photos/leak.jpg"), viewModel.selectedRequest.value!!.photoUris)
+        assertEquals(listOf("file:///photos/leak.jpg"), dao.stored.single { !it.isSample }.toModel().photoUris)
+        assertTrue(viewModel.formState.value.photos.isEmpty())
+    }
+
+    @Test
+    fun validSubmit_withoutPhotos_savesNone() {
+        fillValidForm()
+
+        assertTrue(viewModel.submit())
+
+        assertTrue(viewModel.selectedRequest.value!!.photoUris.isEmpty())
     }
 
     @Test

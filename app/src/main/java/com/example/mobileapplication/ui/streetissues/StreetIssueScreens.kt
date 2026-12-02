@@ -55,7 +55,20 @@ private fun StreetPage(title: Int, onBack: () -> Unit, content: @Composable Colu
 fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Unit,
     onDescription: (String) -> Unit, onLocation: (String) -> Unit,
     onAddPhoto: () -> Unit, onRemovePhoto: (String) -> Unit,
-    onSubmit: () -> Unit, onReports: () -> Unit, onBack: () -> Unit, saving: Boolean = false) {
+    onSubmit: () -> Unit, onReports: () -> Unit, onBack: () -> Unit, saving: Boolean = false,
+    onCoordinates: (Double, Double, String) -> Unit = { _, _, _ -> }) {
+    var locationMessage by rememberSaveable { mutableStateOf<Int?>(null) }
+    val coordinateLabel = stringResource(R.string.street_current_location)
+    val requestLocation = com.example.mobileapplication.ui.parking.rememberLocationRequest(
+        onLocating = { locationMessage = R.string.street_locating },
+        onLocation = { point ->
+            onCoordinates(point.latitude, point.longitude,
+                String.format(java.util.Locale.UK, "%s: %.5f, %.5f", coordinateLabel, point.latitude, point.longitude))
+            locationMessage = null
+        },
+        onUnavailable = { locationMessage = R.string.street_location_unavailable },
+        onDenied = { locationMessage = R.string.street_location_denied }
+    )
     var editing by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
     StreetPage(R.string.street_title, onBack) {
@@ -76,15 +89,17 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         state.categoryError?.let { StreetError(it) }
         Text(stringResource(R.string.street_photos_heading), style = MaterialTheme.typography.titleSmall)
         StreetPhotoRow(state.photos, state.canAddPhoto, onAddPhoto, onRemovePhoto)
-        Text(stringResource(R.string.street_location), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(if (state.latitude == StreetReportRepository.SAMPLE_LATITUDE && state.longitude == StreetReportRepository.SAMPLE_LONGITUDE) R.string.street_location else R.string.street_report_location), style = MaterialTheme.typography.titleSmall)
         OutlinedCard {
-            SampleStreetMap()
+            SampleStreetMap(state.latitude, state.longitude)
             Text(state.locationLabel, Modifier.padding(Dimens.CardSpacing), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = { draft = state.locationLabel; editing = true }) {
                 Icon(Icons.Default.Edit, null)
                 Text(stringResource(R.string.street_edit_location))
             }
         }
+        SecondaryButton(stringResource(R.string.street_use_location), requestLocation)
+        locationMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
         state.locationError?.let { StreetError(it) }
         OutlinedTextField(value = state.description, onValueChange = onDescription,
             label = { Text(stringResource(R.string.street_description)) },
@@ -117,16 +132,18 @@ private fun StreetError(message: Int) {
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
-/** Small fixed OpenStreetMap preview with the report pin; not draggable, so the form scrolls normally. */
+/** Preview of the coordinates held by the form; non-interactive so scrolling remains predictable. */
 @Composable
-private fun SampleStreetMap() {
+private fun SampleStreetMap(latitude: Double, longitude: Double) {
     val context = LocalContext.current
     val colours = MaterialTheme.colorScheme
     val pin = colours.secondary.toArgb()
     val ring = colours.surface.toArgb()
-    val point = OsmPoint(StreetReportRepository.SAMPLE_LATITUDE, StreetReportRepository.SAMPLE_LONGITUDE)
+    val point = OsmPoint(latitude, longitude)
     OsmMap(stringResource(R.string.street_map_description), Modifier.fillMaxWidth().height(Dimens.ButtonHeight * 3), interactive = false) { map ->
-        if (map.overlays.none { it is Marker }) {
+        val marker = map.overlays.filterIsInstance<Marker>().firstOrNull()
+        if (marker == null || marker.position.latitude != latitude || marker.position.longitude != longitude) {
+            map.overlays.removeAll { it is Marker }
             val icon = MapMarkers.pin(context, pin, ring, null, ring)
             map.addMarker(point, icon, MapMarkers.pinAnchorY(icon, context))
             map.frame(listOf(point), singlePointZoom = 16.0)
@@ -226,9 +243,9 @@ fun StreetStatusScreen(report: StreetReport?, onReports: () -> Unit, onBack: () 
     }
 }
 
-/** Mockup screen 6: photo thumbnails with a remove button, then an add tile while fewer than the maximum. */
+/** Mockup screen 6: photo thumbnails with a remove button, then an add tile while fewer than the maximum. Also used by Housing repairs. */
 @Composable
-private fun StreetPhotoRow(photos: List<String>, canAdd: Boolean, onAdd: () -> Unit, onRemove: (String) -> Unit) {
+internal fun StreetPhotoRow(photos: List<String>, canAdd: Boolean, onAdd: () -> Unit, onRemove: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
         photos.forEachIndexed { index, photo ->
             Box(Modifier.size(width = PhotoTileWidth, height = PhotoTileHeight)) {
@@ -258,10 +275,11 @@ private fun StreetPhotoRow(photos: List<String>, canAdd: Boolean, onAdd: () -> U
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** A stored street photo. Coil reads it off the main thread and applies the camera's EXIF rotation. */
+/** A stored street photo. Coil reads it off the main thread and applies the camera's EXIF rotation. Also used by Housing repairs. */
 @Composable
-private fun StreetPhoto(uri: String, modifier: Modifier, description: String? = null) {
-    AsyncImage(model = uri, contentDescription = description, contentScale = ContentScale.Crop,
+internal fun StreetPhoto(uri: String, modifier: Modifier, description: String? = null) {
+    com.example.mobileapplication.ui.shared.PhotoPreview(
+        uri = uri, description = description ?: stringResource(R.string.photo_attachment_description), contentScale = ContentScale.Crop,
         modifier = modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.extendedColors.chipNeutral))
 }
 

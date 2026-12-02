@@ -23,7 +23,7 @@ import java.time.LocalDate
  * @property appointmentPreference The [AppointmentPreference] enum name.
  * @property createdEpochDay The date the request was made, as days since 1 January 1970.
  * @property status The [RepairStatus] enum name.
- * @property imageUri An optional photo of the problem.
+ * @property photoUris Up to three optional photos of the problem, stored with [PhotoUriList].
  * @property isSample True for the built-in demonstration requests, false for ones the user submitted.
  */
 @Entity(tableName = "repair_requests")
@@ -35,7 +35,7 @@ data class RepairRequestEntity(
     val appointmentPreference: String,
     val createdEpochDay: Long,
     val status: String,
-    val imageUri: String?,
+    val photoUris: String,
     val isSample: Boolean
 )
 
@@ -48,7 +48,7 @@ fun RepairRequestEntity.toModel(): RepairRequest = RepairRequest(
     appointmentPreference = AppointmentPreference.valueOf(appointmentPreference),
     createdDate = LocalDate.ofEpochDay(createdEpochDay),
     status = RepairStatus.valueOf(status),
-    imageUri = imageUri,
+    photoUris = PhotoUriList.decode(photoUris),
     isSample = isSample
 )
 
@@ -61,6 +61,6 @@ fun RepairRequest.toEntity(): RepairRequestEntity = RepairRequestEntity(
     appointmentPreference = appointmentPreference.name,
     createdEpochDay = createdDate.toEpochDay(),
     status = status.name,
-    imageUri = imageUri,
+    photoUris = PhotoUriList.encode(photoUris),
     isSample = isSample
 )

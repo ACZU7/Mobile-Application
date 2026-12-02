@@ -17,3 +17,8 @@ local.properties
 .tooling/
 /submission-output/
 /docs/submission/*.docx
+
+# Identified assessment documents stay local; public design lives in docs/design.
+/docs/submission/*.pdf
+__pycache__/
+*.pyc

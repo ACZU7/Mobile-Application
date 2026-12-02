@@ -40,7 +40,7 @@
     <string name="parking_results">Sample parking locations (%1$d)</string>
     <string name="parking_type_area">%1$s · %2$s</string>
     <string name="parking_empty_title">No sample locations match</string>
-    <string name="parking_empty_message">Try another parking type or area, or clear both filters to see all sample locations.</string>
+    <string name="parking_empty_message">Try another search, parking type or area, or clear filters to see all sample locations.</string>
     <string name="parking_clear_filters">Clear filters</string>
     <string name="parking_address">Sample address</string>
     <string name="parking_opening">Sample opening information</string>
@@ -76,4 +76,6 @@
     <string name="parking_address_06">Fictional Plot 6, Example North Approach, Bristol</string>
     <string name="parking_address_07">Fictional Plot 7, Example South Approach, Bristol</string>
     <string name="parking_address_08">Fictional Plot 8, Example East Approach, Bristol</string>
+    <string name="parking_search_hint">Search car parks or addresses</string>
+    <string name="parking_clear_search">Clear parking search</string>
 </resources>

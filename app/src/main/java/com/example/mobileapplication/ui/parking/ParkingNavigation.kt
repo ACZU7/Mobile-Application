@@ -35,7 +35,12 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             val graphEntry = remember(entry) { navController.getBackStackEntry(PARKING_GRAPH_ROUTE) }
             val appContext = LocalContext.current.applicationContext
             val viewModel: ParkingViewModel = viewModel(viewModelStoreOwner = graphEntry, factory = viewModelFactory {
-                initializer { ParkingViewModel(ParkingRepository.getInstance(appContext)) }
+                initializer {
+                    ParkingViewModel(ParkingRepository.getInstance(appContext)) { park ->
+                        listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
+                            appContext.getString(park.area.labelRes), appContext.getString(park.type.labelRes)).joinToString(" ")
+                    }
+                }
             })
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val requestLocation = rememberLocationRequest(
@@ -46,6 +51,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             )
             ParkingListScreen(
                 state = state,
+                onSearchChanged = viewModel::onSearchChanged,
                 onTypeSelected = viewModel::onTypeSelected,
                 onAreaSelected = viewModel::onAreaSelected,
                 onClearFilters = viewModel::clearFilters,
@@ -65,7 +71,12 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             val graphEntry = remember(entry) { navController.getBackStackEntry(PARKING_GRAPH_ROUTE) }
             val appContext = LocalContext.current.applicationContext
             val viewModel: ParkingViewModel = viewModel(viewModelStoreOwner = graphEntry, factory = viewModelFactory {
-                initializer { ParkingViewModel(ParkingRepository.getInstance(appContext)) }
+                initializer {
+                    ParkingViewModel(ParkingRepository.getInstance(appContext)) { park ->
+                        listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
+                            appContext.getString(park.area.labelRes), appContext.getString(park.type.labelRes)).joinToString(" ")
+                    }
+                }
             })
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val context = LocalContext.current
