@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Status-bar icon for the app's reminders (rent and permit): the Clifton Suspension Bridge from
+    the launcher icon, simplified for 24dp. Android draws it as a single-colour silhouette.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Main cable and centre hangers -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M6.25,5 Q12,17 17.75,5" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1"
+        android:pathData="M9.5,9.6 V14 M12,11 V14 M14.5,9.6 V14" />
+
+    <!-- Deck -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M2,14 H22 V16 H2 Z" />
+
+    <!-- Towers with caps -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,5 h2.5 v15 h-2.5 Z M4,3.5 h4.5 v2 h-4.5 Z M16.5,5 h2.5 v15 h-2.5 Z M15.5,3.5 h4.5 v2 h-4.5 Z" />
+</vector>

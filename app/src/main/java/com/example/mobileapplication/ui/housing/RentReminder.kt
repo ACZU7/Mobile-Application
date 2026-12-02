@@ -95,7 +95,7 @@ class RentReminderWorker(context: Context, params: WorkerParameters) : Worker(co
             R.string.rent_notification_text, formatPence(amountPence), formatLongDate(dueDate)
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification_rent)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.rent_notification_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
