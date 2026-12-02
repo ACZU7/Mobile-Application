@@ -4,12 +4,12 @@ The supplied coursework brief requires an individual ZIP named `MACoursework_Gro
 
 ## Current files
 
-- `Bristol-City-Companion-Design-Document.pdf`: the revised design with source-checked research, detailed wireframes/composites and current implementation boundaries. The previous PDF is preserved privately.
+- `Bristol-City-Companion-Design-Document.pdf`: the template-aligned design with source-checked research, 24 wireframes, supported original/refined composites and current implementation boundaries. The previous PDF is preserved privately.
 - `Contribution_Mini_Report.docx`: current contribution/environment record, unsigned until both students agree. Student identifiers remain in ignored local settings and generated documents; missing identifiers await confirmation.
 - `omar-walkthrough.md`: current 7:40 group rehearsal guide, including individual code explanations and limitations.
-- `../evidence/assessment-improvements/README.md`: actual final checks, commands and retained device evidence.
+- `../evidence/template-alignment/README.md`: actual final checks, commands and retained device evidence.
 
-Home/Profile, local resident/guest/admin sign-in and separate staff navigation are implemented. Omar's original work covers Parking, Streets and staff report/parking management; Mohammad's includes Home, Profile, Housing, CAZ, authentication and repair administration. December repair-photo and street-coordinate changes are explicitly recorded as Codex-assisted improvements requested by Omar, for both students to review and understand. Historical placeholder descriptions in earlier evidence are superseded by the current source and mini report.
+Home/Profile, local resident/guest/admin sign-in and separate staff navigation are implemented. Omar's original work covers Parking, Streets and staff report/parking management; Mohammad's includes Home, Profile, Housing, CAZ, authentication and repair administration. The newer three-photo/schema-v3 and bridge-icon changes from Mohammad are integrated. Parking search, Street coordinates, private-photo hardening and integration are separately acknowledged as Codex-assisted work requested by Omar, for both students to review and understand. Historical placeholder descriptions in earlier evidence are superseded by the current source and mini report.
 
 ## Package
 
@@ -18,7 +18,7 @@ Regenerate the unsigned mini report with `node tools/build-mini-report.cjs`. Its
 Create an incomplete review package with (use a new label to preserve earlier archives):
 
 ```powershell
-.\tools\package-submission.ps1 -StudentNumber YOUR_STUDENT_NUMBER -Review -ReviewLabel design-revised
+.\tools\package-submission.ps1 -StudentNumber YOUR_STUDENT_NUMBER -Review -ReviewLabel template-aligned
 ```
 
 After both students review/sign the mini report and finish the video:
@@ -33,11 +33,11 @@ Each student uploads individually. An APK alone does not replace the Android Stu
 
 ## Remaining human inputs
 
-Confirm Group ID and Mohammad's number; both review the final attribution and AI acknowledgement, understand the code and sign the report; record the spoken group video and check its runtime/access. No merge, push, peer approval or submission is inferred from local verification.
+Confirm Group ID and Mohammad's number; both review the final attribution and AI acknowledgement, understand the code and sign the report; record the spoken group video and check its runtime/access. The assessment branch and PR are updated separately; human peer approval, a merge to main and coursework submission remain distinct.
 
 ## Design source
 
-`Bristol-City-Companion-Design-Document.docx` is the editable source for the revised PDF. The final ZIP uses the PDF. `tools/build-design-document.py` builds the Word document from original concept assets and explicit refinement diagrams; it uses python-docx, PyMuPDF and Pillow from the local document tooling. Render the Word file to PDF and inspect every page after editing. Both members submit the same agreed design.
+`Bristol-City-Companion-Design-Document.docx` is the editable source for the revised PDF. The final ZIP uses the PDF. `tools/build-design-document.py` loads the supplied template and replaces its prompts with supported original concept assets and explicit refinement diagrams. Pass `--template PATH` if the retained private template is not available. It uses python-docx, PyMuPDF and Pillow from the local document tooling. Render the Word file to PDF and inspect every page after editing. Both members submit the same agreed design.
 
 ## Public GitHub design
 

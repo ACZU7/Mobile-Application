@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.annotation.StringRes
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -58,14 +59,17 @@ private enum class CameraBlocked { PERMISSION_DENIED, NO_CAMERA, ERROR }
  * the gallery and "continue without photo" remain available, so the report can always be finished.
  *
  * Always drawn with the app's dark colour scheme: a camera viewfinder is dark in both themes.
+ *
+ * Housing repairs reuse this screen: they pass a null [onCategory] to hide the category chips,
+ * and their own [withoutPhotoLabel] for the "continue without" button.
  */
 @Composable
 fun StreetCameraScreen(
     selectedCategory: StreetCategory?,
-    onCategory: (StreetCategory) -> Unit,
+    onCategory: ((StreetCategory) -> Unit)?,
     onPhoto: (String) -> Unit,
     onClose: () -> Unit,
-    showCategories: Boolean = true
+    @StringRes withoutPhotoLabel: Int = R.string.street_camera_without_photo
 ) = MobileApplicationTheme(darkTheme = true) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -98,8 +102,8 @@ fun StreetCameraScreen(
     Surface(color = MaterialTheme.colorScheme.scrim, contentColor = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxSize()) {
         val reason = blocked
         when {
-            reason != null -> CameraUnavailable(reason, openGallery, onClose)
-            hasPermission -> LiveCamera(selectedCategory, onCategory, onPhoto, onClose, openGallery, showCategories) { blocked = CameraBlocked.ERROR }
+            reason != null -> CameraUnavailable(reason, openGallery, onClose, withoutPhotoLabel)
+            hasPermission -> LiveCamera(selectedCategory, onCategory, onPhoto, onClose, openGallery) { blocked = CameraBlocked.ERROR }
             else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
     }
@@ -116,11 +120,10 @@ fun StreetCameraScreen(
 @Composable
 private fun LiveCamera(
     selectedCategory: StreetCategory?,
-    onCategory: (StreetCategory) -> Unit,
+    onCategory: ((StreetCategory) -> Unit)?,
     onPhoto: (String) -> Unit,
     onClose: () -> Unit,
     onGallery: () -> Unit,
-    showCategories: Boolean,
     onCameraError: () -> Unit
 ) {
     val context = LocalContext.current
@@ -183,7 +186,7 @@ private fun LiveCamera(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.ScreenPadding)
         ) {
-            if (showCategories) Row(
+            if (onCategory != null) Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.ScreenPadding),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)
             ) {
@@ -241,7 +244,7 @@ private fun LiveCamera(
 
 /** Permission refused, no camera, or the camera failed: offer the gallery or carry on without a photo. */
 @Composable
-private fun CameraUnavailable(reason: CameraBlocked, onGallery: () -> Unit, onClose: () -> Unit) {
+private fun CameraUnavailable(reason: CameraBlocked, onGallery: () -> Unit, onClose: () -> Unit, @StringRes withoutPhotoLabel: Int) {
     val (title, body) = when (reason) {
         CameraBlocked.PERMISSION_DENIED -> R.string.street_camera_denied_title to R.string.street_camera_denied
         CameraBlocked.NO_CAMERA -> R.string.street_camera_none_title to R.string.street_camera_none
@@ -259,7 +262,7 @@ private fun CameraUnavailable(reason: CameraBlocked, onGallery: () -> Unit, onCl
                 Text(stringResource(body), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(Dimens.GroupSpacing))
                 PrimaryButton(stringResource(R.string.street_camera_choose_gallery), onGallery)
-                SecondaryButton(stringResource(R.string.street_camera_without_photo), onClose)
+                SecondaryButton(stringResource(withoutPhotoLabel), onClose)
             }
         }
     }

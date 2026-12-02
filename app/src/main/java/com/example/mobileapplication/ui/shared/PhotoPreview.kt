@@ -11,16 +11,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import coil.compose.SubcomposeAsyncImage
 import com.example.mobileapplication.R
 
 /** A bounded attachment preview with visible loading and unreadable-file states. */
 @Composable
-fun PhotoPreview(uri: String, description: String, modifier: Modifier = Modifier) {
+fun PhotoPreview(uri: String, description: String, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Fit) {
     var loaded by remember(uri) { mutableStateOf(false) }
     SubcomposeAsyncImage(
-        model = uri, contentDescription = description, contentScale = ContentScale.Fit,
-        modifier = modifier.testTag(if (loaded) "photo-ready" else "photo-loading"),
+        model = uri, contentDescription = null, contentScale = contentScale,
+        modifier = modifier.testTag(if (loaded) "photo-ready" else "photo-loading")
+            .semantics(mergeDescendants = true) { contentDescription = description },
         onSuccess = { loaded = true },
         loading = {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

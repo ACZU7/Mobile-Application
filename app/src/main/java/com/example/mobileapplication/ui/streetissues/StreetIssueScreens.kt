@@ -243,9 +243,9 @@ fun StreetStatusScreen(report: StreetReport?, onReports: () -> Unit, onBack: () 
     }
 }
 
-/** Mockup screen 6: photo thumbnails with a remove button, then an add tile while fewer than the maximum. */
+/** Mockup screen 6: photo thumbnails with a remove button, then an add tile while fewer than the maximum. Also used by Housing repairs. */
 @Composable
-private fun StreetPhotoRow(photos: List<String>, canAdd: Boolean, onAdd: () -> Unit, onRemove: (String) -> Unit) {
+internal fun StreetPhotoRow(photos: List<String>, canAdd: Boolean, onAdd: () -> Unit, onRemove: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
         photos.forEachIndexed { index, photo ->
             Box(Modifier.size(width = PhotoTileWidth, height = PhotoTileHeight)) {
@@ -275,10 +275,11 @@ private fun StreetPhotoRow(photos: List<String>, canAdd: Boolean, onAdd: () -> U
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** A stored street photo. Coil reads it off the main thread and applies the camera's EXIF rotation. */
+/** A stored street photo. Coil reads it off the main thread and applies the camera's EXIF rotation. Also used by Housing repairs. */
 @Composable
-private fun StreetPhoto(uri: String, modifier: Modifier, description: String? = null) {
-    AsyncImage(model = uri, contentDescription = description, contentScale = ContentScale.Crop,
+internal fun StreetPhoto(uri: String, modifier: Modifier, description: String? = null) {
+    com.example.mobileapplication.ui.shared.PhotoPreview(
+        uri = uri, description = description ?: stringResource(R.string.photo_attachment_description), contentScale = ContentScale.Crop,
         modifier = modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.extendedColors.chipNeutral))
 }
 

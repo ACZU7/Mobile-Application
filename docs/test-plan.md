@@ -2,7 +2,7 @@
 
 ## Test approach
 
-Latest Omar handover: [25 November final verification](evidence/finalization/README.md). This adds Home/Profile/Staff, persisted report status changes, parking sample management and the main-thread gallery-return fix. It supersedes the earlier Home-placeholder and unrefreshed-gallery gaps for this branch. Human review, signatures, video and the existing Mohammad-owned Housing-photo gap remain open.
+Latest Omar handover: [25 November final verification](evidence/finalization/README.md). This adds Home/Profile/Staff, persisted report status changes, parking sample management and the main-thread gallery-return fix. It supersedes the earlier Home-placeholder and unrefreshed-gallery gaps for this branch. Human review, signatures and video remain open. The Housing-photo gap was closed on 2 December 2026 (see below).
 
 Test every acceptance criterion manually on the primary emulator. Repeat key tests on a second Android screen size and, if available, a physical Android device. Keep screenshots or short screen recordings as evidence.
 
@@ -15,7 +15,7 @@ Test every acceptance criterion manually on the primary emulator. Repeat key tes
 | T03 | Apply parking filters and open a car park. | Filtered list updates; details show; directions hand-off works or provides a fallback. | Omar Abdelatty |
 | T04 | Submit a valid street report. | Category, text, optional photo and editable location are captured; confirmation/reference/status appear. | Omar Abdelatty |
 | T05 | Submit an incomplete street report. | Required-field validation clearly explains what must be corrected. | Omar Abdelatty |
-| T06 | Submit a valid housing repair. | The repair is confirmed with selected room, problem and appointment preference. | Mohammad AlAbwah |
+| T06 | Submit a valid housing repair. | The repair is confirmed with selected room, problem, optional photos (up to 3) and appointment preference. | Mohammad AlAbwah |
 | T07 | Open housing repair progress. | Saved repair data and demonstration status are shown. | Mohammad AlAbwah |
 | T08 | Enter valid and invalid CAZ registrations. | Validation is clear; every result states that it is a prototype result and provides an official-checker action. | Mohammad AlAbwah |
 | T09 | Test large font size and a second screen size. | Core labels/actions remain visible, usable and not clipped. | Omar Abdelatty + Mohammad AlAbwah |
@@ -33,6 +33,45 @@ Test every acceptance criterion manually on the primary emulator. Repeat key tes
 | QR02 | 2026-11-19 | Passed: the rent account shows sample balance, next payment (1 December 2026, £520.00) and history, all labelled as sample data. Turning on "Remind me before rent is due" and allowing notifications set a WorkManager reminder for 28 November 2026 09:00 (3 days before) and showed "Reminder set for 28 November 2026". After force-stopping and reopening the app the switch was still on and the reminder still scheduled. Turning it off cancelled the reminder and stayed off after reopening. The debug-only "show test reminder now" button showed the notification "Rent due soon (sample data)", which says it is sample data. | Mohammad AlAbwah | [switch off](evidence/rent-account/QR02-01-reminder-off.png), [reminder set](evidence/rent-account/QR02-02-reminder-on.png), [payment history](evidence/rent-account/QR02-03-payment-history.png), [test notification](evidence/rent-account/QR02-04-test-notification.png); after-restart screenshot to be added |
 | QR03 (Housing repairs) | 2026-11-19 | Passed: submitted a Kitchen / Leak or water damage repair (HR-2026-0004, morning appointment); after force-stopping and reopening the app it was still listed in My repairs with status Submitted. | Mohammad AlAbwah | [Housing home, 4 saved repairs](evidence/rent-account/QR03-01-housing-home.png); after-restart screenshot to be added |
 | T10 (rent reminder notifications) | 2026-11-19 | Passed: no permission is asked when the rent screen opens, only when the switch is turned on. Denied: the switch turned back off and a "Notifications are off" explanation appeared with "Open settings" and "Not now"; the rent screen stayed usable, no crash. Allowed: the reminder was set. | Mohammad AlAbwah | [permission prompt](evidence/rent-account/T10-01-permission-prompt.png); denied-state screenshot to be added |
+
+## Final test summary (2 December 2026)
+
+One row per test case, pointing to the detailed records. "Coding agent" means the emulator was operated by an AI coding assistant through `adb` or instrumented tests, as recorded in the linked evidence; the named student owns the feature and reviewed the result.
+
+| ID | Result | Tested by | Evidence |
+|---|---|---|---|
+| T01 – every navigation destination, Back | Passed | Coding agent (Mohammad's and Omar's features); reviewed by Mohammad | [Phase 4 – Mohammad](evidence/phase4/mohammad/README.md), [Phase 4 – combined](evidence/phase4/README.md) |
+| T02 – Parking with location allowed and denied | Passed | Coding agent; Omar's feature | [Parking 11–17](evidence/parking/README.md#phase-3-directions-and-location-sorting--2026-11-09) |
+| T03 – Parking filters, details, directions | Passed | Coding agent; Omar's feature | [Parking](evidence/parking/README.md), [Maps hand-off](evidence/finalization/README.md) |
+| T04 – valid street report (with optional photo) | Passed | Coding agent; Omar's feature | [Street Issues](evidence/streetissues/README.md) |
+| T05 – incomplete street report | Passed | Coding agent; Omar's feature | [Street Issues](evidence/streetissues/README.md) |
+| T06 – valid housing repair | Passed | Mohammad; repeated by coding agent | [Housing](evidence/housing/08-T06-confirmation.png), [Phase 4 – Mohammad](evidence/phase4/mohammad/README.md) |
+| T06 – housing repair with optional photos | Passed (emulator and tests) | Coding agent; Mohammad's feature | [Phase 4 – Mohammad, photos](evidence/phase4/mohammad/README.md#housing-repair-photos--2-december-2026); screenshots to be added |
+| T07 – housing repair progress | Passed | Mohammad; repeated by coding agent | [Housing](evidence/housing/09-T07-progress.png), [Phase 4 – Mohammad](evidence/phase4/mohammad/README.md) |
+| T08 – CAZ valid and invalid registrations | Passed | Mohammad | [Clean Air Zone](evidence/clean-air-zone/) |
+| T09 – large font and a second screen size | Passed (simulated tablet size on the same emulator; no physical device) | Coding agent | [Phase 4 – combined](evidence/phase4/README.md), [responsive Admin](evidence/finalization/README.md) |
+| T10 – camera and notification permissions denied | Passed | Mohammad (rent reminder) and coding agent (Streets and Housing camera, permit, rent) | [rent account](evidence/rent-account/), [Phase 4 – Mohammad](evidence/phase4/mohammad/README.md), [Phase 4 – combined](evidence/phase4/README.md) |
+| QR01 – permit saved with expiry reminder | Passed | Coding agent; Omar's feature | [Parking 18–25](evidence/parking/README.md#phase-3-permit-zone-checker-and-expiry-reminder--2026-11-09) |
+| QR02 – rent account and reminder | Passed | Mohammad | [rent account](evidence/rent-account/) |
+| QR03 – saved data survives a restart | Passed | Mohammad and coding agent | [rent account](evidence/rent-account/), [Phase 4 – combined](evidence/phase4/README.md) |
+| Home dashboard and Profile | Passed (instrumented suite and emulator) | Coding agent; Mohammad's feature | [PR #8 integration](evidence/pr8-integration/README.md) |
+| Login: guest, resident, admin, wrong password, lockout, Sign out, stays signed in | Passed (emulator and unit tests; 16 instrumented tests) | Coding agent; Mohammad's feature | Recorded in `contributions.md` (2026-11-26); screenshots to be added |
+| Admin section: admin tabs only, repair status change visible to the tenant | Passed (emulator and `AdminRepairsUiTest`; 284 unit / 17 instrumented tests) | Coding agent; Mohammad's feature (Repairs) and Omar's (Reports, Parking, Analytics) | Recorded in `contributions.md` (2026-11-26); screenshots to be added |
+
+**Known gaps:** Arabic translation is not implemented (RTL layout was checked with English text); no physical device or TalkBack test.
+
+## Housing repair photos and app icon — 2 December 2026
+
+Branch `docs/final-cleanup`, Medium Phone API 36.1 emulator, operated by a coding agent through `adb` and instrumented tests; Mohammad's feature.
+
+| ID | Actual result |
+|---|---|
+| T06 (photos) | Passed. Step 3 of the repair wizard no longer says "coming soon": it reuses the Streets camera, gallery picker and photo storage. Up to 3 photos, each thumbnail with a remove button; the add tile disappears at 3. Submitting with 3 photos (HR-2026-0004) showed them on the confirmation, Repair progress and admin Repairs screens, still there after force-stopping the app. A repair without photos still submits. |
+| T10 (Housing camera) | Passed. No camera permission is asked until Add photo is tapped. After "Don't allow", "Camera not allowed" offers Choose from gallery and Continue without photos, which returns to the wizard. |
+| QR03 (migration) | Passed. Database version 3 replaces the repair's single `imageUri` with a photo list. `RepairPhotosMigrationTest` opens a version-2 database: every repair and street report is kept, and an old photo becomes the first photo. |
+| App icon | Launcher and round launcher show a white Clifton Suspension Bridge on teal `#2A565F`, with a monochrome layer for themed icons; the rent and permit reminders use a matching bridge notification icon. |
+
+`./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:connectedDebugAndroidTest`: BUILD SUCCESSFUL; 292 unit tests and 20 instrumented tests, zero failures (6 opt-in instrumented tests skipped as designed). The opt-in Streets camera tests `cameraCaptureAndRemoval` (`permissionMode=allowed`) and `deniedPermissionsKeepCoreFlowsUsable` (`permissionMode=denied`) were also run and passed, confirming the shared camera still works for Streets.
 
 ## Evidence to retain
 
@@ -141,3 +180,8 @@ Omar Abdelatty, branch `feature/parking-directions-location` (PR #5). Tested by 
 | T04 (location map) | Passed. The report form shows a fixed real map with the sample report pin. | [Street Issues evidence 41](evidence/streetissues/README.md#real-openstreetmap-location-map--2026-11-09) |
 
 `./gradlew.bat test assembleDebug`: BUILD SUCCESSFUL; 154 unit tests, zero failures or errors.
+
+
+## Template-aligned integration - 2 December 2026
+
+The current result index is [template-alignment](evidence/template-alignment/README.md). It supersedes older single-photo/schema-v2 descriptions. New checks cover name/address parking search combined with filters, three repair attachments/removal, migration of old repair photos to schema v3, private import/failure recovery and accessible loading/error previews. Report/template structure and every final document page are also checked. Counts below earlier dated checkpoints are historical, not the latest total.

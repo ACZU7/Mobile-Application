@@ -18,6 +18,8 @@ Home and Profile are implemented in the merged application. Mohammad also implem
 
 At Omar's request on 2 December, Codex added optional repair photo capture/import and previews, current-location coordinates for Street reports, attachment validation, backup exclusions, regression tests and updated submission material. Both students must review and understand these AI-assisted changes; they are not retrospectively attributed as Mohammad's original coding. See `docs/evidence/assessment-improvements/README.md` for actual verification and `docs/submission/Contribution_Mini_Report.docx` for the unsigned attribution record. A later explicit request authorised a design revision; the prior PDF is preserved privately and the submission uses the revised PDF.
 
+The later template alignment integrates Mohammad?s three-photo/schema-v3 and bridge-icon work, adds functional parking search, and supersedes unsupported Settings/payment concepts in the submitted design. See `docs/evidence/template-alignment/README.md` and `docs/design/implementation-alignment.md`.
+
 ## Working rules
 
 - Build with Kotlin, Jetpack Compose, Material 3, Navigation Compose and a feature-based MVVM structure.

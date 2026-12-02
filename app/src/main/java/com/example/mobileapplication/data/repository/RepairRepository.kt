@@ -7,6 +7,7 @@ import com.example.mobileapplication.data.local.toEntity
 import com.example.mobileapplication.data.local.toModel
 import com.example.mobileapplication.data.model.AppointmentPreference
 import com.example.mobileapplication.data.model.IssueType
+import com.example.mobileapplication.data.model.MAX_REPAIR_PHOTOS
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
@@ -61,13 +62,15 @@ class RepairRepository(
      * the database and returns it so the caller can show the reference to the user.
      *
      * New requests always start with the [RepairStatus.SUBMITTED] status.
+     *
+     * @param photoUris Optional photos of the problem, already saved in app storage.
      */
     suspend fun addRequest(
         room: Room,
         issueType: IssueType,
         description: String,
         appointmentPreference: AppointmentPreference,
-        imageUri: String? = null
+        photoUris: List<String> = emptyList()
     ): RepairRequest {
         seedIfEmpty()
         return writeLock.withLock {
@@ -80,7 +83,7 @@ class RepairRepository(
                 appointmentPreference = appointmentPreference,
                 createdDate = date,
                 status = RepairStatus.SUBMITTED,
-                imageUri = imageUri
+                photoUris = photoUris.take(MAX_REPAIR_PHOTOS)
             )
             dao.insert(request.toEntity())
             request

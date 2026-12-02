@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="3" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-02T19:25:23" hostname="localhost">
+  <testsuite name="com.example.mobileapplication.AssessmentImprovementsUiTest" tests="3" failures="0" errors="0" skipped="0" time="20.689" timestamp="2026-12-02T19:25:23" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="repairCameraPhotoIsSavedAndShownOnConfirmationAndProgress" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="9.197" />
+    <testcase name="parkingSearchCombinesWithFiltersAndCanBeCleared" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="7.369" />
+    <testcase name="streetFormOffersLocationWithoutBlockingManualReporting" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="4.123" />
+  </testsuite>
+</testsuites>

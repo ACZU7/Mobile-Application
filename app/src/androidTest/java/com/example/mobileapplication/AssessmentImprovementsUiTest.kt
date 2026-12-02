@@ -52,19 +52,19 @@ class AssessmentImprovementsUiTest {
         // Camera provider binding is asynchronous; wait for its preview before taking a capture.
         ui.waitForIdle()
         ui.onNodeWithContentDescription("Take photo").performClick()
-        waitFor("Remove photo")
+        ui.waitUntil(15_000) { ui.onAllNodesWithContentDescription("Remove photo 1").fetchSemanticsNodes().isNotEmpty() }
         ui.waitUntil(10_000) { ui.onAllNodesWithTag("photo-ready").fetchSemanticsNodes().isNotEmpty() }
         screenshot("01-repair-photo-step")
         tap("Next")
         tap(instrumentation.targetContext.getString(R.string.housing_appointment_morning)); tap("Submit repair request")
-        ui.waitUntil(15_000) { ui.onAllNodesWithContentDescription("Attached repair photo").fetchSemanticsNodes().isNotEmpty() }
+        ui.waitUntil(15_000) { ui.onAllNodesWithContentDescription(instrumentation.targetContext.getString(R.string.housing_photo_description, 1)).fetchSemanticsNodes().isNotEmpty() }
         screenshot("02-repair-confirmation-photo")
         val request = RepairRepository.getInstance(instrumentation.targetContext).requests.first()
             .first { it.description == description }
-        assertNotNull(request.imageUri)
-        assertTrue(File(android.net.Uri.parse(request.imageUri).path!!).isFile)
+        assertTrue(request.photoUris.isNotEmpty())
+        assertTrue(File(android.net.Uri.parse(request.photoUris.first()).path!!).isFile)
         tap("View progress")
-        ui.onNodeWithContentDescription("Attached repair photo").assertExists()
+        ui.onNodeWithContentDescription(instrumentation.targetContext.getString(R.string.housing_photo_description, 1)).assertExists()
         screenshot("03-repair-progress-photo")
     }
     @Test fun streetFormOffersLocationWithoutBlockingManualReporting() {
@@ -73,5 +73,19 @@ class AssessmentImprovementsUiTest {
         screenshot("04-street-location-action")
         tap("Submit report")
         ui.onNodeWithText("Submit report").assertExists()
+    }
+    @Test fun parkingSearchCombinesWithFiltersAndCanBeCleared() {
+        waitFor("Find parking"); tap("Find parking")
+        val label = instrumentation.targetContext.getString(R.string.parking_search_hint)
+        ui.onNodeWithText(label).performTextInput("NO_MATCH_9384")
+        ui.onNodeWithText(label).performImeAction()
+        ui.onNodeWithText(instrumentation.targetContext.getString(R.string.parking_empty_title)).assertIsDisplayed()
+        ui.onNodeWithContentDescription(instrumentation.targetContext.getString(R.string.parking_clear_search)).assertExists()
+        screenshot("05-parking-search-empty")
+        ui.onNodeWithContentDescription(instrumentation.targetContext.getString(R.string.parking_clear_search)).performClick()
+        ui.onNodeWithText(label).performTextInput("Harbourside")
+        ui.onNodeWithText(label).performImeAction()
+        ui.onNodeWithText(instrumentation.targetContext.getString(R.string.parking_name_01)).assertIsDisplayed()
+        screenshot("06-parking-search-result")
     }
 }

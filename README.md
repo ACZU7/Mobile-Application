@@ -8,12 +8,16 @@ The app brings together selected resident services in three areas:
 - Streets and travel
 - Housing
 
-## MVP scope
+## Features
 
-1. Parking finder: browse nearby car parks and Park & Ride locations, filter results, view details and open directions in Google Maps.
-2. Street issue reporting: create a local report with a category, description, optional photo, location pin and status view.
-3. Housing repair reporting: create a local repair request with room, problem, optional photo, appointment preference and progress view.
-4. Clean Air Zone checker: enter a vehicle registration and receive a clearly labelled demonstration result, with a hand-off to the official checker.
+1. **Login:** guest, resident and admin demo accounts (see below). Passwords are stored only as salted PBKDF2 hashes.
+2. **Home dashboard:** greeting, search, six service tiles and the latest repair.
+3. **Parking (Omar):** car park finder on an OpenStreetMap map with filters, location sorting and Google Maps directions; resident's permit zone with an expiry reminder.
+4. **Streets (Omar):** street issue reports with category, description, optional photos (in-app camera or gallery), location and status tracking.
+5. **Housing (Mohammad):** 4-step repair request, My repairs and progress; sample rent account with a payment reminder.
+6. **Clean Air Zone (Mohammad):** registration check against prototype rules, with a hand-off to the official council checker.
+7. **Profile (Mohammad):** local demo profile, saved vehicle for the CAZ checker, Sign out.
+8. **Admin section:** Reports, Map and Analytics for street reports and Parking editing (Omar); Repairs management and repair analytics (Mohammad).
 
 The pilot uses sample/local data until an appropriate public integration is verified. It does not take real payments, submit live Council reports, access real tenancy/rent data, or provide an official CAZ charge decision.
 
@@ -24,13 +28,20 @@ The pilot uses sample/local data until an appropriate public integration is veri
 - Jetpack Compose
 - Navigation Compose
 - MVVM architecture
-- Room for saved local data in the quality-core phase
+- Room (repairs and street reports), Preferences DataStore (profile, session, settings)
+- WorkManager and local notifications (permit and rent reminders)
+- OpenStreetMap maps via osmdroid; CameraX and Coil for photos
 
 See `docs/` for requirements, technical decisions and the test plan. See `contributions.md` for individual ownership and contribution evidence.
 
-## Local staff demonstration
+## Demo accounts
 
-Open **Profile → Admin dashboard** to filter Street Reports, inspect their map/summary, change local statuses and edit the existing parking samples. Updates are saved on this device and appear in the resident views. This is a demonstration, without staff authentication or a connection to Council systems.
+| Role | Email | Password |
+|---|---|---|
+| Resident | `resident@example.com` | `Resident-Demo-2026` |
+| Admin | `admin@example.com` | `Admin-Demo-2026` |
 
-Final checks and limitations are indexed in [Omar's final verification](docs/evidence/finalization/README.md). Assessment packaging and the under-eight-minute walkthrough are in [submission instructions](docs/submission/README.md). Generated reports and ZIPs are kept local.
+Or tap **Continue as guest**. These fictional accounts are also shown on the Login screen. Signing in as admin opens the admin section: filter and update street reports, view them on a map and in a summary, edit the sample car parks, and change housing repair statuses. Changes are saved on this device and appear in the resident views. There is no connection to Council systems.
+
+Test results are summarised in [the test plan](docs/test-plan.md#final-test-summary-2-december-2026). Assessment packaging and the under-eight-minute walkthrough are in [submission instructions](docs/submission/README.md). Generated reports and ZIPs are kept local.
 

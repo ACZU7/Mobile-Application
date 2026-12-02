@@ -1,53 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bristol City Companion</string>
-
-    <!-- Shared components -->
     <string name="shared_back">Back</string>
     <string name="shared_step_done">done</string>
     <string name="shared_step_current">current step</string>
     <string name="shared_step_upcoming">not started</string>
     <string name="shared_step_description">Step %1$d of %2$d: %3$s, %4$s</string>
     <string name="shared_error_icon_description">Error</string>
-
-    <!-- Housing: rooms -->
     <string name="housing_room_kitchen">Kitchen</string>
     <string name="housing_room_bathroom">Bathroom</string>
     <string name="housing_room_bedroom">Bedroom</string>
     <string name="housing_room_living_room">Living room</string>
     <string name="housing_room_hallway">Hallway or stairs</string>
     <string name="housing_room_other">Other</string>
-
-    <!-- Housing: issue types -->
     <string name="housing_issue_leak">Leak or water damage</string>
     <string name="housing_issue_heating">Heating or hot water</string>
     <string name="housing_issue_electrical">Electrical fault</string>
     <string name="housing_issue_damp_mould">Damp or mould</string>
     <string name="housing_issue_door_window">Door or window</string>
     <string name="housing_issue_other">Other problem</string>
-
-    <!-- Housing: appointment preferences -->
-    <string name="housing_appointment_morning">Morning (8am – 12pm)</string>
-    <string name="housing_appointment_afternoon">Afternoon (12pm – 5pm)</string>
+    <string name="housing_appointment_morning">Morning (8am â€“ 12pm)</string>
+    <string name="housing_appointment_afternoon">Afternoon (12pm â€“ 5pm)</string>
     <string name="housing_appointment_any_time">Any time</string>
-
-    <!-- Housing: statuses -->
     <string name="housing_status_submitted">Submitted</string>
     <string name="housing_status_appointment_booked">Appointment booked</string>
     <string name="housing_status_in_progress">Repair in progress</string>
     <string name="housing_status_completed">Completed</string>
-
-    <!-- Housing: form validation errors -->
     <string name="housing_error_room">Choose the room where the problem is.</string>
     <string name="housing_error_issue">Choose the type of problem.</string>
     <string name="housing_error_description_empty">Describe the problem.</string>
     <string name="housing_error_description_short">Add a bit more detail (at least 10 characters).</string>
     <string name="housing_error_appointment">Choose when you would prefer an appointment.</string>
-
-    <!-- Housing: shared -->
     <string name="housing_demo_notice">Demonstration only. Requests are stored on this phone and are not sent to Bristol City Council.</string>
     <string name="housing_error_icon_description">Error</string>
-
-    <!-- Housing: repair form screen -->
     <string name="housing_form_title">Report a repair</string>
     <string name="housing_form_intro">Tell us what needs fixing. All fields are required.</string>
     <string name="housing_form_room_label">Room</string>
@@ -58,8 +43,6 @@
     <string name="housing_form_appointment_label">Appointment preference</string>
     <string name="housing_form_submit">Submit repair request</string>
     <string name="housing_form_next">Next</string>
-
-    <!-- Housing: repair wizard steps -->
     <string name="housing_step_room">Room</string>
     <string name="housing_step_problem">Problem</string>
     <string name="housing_step_photos">Photos</string>
@@ -70,11 +53,9 @@
     <string name="housing_problem_subtitle">Choose the type of problem, then tell us more about it.</string>
     <string name="housing_photos_title">Add photos of the problem</string>
     <string name="housing_photos_subtitle">Photos help the repair team bring the right tools.</string>
-    <string name="housing_photos_skip_hint">A photo is optional. You can continue without one.</string>
+    <string name="housing_photos_skip_hint">Photos are optional. Tap Next to continue without them.</string>
     <string name="housing_appointment_title">When can we visit?</string>
     <string name="housing_appointment_subtitle">Choose the time that suits you best.</string>
-
-    <!-- Housing: request details (used on confirmation and progress screens) -->
     <string name="housing_detail_reference">Reference</string>
     <string name="housing_detail_room">Room</string>
     <string name="housing_detail_issue">Problem</string>
@@ -82,19 +63,15 @@
     <string name="housing_detail_appointment">Appointment preference</string>
     <string name="housing_detail_created">Date reported</string>
     <string name="housing_no_request">No repair request selected. Go back and submit the form.</string>
-
-    <!-- Housing: confirmation screen -->
     <string name="housing_confirmation_title">Request received</string>
     <string name="housing_confirmation_heading">Your repair request has been saved</string>
     <string name="housing_confirmation_reference_intro">Keep this reference to track your repair:</string>
     <string name="housing_confirmation_view_progress">View progress</string>
     <string name="housing_confirmation_done">Report another repair</string>
     <string name="housing_confirmation_reference_label">Your reference</string>
-    <string name="housing_confirmation_saving">Saving your repair request…</string>
-    <string name="housing_confirmation_save_failed">Sorry, your repair request could not be saved on this phone. Your answers have been kept – please try again.</string>
+    <string name="housing_confirmation_saving">Saving your repair requestâ€¦</string>
+    <string name="housing_confirmation_save_failed">Sorry, your repair request could not be saved on this phone. Your answers have been kept â€“ please try again.</string>
     <string name="housing_confirmation_try_again">Back to the form</string>
-
-    <!-- Housing: home screen (start of the Housing tab) -->
     <string name="housing_home_title">Housing</string>
     <string name="housing_home_intro">What would you like to do?</string>
     <string name="housing_home_report_repair">Report a repair</string>
@@ -107,19 +84,15 @@
     </plurals>
     <string name="housing_home_rent_account">Rent account</string>
     <string name="housing_home_rent_account_subtitle">Balance, next payment and history (sample data)</string>
-    <string name="housing_loading">Loading…</string>
-
-    <!-- Housing: my repairs screen -->
+    <string name="housing_loading">Loadingâ€¦</string>
     <string name="housing_my_repairs_title">My repairs</string>
-    <string name="housing_my_repairs_row_subtitle">%1$s · %2$s</string>
+    <string name="housing_my_repairs_row_subtitle">%1$s Â· %2$s</string>
     <string name="housing_my_repairs_row_date">Reported %1$s</string>
     <string name="housing_my_repairs_sample_label">Sample request</string>
     <string name="housing_my_repairs_empty_title">No repairs reported yet</string>
     <string name="housing_my_repairs_empty_body">When you report a repair it will be saved on this phone and shown here.</string>
-
-    <!-- Housing: rent account screen (all sample data) -->
     <string name="rent_title">Rent account</string>
-    <string name="rent_sample_notice_title">Sample data – not your real rent account</string>
+    <string name="rent_sample_notice_title">Sample data â€“ not your real rent account</string>
     <string name="rent_sample_notice_body">This prototype is not connected to Bristol City Council. The balance and payments below are made up for demonstration.</string>
     <string name="rent_up_to_date">You\'re up to date</string>
     <string name="rent_amount_owed">You owe %1$s</string>
@@ -132,13 +105,9 @@
     <string name="rent_history_empty">No payments yet.</string>
     <string name="rent_history_paid_amount">Paid %1$s</string>
     <string name="rent_report_issue">Report a housing issue</string>
-
-    <!-- Housing: rent account payment methods (sample data) -->
     <string name="rent_method_direct_debit">Direct Debit</string>
     <string name="rent_method_debit_card">Debit card</string>
     <string name="rent_method_bank_transfer">Bank transfer</string>
-
-    <!-- Housing: rent reminder switch, permission explanation and notification -->
     <string name="rent_remind_me">Remind me before rent is due</string>
     <string name="rent_reminder_on">On</string>
     <string name="rent_reminder_off">Off</string>
@@ -155,18 +124,14 @@
     <string name="rent_notification_channel_description">Reminders before your rent is due (sample data)</string>
     <string name="rent_notification_title">Rent due soon (sample data)</string>
     <string name="rent_notification_text">Your rent of %1$s is due on %2$s. This is sample data from the prototype, not your real rent account.</string>
-
-    <!-- Housing: progress screen -->
     <string name="housing_progress_title">Repair progress</string>
     <string name="housing_progress_back">Back</string>
-    <string name="housing_progress_demo_label">Demonstration status – not a real council record</string>
+    <string name="housing_progress_demo_label">Demonstration status â€“ not a real council record</string>
     <string name="housing_progress_current_status">Current status: %1$s</string>
     <string name="housing_progress_details_heading">Request details</string>
     <string name="housing_progress_step_done">Done</string>
     <string name="housing_progress_step_current">Current step</string>
     <string name="housing_progress_step_pending">Not started</string>
-
-    <!-- Clean Air Zone: checker screen -->
     <string name="caz_title">Clean Air Zone checker</string>
     <string name="caz_intro">Check if your vehicle can drive in Bristol\'s Clean Air Zone</string>
     <string name="caz_plate_label">Vehicle registration</string>
@@ -176,28 +141,20 @@
     <string name="caz_demo_hint">Prototype: only sample vehicles can be found. Try %1$s.</string>
     <string name="caz_check_button">Check vehicle</string>
     <string name="caz_error_icon_description">Error</string>
-
-    <!-- Clean Air Zone: registration errors -->
     <string name="caz_error_empty">Enter a registration.</string>
     <string name="caz_error_too_short">A UK registration has at least 2 characters.</string>
     <string name="caz_error_too_long">A UK registration has no more than 7 characters.</string>
     <string name="caz_error_invalid_characters">Use only letters and numbers.</string>
     <string name="caz_error_no_digits">A UK registration includes at least one number.</string>
-
-    <!-- Clean Air Zone: result -->
-    <string name="caz_result_no_charge_title">No charge – your vehicle meets the standard</string>
+    <string name="caz_result_no_charge_title">No charge â€“ your vehicle meets the standard</string>
     <string name="caz_result_no_charge_body">Your vehicle meets the emission standard for Bristol\'s Clean Air Zone and can drive in the zone without paying a charge.</string>
     <string name="caz_result_charge_title">A charge applies</string>
     <string name="caz_result_charge_amount">Sample daily charge: %1$s</string>
     <string name="caz_result_charge_body">Your vehicle does not meet the emission standard for Bristol\'s Clean Air Zone, so a charge applies for each day you drive in the zone.</string>
     <string name="caz_result_unknown_title">We couldn\'t find this vehicle in the sample data</string>
     <string name="caz_result_unknown_body">This prototype can only find the sample registrations listed above. Check the registration is typed correctly, or use the official checker.</string>
-
-    <!-- Clean Air Zone: prototype notice, shown on every result -->
     <string name="caz_prototype_notice_title">Prototype result using sample data.</string>
     <string name="caz_prototype_notice_body">This is not an official charge decision.</string>
-
-    <!-- Clean Air Zone: vehicle details -->
     <string name="caz_details_heading">Vehicle details</string>
     <string name="caz_details_make">Make</string>
     <string name="caz_details_model">Model</string>
@@ -208,16 +165,10 @@
     <string name="caz_fuel_electric">Electric</string>
     <string name="caz_euro_standard">Euro %1$d</string>
     <string name="caz_euro_not_applicable">Not applicable</string>
-
-    <!-- Clean Air Zone: official checker -->
     <string name="caz_official_checker_button">Use the official checker</string>
     <string name="caz_official_checker_fallback">No app on this phone can open web links. To use the official checker, go to %1$s</string>
-
-    <!-- Clean Air Zone: saved vehicle from the demo profile -->
     <string name="caz_saved_vehicle_chip">Check my saved vehicle</string>
     <string name="caz_saved_vehicle_chip_description">Check my saved vehicle, %1$s</string>
-
-    <!-- Profile (local demo profile) -->
     <string name="profile_title">Profile</string>
     <string name="profile_demo_notice">Demo profile, stored only on this phone. Not a council account.</string>
     <string name="profile_no_name">Your demo profile</string>
@@ -239,8 +190,6 @@
     <string name="profile_message_cleared">Your data has been cleared</string>
     <string name="profile_message_save_failed">Your profile couldn\'t be saved. Please try again.</string>
     <string name="profile_message_clear_failed">Your data couldn\'t be cleared. Please try again.</string>
-
-    <!-- Profile: edit screen -->
     <string name="profile_edit_title">Edit profile</string>
     <string name="profile_edit_intro">Every field is optional. Leave a field empty to remove it.</string>
     <string name="profile_placeholder_name">For example: Sam Wilson</string>
@@ -252,8 +201,6 @@
     <string name="profile_error_name_too_long">Use 50 characters or fewer.</string>
     <string name="profile_error_email">Enter an email address like name@example.com.</string>
     <string name="profile_error_postcode">Enter a UK postcode like BS1 5TR.</string>
-
-    <!-- Home dashboard -->
     <string name="home_greeting_morning">Good morning, %1$s</string>
     <string name="home_greeting_afternoon">Good afternoon, %1$s</string>
     <string name="home_greeting_evening">Good evening, %1$s</string>
@@ -263,9 +210,7 @@
     <string name="home_search_clear">Clear search</string>
     <string name="home_search_no_results">No services match \u201c%1$s\u201d. Try parking, repair or rent.</string>
     <string name="home_latest_repair_label">Your latest repair</string>
-    <string name="home_latest_repair_detail">%1$s · %2$s</string>
-
-    <!-- Home dashboard: service tiles and the extra words search matches -->
+    <string name="home_latest_repair_detail">%1$s Â· %2$s</string>
     <string name="home_service_find_parking">Find parking</string>
     <string name="home_service_find_parking_keywords">car park parking spaces nearest</string>
     <string name="home_service_permit_zones">Permit zones</string>
@@ -278,8 +223,6 @@
     <string name="home_service_report_repair_keywords">housing repair leak heating damp mould council home</string>
     <string name="home_service_rent_account">Rent account</string>
     <string name="home_service_rent_account_keywords">rent payment balance pay housing tenancy</string>
-
-    <!-- Login (local demo accounts only) -->
     <string name="login_title">Bristol City Companion</string>
     <string name="login_subtitle">Council services for a cleaner, fairer Bristol</string>
     <string name="login_email_label">Email</string>
@@ -289,7 +232,7 @@
     <string name="login_show_password">Show password</string>
     <string name="login_hide_password">Hide password</string>
     <string name="login_sign_in">Sign in</string>
-    <string name="login_signing_in">Signing in…</string>
+    <string name="login_signing_in">Signing inâ€¦</string>
     <string name="login_or">or</string>
     <string name="login_continue_as_guest">Continue as guest</string>
     <string name="login_error_email_empty">Enter your email address.</string>
@@ -304,19 +247,13 @@
     <string name="login_demo_body">Prototype sample accounts for testing. They are not real council accounts.</string>
     <string name="login_demo_resident">Resident: resident@example.com / Resident-Demo-2026</string>
     <string name="login_demo_admin">Admin: admin@example.com / Admin-Demo-2026</string>
-
-    <!-- Profile: account and sign out -->
     <string name="profile_account_heading">Account</string>
     <string name="profile_signed_in_as">Signed in as %1$s (%2$s)</string>
     <string name="profile_role_resident">Resident</string>
     <string name="profile_role_admin">Admin</string>
     <string name="profile_guest">Guest</string>
     <string name="profile_sign_out">Sign out</string>
-
-    <!-- Admin route guard -->
     <string name="admin_only_message">Admins only</string>
-
-    <!-- Admin section: housing repairs (Repairs tab) -->
     <string name="admin_repairs_tab">Repairs</string>
     <string name="admin_repairs_title">Housing repairs</string>
     <string name="admin_repairs_demo">Local demonstration data. Status changes are saved on this device only and are not sent to Bristol City Council.</string>
@@ -326,31 +263,25 @@
         <item quantity="one">%1$d repair request</item>
         <item quantity="other">%1$d repair requests</item>
     </plurals>
-    <string name="admin_repairs_loading">Loading repair requests…</string>
+    <string name="admin_repairs_loading">Loading repair requestsâ€¦</string>
     <string name="admin_repairs_load_error">The repair requests could not be loaded. Try again.</string>
     <string name="admin_repairs_retry">Retry</string>
     <string name="admin_repairs_save_error">The new status could not be saved. Try again.</string>
     <string name="admin_repairs_saved">Saved on this device.</string>
     <string name="admin_repairs_empty">No repair requests match these filters.</string>
-    <string name="admin_repairs_reference_room">%1$s · %2$s</string>
+    <string name="admin_repairs_reference_room">%1$s Â· %2$s</string>
     <string name="admin_repairs_date">Reported %1$s</string>
     <string name="admin_repairs_appointment">Appointment preference: %1$s</string>
     <string name="admin_repairs_change_status">Change status</string>
     <string name="admin_repairs_update">Update</string>
-    <string name="admin_repairs_saving">Saving…</string>
-
-    <!-- Admin section: repair counts on the Analytics tab -->
+    <string name="admin_repairs_saving">Savingâ€¦</string>
     <string name="admin_repairs_summary">Housing repairs</string>
     <string name="admin_repairs_summary_note">All repair requests on this device.</string>
     <string name="admin_repairs_by_status">By status</string>
     <string name="admin_repairs_by_room">By room</string>
-
-    <!-- Admin section: Account tab -->
     <string name="admin_account_tab">Account</string>
     <string name="admin_account_title">Account</string>
     <string name="admin_account_notice">Admin demo account. Changes in the admin section affect this device only. There is no live Council access.</string>
-
-    <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_parking">Parking</string>
     <string name="nav_streets">Streets</string>
@@ -358,7 +289,7 @@
     <string name="nav_profile">Profile</string>
     <string name="housing_photo_add">Add photo</string>
     <string name="housing_photo_remove">Remove photo</string>
-    <string name="housing_photo_description">Attached repair photo</string>
+    <string name="housing_photo_description">Photo %1$d of the repair problem</string>
     <string name="street_use_location">Use my current location</string>
     <string name="street_current_location">Current location</string>
     <string name="street_locating">Finding your location...</string>
@@ -366,4 +297,7 @@
     <string name="street_location_denied">Location permission denied. You can continue with the current pin and edit its address label.</string>
     <string name="street_report_location">Report location</string>
     <string name="photo_unavailable">Photo unavailable on this device.</string>
+    <string name="housing_photos_continue_without">Continue without photos</string>
+    <string name="housing_detail_photos">Photos</string>
+    <string name="photo_attachment_description">Attached photo</string>
 </resources>

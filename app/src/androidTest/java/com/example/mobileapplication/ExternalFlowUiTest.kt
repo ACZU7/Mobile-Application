@@ -36,6 +36,10 @@ class ExternalFlowUiTest {
     @Test fun systemGalleryPhotoIsCopiedAndCanBeRemoved() {
         org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("externalFlows") == "true")
         val context = instrumentation.targetContext
+        // This fixture tests the external picker; permission refusal has its own case.
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(
+            "pm grant ${context.packageName} android.permission.CAMERA"
+        )).use { it.readBytes() }
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "Bristol-gallery-test.jpg")
@@ -48,8 +52,10 @@ class ExternalFlowUiTest {
         try {
             ui.onNodeWithText("Streets").performClick()
             ui.onNodeWithText("Add photo").performScrollTo().performClick()
-            ui.waitUntil(10000) { ui.onAllNodesWithContentDescription("Choose from gallery").fetchSemanticsNodes().isNotEmpty() ||
-                ui.onAllNodesWithText("Choose from gallery").fetchSemanticsNodes().isNotEmpty() }
+            ui.waitUntil(10000) { runCatching {
+                ui.onAllNodesWithContentDescription("Choose from gallery").fetchSemanticsNodes().isNotEmpty() ||
+                    ui.onAllNodesWithText("Choose from gallery").fetchSemanticsNodes().isNotEmpty()
+            }.getOrDefault(false) }
             val icon = ui.onAllNodesWithContentDescription("Choose from gallery")
             if (icon.fetchSemanticsNodes().isNotEmpty()) icon.onFirst().performClick()
             else ui.onNodeWithText("Choose from gallery").performClick()

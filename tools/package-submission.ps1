@@ -42,7 +42,7 @@ try {
     foreach ($file in $files) {
         if ($file -match '(^|/)(\.idea|\.git|\.gradle|\.kotlin|\.tooling|build|submission-output)/' -or
             $file -match '(^|/)(local\.properties|\.env[^/]*|.*\.(jks|keystore))$' -or
-            $file -match '^docs/submission/.*\.(docx|pdf)$') { continue }
+            $file -match '\.docx$' -or $file -match '^docs/submission/.*\.pdf$') { continue }
         $absolute = Join-Path $projectRoot $file
         if (Test-Path -LiteralPath $absolute -PathType Leaf) { Add-PackageFile $absolute "AndroidStudioProject/$file" }
     }

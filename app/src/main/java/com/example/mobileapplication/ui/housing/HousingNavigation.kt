@@ -5,6 +5,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.example.mobileapplication.R
+import com.example.mobileapplication.ui.streetissues.StreetCameraScreen
+import com.example.mobileapplication.ui.streetissues.StreetPhotoStorage
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
@@ -17,7 +21,6 @@ import androidx.navigation.navigation
 
 /** Route of the whole Housing section. The main navigation navigates here to open it. */
 const val HOUSING_GRAPH_ROUTE = "housing"
-const val REPAIR_CAMERA_ROUTE = "housing/camera"
 
 /** The routes of the individual screens inside the Housing section. */
 object HousingRoutes {
@@ -32,6 +35,9 @@ object HousingRoutes {
 
     /** The sample rent account. */
     const val RENT_ACCOUNT = "housing/rent-account"
+
+    /** Full-screen camera for adding a repair photo; the app hides the bottom bar here. */
+    const val CAMERA = "housing/camera"
 
     /** The confirmation shown after a successful submit. */
     const val CONFIRMATION = "housing/confirmation"
@@ -113,20 +119,20 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
         composable(HousingRoutes.FORM) { entry ->
             val viewModel = housingViewModel(navController, entry)
             val state by viewModel.formState.collectAsStateWithLifecycle()
-            val context = androidx.compose.ui.platform.LocalContext.current
             // Only offer a back arrow on the first step if there is a screen to go back to.
             val canLeave = remember(entry) { navController.previousBackStackEntry != null }
+            val context = LocalContext.current
             RepairFormScreen(
                 state = state,
-                onAddPhoto = { navController.navigate(REPAIR_CAMERA_ROUTE) },
-                onRemovePhoto = {
-                    state.imageUri?.let { com.example.mobileapplication.ui.streetissues.StreetPhotoStorage.delete(context, it) }
-                    viewModel.onPhotoChanged(null)
-                },
                 onRoomSelected = viewModel::onRoomSelected,
                 onIssueTypeSelected = viewModel::onIssueTypeSelected,
                 onDescriptionChanged = viewModel::onDescriptionChanged,
                 onAppointmentSelected = viewModel::onAppointmentSelected,
+                onAddPhoto = { navController.navigate(HousingRoutes.CAMERA) { launchSingleTop = true } },
+                onRemovePhoto = { uri ->
+                    viewModel.onPhotoRemoved(uri)
+                    StreetPhotoStorage.delete(context, uri)
+                },
                 onPreviousStep = { viewModel.onPreviousStep() },
                 onExit = if (canLeave) ({ navController.popBackStack() }) else null,
                 onNext = {
@@ -141,12 +147,19 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
             )
         }
 
-        composable(REPAIR_CAMERA_ROUTE) { entry ->
-            val vm = housingViewModel(navController, entry)
-            com.example.mobileapplication.ui.streetissues.StreetCameraScreen(
-                selectedCategory = null, onCategory = {},
-                onPhoto = { vm.onPhotoChanged(it); navController.popBackStack() },
-                onClose = { navController.popBackStack() }, showCategories = false
+        // Reuses the Streets camera (with its gallery picker and permission handling) without the
+        // street category chips. Camera permission is asked only here, after the user taps Add photo.
+        composable(HousingRoutes.CAMERA) { entry ->
+            val viewModel = housingViewModel(navController, entry)
+            StreetCameraScreen(
+                selectedCategory = null,
+                onCategory = null,
+                onPhoto = { uri ->
+                    viewModel.onPhotoAdded(uri)
+                    navController.popBackStack()
+                },
+                onClose = { navController.popBackStack() },
+                withoutPhotoLabel = R.string.housing_photos_continue_without
             )
         }
 

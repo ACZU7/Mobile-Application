@@ -42,7 +42,8 @@ data class ParkingUiState(
     val locationStatus: LocationStatus = LocationStatus.IDLE,
     val locationMessage: LocationMessage? = null,
     /** Increases each time a new location re-sorts the list, so the screen can scroll back to the nearest result. */
-    val distanceSortVersion: Int = 0
+    val distanceSortVersion: Int = 0,
+    val searchQuery: String = ""
 ) {
     val isEmpty: Boolean get() = filteredCarParks.isEmpty()
 
@@ -51,7 +52,10 @@ data class ParkingUiState(
 }
 
 /** Owns filters, selection, directions hand-off and optional distance sorting for the Parking graph. */
-class ParkingViewModel(private val repository: ParkingRepository = ParkingRepository()) : ViewModel() {
+class ParkingViewModel(
+    private val repository: ParkingRepository = ParkingRepository(),
+    private val searchableText: (CarPark) -> String = { it.id }
+) : ViewModel() {
     private val _uiState = MutableStateFlow(ParkingUiState(repository.carParks))
     val uiState = _uiState.asStateFlow()
 
@@ -64,6 +68,10 @@ class ParkingViewModel(private val repository: ParkingRepository = ParkingReposi
         }
     }
 
+    fun onSearchChanged(query: String) {
+        _uiState.update { filter(it.copy(searchQuery = query)) }
+    }
+
     fun onTypeSelected(type: ParkingType?) {
         _uiState.update { filter(it.copy(type = type)) }
     }
@@ -73,7 +81,7 @@ class ParkingViewModel(private val repository: ParkingRepository = ParkingReposi
     }
 
     fun clearFilters() {
-        _uiState.update { filter(it.copy(type = null, area = null, finderFilter = ParkingFinderFilter.ALL)) }
+        _uiState.update { filter(it.copy(type = null, area = null, finderFilter = ParkingFinderFilter.ALL, searchQuery = "")) }
     }
 
     fun onFinderFilterSelected(filter: ParkingFinderFilter) {
@@ -159,14 +167,17 @@ class ParkingViewModel(private val repository: ParkingRepository = ParkingReposi
         if (state.userLocation != null) LocationStatus.SORTED_BY_DISTANCE else LocationStatus.IDLE
 
     private fun filter(state: ParkingUiState): ParkingUiState {
-        val matches = state.allCarParks.filter {
-            (state.type == null || it.type == state.type) &&
-                (state.area == null || it.area == state.area) && when (state.finderFilter) {
+        val terms = state.searchQuery.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+        val matches = state.allCarParks.filter { park ->
+            terms.all { term -> searchableText(park).contains(term, ignoreCase = true) } && with(park) {
+            (state.type == null || type == state.type) &&
+                (state.area == null || area == state.area) && when (state.finderFilter) {
                     ParkingFinderFilter.ALL -> true
-                    ParkingFinderFilter.MULTI_STOREY -> it.category == ParkingCategory.MULTI_STOREY
-                    ParkingFinderFilter.SURFACE -> it.category == ParkingCategory.SURFACE
-                    ParkingFinderFilter.EV_CHARGING -> it.hasEvCharging
+                    ParkingFinderFilter.MULTI_STOREY -> category == ParkingCategory.MULTI_STOREY
+                    ParkingFinderFilter.SURFACE -> category == ParkingCategory.SURFACE
+                    ParkingFinderFilter.EV_CHARGING -> hasEvCharging
                 }
+            }
         }
         val results = if (state.userLocation != null) matches.sortedBy { state.distanceMiles(it) } else matches
         return state.copy(

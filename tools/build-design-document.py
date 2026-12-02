@@ -5,6 +5,7 @@ Uses the project's existing private document dependencies; no student approval i
 from pathlib import Path
 import sys
 import json
+import argparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / '.tooling/python'))
@@ -17,7 +18,14 @@ from docx.oxml.ns import qn
 
 ASSETS = ROOT / '.tooling/design-revision/assets'
 ASSETS.mkdir(parents=True, exist_ok=True)
-PUBLIC = '--public' in sys.argv
+parser = argparse.ArgumentParser()
+parser.add_argument('--public', action='store_true')
+parser.add_argument('--template', type=Path, default=ROOT / '.tooling/template-alignment/template.docx')
+parser.add_argument('--page-map', type=Path)
+args = parser.parse_args()
+PUBLIC = args.public
+TEMPLATE = args.template
+PAGE_MAP = json.loads(args.page_map.read_text()) if args.page_map else {}
 OUT = ROOT / ('.tooling/github-design' if PUBLIC else 'docs/submission') / 'Bristol-City-Companion-Design-Document.docx'
 OUT.parent.mkdir(parents=True, exist_ok=True)
 if not PUBLIC:
@@ -47,18 +55,30 @@ def box(p, rect, label, size=9, fill=(.96, .97, .97), color=(.2, .2, .2)):
         raise ValueError(f'Diagram text does not fit: {label}')
 
 
-def wireframes(name, cards):
+SCREENS = []
+
+def wireframes(name, cards, coloured=False):
+    if not coloured: SCREENS.extend(cards)
     def paint(p):
         for i, (title, fields, action, route) in enumerate(cards):
             x, y = 5 + (i % 3) * 176, 5 + (i // 3) * 272
             p.draw_rect((x, y, x+165, y+255), color=(.3, .33, .34), width=1)
-            p.insert_textbox((x+7, y+7, x+158, y+34), title, fontsize=10, fontname='hebo')
+            p.insert_textbox((x+7, y+7, x+158, y+34), title, fontsize=10, fontname='hebo', color=(.16,.34,.37) if coloured else (0,0,0))
             top = y+40
             available = 153
             h = min(37, available / len(fields))
             for j, field in enumerate(fields):
-                box(p, (x+7, top+j*h, x+158, top+(j+1)*h-4), field, 8)
-            box(p, (x+7, y+200, x+158, y+225), action, 8.5, (.89, .91, .92))
+                                    # Distinguish map/image regions, selection grids and form/list rows.
+                rect=(x+7, top+j*h, x+158, top+(j+1)*h-4)
+                fill=(.96,.985,.975) if coloured else (.96,.97,.97)
+                box(p, rect, field, 8, fill=fill)
+                if 'map' in field.lower():
+                    yy=rect[1]+h*.65
+                    p.draw_line((x+11,yy),(x+150,yy-7),color=(.78,.8,.8),width=2)
+                    p.draw_circle((x+125,yy-5),3,fill=(.85,.39,.28) if coloured else (.4,.4,.4),color=None)
+                if 'tiles' in field.lower() or 'chips' in field.lower():
+                    for k in range(3):p.draw_rect((x+12+k*46,rect[3]-8,x+52+k*46,rect[3]-3),color=(.55,.6,.6),width=.5)
+            box(p, (x+7, y+200, x+158, y+225), action, 8.5, (.85,.39,.28) if coloured else (.89,.91,.92), (1,1,1) if coloured else (.2,.2,.2))
             result = p.insert_textbox((x+7, y+231, x+158, y+251), route, fontsize=7.5)
             if result < 0:
                 raise ValueError(route)
@@ -83,10 +103,10 @@ WF = [
         ('W12 Repair: problem', ['Selected room retained', 'Problem tiles', 'Description (10+ characters)', 'Inline validation feedback'], 'Next / Back', 'W13; FR06'),
     ]),
     wireframes('wf-housing-caz', [
-        ('W13 Repair: photo', ['Optional single attachment', 'Camera or system gallery', 'Preview / loading / error', 'Remove; draft retained'], 'Next / Back', 'Permission refusal does not block'),
+        ('W13 Repair: photo', ['Up to three optional photos', 'Camera or system gallery', 'Preview / loading / error', 'Remove; draft retained'], 'Next / Back', 'Permission refusal does not block'),
         ('W14 Appointment', ['Morning / afternoon / any', 'Required selection error', 'Local-only pilot notice', 'Saving / failure keeps draft'], 'Submit repair request', 'W15; form removed from Back stack'),
         ('W15 Repair saved/status', ['Saved reference and photo', 'Room / problem / appointment', 'Submitted > Booked > In progress', '> Completed; demo status'], 'View progress / Another repair', 'FR07; reads shared Room data'),
-        ('W16 Rent account', ['Sample balance / status', 'Next payment / history', 'Tenancy links / demo feedback', 'Reminder consent / blocked'], 'Pay rent (demo) / reminder', 'No payment collection; QR02'),
+        ('W16 Rent account', ['Sample balance / status', 'Next payment / history', 'Sample payment history', 'Reminder consent / blocked'], 'View history / reminder', 'No payment collection; QR02'),
         ('W17 CAZ checker', ['Yellow number plate field', 'Saved-vehicle shortcut', 'Invalid / unknown / sample result', 'Prototype decision notice'], 'Check / Official checker', 'FR08; browser fallback URL'),
         ('W18 Failure recovery', ['Required fields remain visible', 'Failed write: no false success', 'Photo unreadable: replace/remove', 'No network: local forms work'], 'Correct / retry / continue', 'No live data or offline-map promise'),
     ]),
@@ -94,7 +114,7 @@ WF = [
         ('W19 Staff Reports', ['Status / category filters', 'Filtered count / report cards', 'Status selector + Update', 'Reports / Map view selector'], 'Save status', 'Resident list reads shared store'),
         ('W20 Staff Map', ['Same report filters', 'Markers for stored coordinates', 'Attribution remains visible', 'No matching reports state'], 'Select report / change view', 'Inside Reports tab; FR10'),
         ('W21 Staff Repairs', ['Status / room filters', 'Photo / reference / description', 'Next status selector', 'Saving / retry / error feedback'], 'Update', 'Resident My repairs sees change'),
-        ('W22 Staff Parking', ['Existing sample car parks', 'Edit spaces / hourly price', 'Type / EV category controls', 'Invalid-value feedback'], 'Save / Cancel', 'Resident finder sees saved override'),
+        ('W22 Staff Parking', ['Existing sample car parks', 'Edit spaces / hourly price', 'Category / EV controls', 'Invalid-value feedback'], 'Save / Cancel', 'Resident finder sees saved override'),
         ('W23 Staff Analytics', ['Street report counts', 'Repair status and room counts', 'Filtered / empty states', 'Local demonstration data only'], 'Change filters / tab', 'No external telemetry; FR10/13'),
         ('W24 Staff Account', ['Signed-in demo admin', 'Local account explanation', 'No resident navigation tabs', 'Sign out clears old back stack'], 'Sign out', 'Login -> resident/guest/Admin'),
     ]),
@@ -209,7 +229,45 @@ for i in range(12):
     # Preserve each original concept panel and its caption, rather than regenerating it.
     mock.crop((round(c*mock.width/6),round(r*mock.height/2),round((c+1)*mock.width/6),round((r+1)*mock.height/2))).save(ASSETS/f'composite-{i+1}.png')
 
-ICON = ROOT / 'docs/design/icon-studies.png'
+# Keep supported original concepts as design history, rather than replacing all
+# pre-existing design work with illustrations made after the implementation.
+original_board=Image.new('RGB',(1000,1000),'white')
+for slot,index in enumerate([5,6,7,9]):
+    panel=Image.open(ASSETS/f'composite-{index}.png').convert('RGB')
+    panel.thumbnail((490,490))
+    original_board.paste(panel,(slot%2*500+(500-panel.width)//2,slot//2*500))
+original_board.save(ASSETS/'supported-originals.png')
+
+# Render the actual Android vector, rather than an unimplemented icon concept.
+import xml.etree.ElementTree as ET
+from PIL import ImageDraw
+android = '{http://schemas.android.com/apk/res/android}'
+v = ET.parse(ROOT/'app/src/main/res/drawable/ic_launcher_foreground.xml').getroot()
+svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><rect width="108" height="108" fill="#2A565F"/>']
+for item in v:
+    if item.tag != 'path': continue
+    attrs = {'d': item.get(android+'pathData'), 'fill': 'none'}
+    for source,target in [('fillColor','fill'),('strokeColor','stroke'),('strokeWidth','stroke-width'),('strokeLineCap','stroke-linecap'),('strokeLineJoin','stroke-linejoin')]:
+        value=item.get(android+source)
+        if value:
+            if source.endswith('Color') and len(value)==9:value='#'+value[3:]
+            attrs[target]=value
+    svg.append('<path '+' '.join(f'{k}="{val}"' for k,val in attrs.items())+'/>')
+svg.append('</svg>')
+vector=fitz.open(stream=''.join(svg).encode(),filetype='svg')
+vector_pdf=fitz.open('pdf',vector.convert_to_pdf())
+vector_pdf[0].get_pixmap(matrix=fitz.Matrix(3,3)).save(ASSETS/'launcher-actual.png')
+icon_source=Image.open(ASSETS/'launcher-actual.png').convert('RGB')
+strip=Image.new('RGB',(1200,280),'white')
+for i,shape in enumerate(['Circle','Rounded square','Squircle','Small scale']):
+    size=190 if i<3 else 105
+    icon=icon_source.resize((size,size))
+    mask=Image.new('L',(size,size),0);draw=ImageDraw.Draw(mask)
+    if i==0:draw.ellipse((0,0,size-1,size-1),fill=255)
+    else:draw.rounded_rectangle((0,0,size-1,size-1),radius=size*(.24 if i==1 else .32),fill=255)
+    x=i*290+(290-size)//2;strip.paste(icon,(x,25+(190-size)//2),mask)
+    ImageDraw.Draw(strip).text((i*290+50,235),shape,fill='#2A565F')
+ICON=ASSETS/'actual-icon-masks.png';strip.save(ICON)
 
 CITATIONS = {
     '[1]': '(Bristol City Council, n.d.a)', '[2]': '(Bristol City Council, n.d.b)',
@@ -229,23 +287,26 @@ def cite(text):
         text = str(text).replace(key, value)
     return text
 
-doc = Document()
+doc = Document(TEMPLATE)
+for element in list(doc.element.body):
+    if element.tag != qn('w:sectPr'):doc.element.body.remove(element)
 sec=doc.sections[0]
-sec.page_width,sec.page_height=Inches(8.27),Inches(11.69)
-sec.top_margin=sec.bottom_margin=Inches(.6)
-sec.left_margin=sec.right_margin=Inches(.65)
-sec.header_distance=sec.footer_distance=Inches(.25)
 normal=doc.styles['Normal']
-normal.font.name='Calibri';normal.font.size=Pt(10.5)
-normal.paragraph_format.space_after=Pt(6)
-normal.paragraph_format.line_spacing=1.08
+normal.font.name='Calibri';normal.font.size=Pt(10)
+normal.paragraph_format.space_after=Pt(4)
+normal.paragraph_format.line_spacing=1.0
 for key,size in [('Title',25),('Heading 1',19),('Heading 2',12)]:
     style=doc.styles[key];style.font.name='Calibri';style.font.size=Pt(size);style.font.color.rgb=RGBColor.from_string(TEAL)
     style.paragraph_format.space_after=Pt(8)
     style.paragraph_format.keep_with_next=True
+sec.different_first_page_header_footer=False
+for part in (sec.header,sec.footer,sec.first_page_header,sec.first_page_footer,sec.even_page_header,sec.even_page_footer):
+    for element in list(part._element):part._element.remove(element)
+sec.header.add_paragraph()
 sec.header.paragraphs[0].text='BRISTOL CITY COMPANION  /  MOBILE APPLICATION DESIGN'
 sec.header.paragraphs[0].style='Caption'
-footer=sec.footer.paragraphs[0]
+footer=sec.footer.paragraphs[0] if sec.footer.paragraphs else sec.footer.add_paragraph()
+footer.clear()
 footer.add_run('UFCF7H-15-3  |  Revised 2 December 2026  |  ')
 field=OxmlElement('w:fldSimple');field.set(qn('w:instr'),'PAGE');footer._p.append(field)
 for run in footer.runs:run.font.size=Pt(8)
@@ -256,15 +317,16 @@ def para(text,style=None):
 
 
 def heading(text):doc.add_heading(text,2)
-def page(title):
+def page(title,level=2):
     if len(doc.paragraphs)>1:doc.add_page_break()
-    doc.add_heading(title,1)
+    doc.add_heading(title,level)
 
 
 def table(headers,rows,widths=None,size=9.5):
     t=doc.add_table(rows=1, cols=len(headers));t.style='Table Grid'
     t.autofit=False
     if widths:
+        widths=[w*6.35/sum(widths) for w in widths]
         for column,width in zip(t.columns,widths):column.width=Inches(width)
     for c,v in zip(t.rows[0].cells,headers):c.text=v
     repeat=OxmlElement('w:tblHeader');t.rows[0]._tr.get_or_add_trPr().append(repeat)
@@ -277,7 +339,7 @@ def table(headers,rows,widths=None,size=9.5):
             if widths:c.width=Inches(widths[ci])
             shade=OxmlElement('w:shd');shade.set(qn('w:fill'),TEAL if ri==0 else ('F5FBF8' if ri%2 else 'FFFFFF'));c._tc.get_or_add_tcPr().append(shade)
             for p in c.paragraphs:
-                p.paragraph_format.space_after=Pt(4);p.paragraph_format.space_before=Pt(3)
+                p.paragraph_format.space_after=Pt(2);p.paragraph_format.space_before=Pt(2)
                 for run in p.runs:
                     run.font.size=Pt(size)
                     if ri==0:run.bold=True;run.font.color.rgb=RGBColor(255,255,255)
@@ -285,14 +347,27 @@ def table(headers,rows,widths=None,size=9.5):
     return t
 
 
-def picture(path,width=6.9):doc.add_picture(str(path),width=Inches(width))
+def picture(path,width=5.7):doc.add_picture(str(path),width=Inches(width))
 def caption(text):para(text,'Caption')
 
 
-page('Bristol City Companion')
-para('A native Android pilot for parking, street reporting and housing', 'Subtitle')
-para('Omar Abdelatty and Mohammad AlAbwah. UFCF7H-15-3 Mobile Applications, 2026/27.' if PUBLIC else f'Omar Abdelatty ({student_number}) and Mohammad AlAbwah (student number awaiting confirmation). UFCF7H-15-3 Mobile Applications, 2026/27.')
-heading('The proposal')
+page('Mobile App Design Document (UFCF7H-15-3)',0)
+para('Bristol City Companion','Title')
+para('Parking, street reporting and housing: a native Android pilot','Subtitle')
+picture(ASSETS/'launcher-actual.png',2.7)
+para('Omar Abdelatty and Mohammad AlAbwah','Subtitle')
+if not PUBLIC:
+    para(f'Student numbers: Omar {student_number}; Mohammad awaiting confirmation.')
+para('2026/27 coursework - revised 2 December 2026')
+para('This report follows the supplied Design Report Template. Its examples and instructional text have been replaced with the pilot design. Styling has been refreshed as permitted by the template.')
+para('All illustrated actions are implemented local pilot features. Council uploads, payments, official entitlement/CAZ decisions and language switching are outside this submitted design.')
+page('Contents',0)
+for title in ['Requirements','Context / High Concept','Target Users','User Stories','Initial Research','Functional / Non-functional Requirements','UI Requirements','Wireframes','Technical Diagrams','User Flow / Navigation','App lifecycle','Scale / Orientation','Composites','Mock-ups','App Icon','Colour Schemes','UI Asset Scale','References']:
+    number=PAGE_MAP.get(title,'')
+    para(f'{title}'+(f'  {number}' if number else ''),'Heading 3' if title in ['Requirements','Wireframes','Composites','References'] else None)
+para('The existing camera, street details, My reports and room-picker concepts are retained. New diagrams are dated post-implementation refinements; no earlier design dates are invented.')
+page('Requirements',1)
+heading('Context / High Concept')
 para('Provide one recognisable mobile entry point for three Bristol City Council service areas. A driver can filter sample parking and request directions; a resident can document a street issue with a photo and location; a tenant can record a repair and view sample rent information. Staff demonstration screens close the loop by updating the same local records.')
 table(['Council service area','Selected mobile pilot','Reason for selection'],[
 ('Parking [1]','Finder, details, directions, fictional permit zone and expiry reminder','Location, quick filtering and a timely reminder support an on-the-move task.'),
@@ -302,10 +377,20 @@ table(['Council service area','Selected mobile pilot','Reason for selection'],[
 heading('Pilot boundary and value')
 para('The app demonstrates feasibility, not a replacement for the Council website. Reports, repairs, permit details, parking availability and rent figures are local or fictional. It does not send Council reports, take payments, authenticate a real tenancy or determine an official CAZ charge. Staff and residents share data only on the same device. Real actions remain with the official service.')
 para('Expected benefits are fewer repeated steps and a clearer return journey. These are design hypotheses, not measured reductions in Council costs or calls. A live trial would require service-owner approval, resident research, backend integration and operational support.')
-heading('How to read this revision')
-para('Requirements and original visual concepts are retained in purpose, with inaccuracies corrected. The additional wireframes and responsive concepts are explicitly refinements prepared on 2 December after implementation; they are not presented as evidence created before coding. Original composites keep their earlier Bristol Connect name. Current implementation differences are listed in the evolution section.')
-
-page('Requirements: research and design rationale')
+page('Target Users')
+para('The following personas are design assumptions derived from the chosen service tasks. They are not research participants. No interviews, user quotes or satisfaction results are invented.')
+table(['Persona','Need / context','Design response'],[
+('Aisha, 29; shift-working tenant','Record a kitchen leak outside office hours; return to its progress later.','Four-step repair wizard; optional photo; visible reference; local progress and rent reminder.'),
+('Tom, 41; commuter','Compare parking types and navigate to a selected location without repeatedly searching.','Type/EV filters, map/list linkage, distance ordering on request, explicit external Maps confirmation.'),
+('Margaret, 68; large-text user','Report a street problem without relying on small icons, colour alone or permissions.','Plain labels, scalable text, status words, large controls and a route without camera/location access.'),
+('Daniel, 35; staff demonstration role','Filter incoming records, inspect their location, update progress and review counts.','Separate staff tabs; common filtered record set; save-before-publish status updates.'),
+], [1.65,2.55,2.7])
+heading('User Stories')
+doc.add_heading('A tenant reports a repair',3)
+para('Aisha opens Home and chooses Report a repair. She selects Kitchen, chooses a leak and describes it, optionally attaches up to three photos, then chooses an appointment preference. Required fields are checked at the relevant step. Saving produces a reference only after the data operation completes; a failed write retains the draft. She can open progress later. Staff changes to that local record appear in My repairs.')
+doc.add_heading('A resident reports a street issue',3)
+para('Margaret selects a category and describes the problem. She may capture an image, choose an existing image or continue without one. Use my current location updates the pin and stored coordinates after permission. Refusal leaves the current pin usable; she can amend its address label. Local confirmation never implies delivery to Bristol City Council.')
+page('Initial Research')
 para('Desk research was refreshed on 2 December 2026 using Council service pages, publisher descriptions and Android guidance. The comparison evaluates documented capability; it is not an installed-app usability study or a representative survey. Sources are listed in the references.')
 table(['Comparator / evidence','Good practice observed','Decision for this pilot'],[
 ('FixMyStreet, mySociety; publisher and Google Play [4,5]','Street reporting uses postcode or GPS. The listing describes offline drafts followed by submission when online.','Use explicit location and a clear report journey. Our local save is not an offline upload queue; do not claim equivalent Council delivery.'),
@@ -321,37 +406,22 @@ table(['Evidence / need','Chosen response','Trade-off / evaluation'],[
 ('Publisher apps already solve related jobs [4-8]','Combine a Bristol-specific selection and local staff/resident views.','This is integration and adaptation, not a claim of market novelty.'),
 ], [1.7,2.6,2.6],9.3)
 
-page('Requirements: people and tasks')
-para('The following personas are design assumptions derived from the chosen service tasks. They are not research participants. No interviews, user quotes or satisfaction results are invented.')
-table(['Persona','Need / context','Design response'],[
-('Aisha, 29; shift-working tenant','Record a kitchen leak outside office hours; return to its progress later.','Four-step repair wizard; optional photo; visible reference; local progress and rent reminder.'),
-('Tom, 41; commuter','Compare parking types and navigate to a selected location without repeatedly searching.','Type/EV filters, map/list linkage, distance ordering on request, explicit external Maps confirmation.'),
-('Margaret, 68; large-text user','Report a street problem without relying on small icons, colour alone or permissions.','Plain labels, scalable text, status words, large controls and a route without camera/location access.'),
-('Daniel, 35; staff demonstration role','Filter incoming records, inspect their location, update progress and review counts.','Separate staff tabs; common filtered record set; save-before-publish status updates.'),
-], [1.65,2.55,2.7])
-heading('Representative journey: a repair')
-para('Aisha opens Home and chooses Report a repair. She selects Kitchen, chooses a leak and describes it, optionally attaches one photo, then chooses an appointment preference. Required fields are checked at the relevant step. Saving produces a reference only after the data operation completes; a failed write retains the draft. She can open progress later. Staff changes to that local record appear in My repairs.')
-heading('Representative journey: a street issue')
-para('Margaret selects a category and describes the problem. She may capture an image, choose an existing image or continue without one. Use my current location updates the pin and stored coordinates after permission. Refusal leaves the current pin usable; she can amend its address label. Local confirmation never implies delivery to Bristol City Council.')
-heading('Resident validation plan')
-para('A future moderated trial should include tenants, drivers, a large-text user and staff representatives. Observe completion without coaching, incorrect turns, permission decisions and interpretation of sample-data notices. Compare the same tasks on the Council website; counterbalance task order. Obtain consent and use fictional records. Success targets are a proposal until that study is run.')
-
-page('Requirements: resident functionality')
+page('Functional / Non-functional Requirements')
 para('MoSCoW priorities define the assessed pilot. Acceptance statements make each requirement observable; the trace IDs correspond to repository requirements and tests. Omar owns Parking/Streets; Mohammad owns Home/Profile/Housing/CAZ/authentication. Final AI-assisted enhancements are acknowledged separately in the mini report.')
 table(['ID / priority','Capability and purpose','Observable acceptance'],[
 ('FR01 / Must','Browse parking as a list and map, including illustrative Park & Ride entries.','Selecting a pin/card opens the matching sample location; sample notices remain visible.'),
-('FR02 / Must','Filter by type/EV and request distance ordering.','Filter changes update the list; permission refusal retains usable browsing; empty filters explain no matches.'),
+('FR02 / Must','Search sample names/addresses, filter by type/EV and request distance ordering.','Search combines with filters; clear restores results; permission refusal retains usable browsing; empty results explain no matches.'),
 ('FR03 / Must','Inspect details and launch external directions.','Selected coordinates are passed after confirmation; no-handler failure is explained without crashing.'),
 ('FR04 / Must','Create a street issue with category, description, optional photos and a checked location.','Reject missing category or invalid 10-500 character description; allow up to three photos; save chosen coordinates and local reference.'),
 ('FR05 / Must','Return to My reports and inspect a status timeline.','Saved record and photo references survive reopen; filters match status; staff update is reflected locally.'),
-('FR06 / Must','Complete Room, Problem, Photos and Appointment repair steps.','Validate required selections and 10+ character description; one optional attachment survives save/reopen; a failed save preserves draft/photo.'),
+('FR06 / Must','Complete Room, Problem, Photos and Appointment repair steps.','Validate required selections and 10+ character description; up to three optional attachments survives save/reopen; a failed save preserves draft/photo.'),
 ('FR07 / Must','Review repair confirmation, list and progress.','Reference identifies the saved request; status steps include appointment booked; local demonstration status is explicit.'),
 ('FR08 / Must','Check a registration against prototype CAZ rules.','Invalid inputs show guidance; unknown vehicles are not invented; sample outcomes retain a disclaimer and official-checker action.'),
 ], [1.05,2.75,3.1],9.4)
 heading('Explicit exclusions')
 para('No real payment, live occupancy feed, permit entitlement decision, Council identity integration, emergency reporting or cross-device staff synchronisation is supplied. No promise is made that a public API is available or unavailable: integration has not been commissioned. Sample records must remain identifiable in the UI.')
 
-page('Requirements: shared, staff and quality')
+page('Functional / Non-functional Requirements (continued)',3)
 table(['ID / priority','Capability','Acceptance / scope'],[
 ('FR09 / Must','Resident navigation','Home, Parking, Streets, Housing and Profile remain reachable; nested selection and Back agree with the navigation diagram.'),
 ('FR10 / Must','Staff report and parking management','Filter reports, inspect map/counts, change status and edit sample parking values. Failed saves do not publish a false update.'),
@@ -359,29 +429,29 @@ table(['ID / priority','Capability','Acceptance / scope'],[
 ('FR12 / Should','Home and editable Profile','Search finds service tiles; greeting/profile and saved vehicle persist; Save/Cancel behave distinctly; latest card shows a repair.'),
 ('FR13 / Should','Staff repair management','Filter by status/room and save a status change observed in resident repair views; inspect the attached image where present.'),
 ('QR01 / Should','Permit reminder','Save one sample permit; request notification consent; schedule 14 days before expiry at 09:00, subject to OS scheduling.'),
-('QR02 / Should','Sample rent and reminder','Show balance/history; opt-in reminder targets three days before payment at 09:00; Pay rent is demonstration feedback.'),
+('QR02 / Should','Sample rent and reminder','Show balance/history; opt-in reminder targets three days before payment at 09:00; payment collection is excluded.'),
 ('QR03 / Must','Local persistence','Committed reports/repairs/settings/profile survive reopen; transient ViewModel drafts are not promised after process death.'),
 ], [1.05,1.8,4.05],9.1)
 table(['Quality target','Evaluation and present limit'],[
 ('Usability','Aim for a clearly labelled next action and minimal navigation. Do not claim every complete multi-step task takes five taps.'),
-('Performance','Target local-screen interaction within 1 second (95th percentile, excluding map download); assess with a timed task run. No timing, battery or memory benchmark has yet established that target.'),
+('Performance','Local storage and image copying run asynchronously; screens expose saving/loading states. No numerical timing, battery or memory guarantee is claimed.'),
 ('Accessibility / scale','Target 48dp controls, labelled meaningful icons and non-colour status. Check 150% text, dark mode and landscape; TalkBack and native-language review remain trial work [10].'),
 ('Reliability / privacy','Handle empty, invalid, storage-failure and permission-denied states. Exclude local personal files/databases/preferences from backup; avoid unneeded permissions.'),
 ], [1.4,5.5],9.2)
 
-page('Technical design: architecture and data')
+page('Architecture and local storage',3)
 para('A single native Kotlin/Compose application uses feature-based MVVM. Screens render state; ViewModels process events; repositories own shared local records. Pure validators, distance calculations and reminder-time rules can be tested without a device. This follows Android separation-of-concerns guidance [11].')
 picture(ARCH)
 caption('Figure 1. State flows towards screens; user events and writes move towards repositories. External Maps/checker hand-offs are explicit user actions.')
 table(['Store','Key data / schema','Reason'],[
-('Room repair_requests','reference primary key; room; issueType; description; appointmentPreference; createdEpochDay; status; nullable imageUri; isSample.','Structured shared records; one optional repair image uses the existing column.'),
+('Room repair_requests','reference primary key; room; issueType; description; appointmentPreference; createdEpochDay; status; photoUris text list; isSample.','Structured shared records; up to three repair images. Migration 2-to-3 preserves legacy single-photo records.'),
 ('Room street_reports','reference primary key; category; description; locationLabel; latitude/longitude; serialised photos; date; status.','Persist map coordinates and up to three private image references together.'),
 ('DataStore / files','Profile and saved vehicle; role/session/lockout; one permit and reminders; parking overrides; private photo files.','Preferences are small settings. Database rows reference copied images, not temporary picker access.'),
 ], [1.2,3.3,2.4],9.3)
 heading('Concurrency and lifecycle boundary')
 para('A repository mutex serialises reference creation and writes. Street status changes are published only after storage succeeds; Room observations deliver repair changes to resident and staff screens. ViewModels retain drafts across configuration changes. Committed data is persistent, but an unsaved in-memory draft may be lost when Android kills the process. A production service would require server-side identity, ownership and conflict resolution.')
 
-page('Technical design: libraries, permissions and lifecycle')
+page('APIs, libraries and permissions',3)
 table(['Choice','Why / alternative considered','Licence / operational consideration'],[
 ('Compose, Material 3, Navigation','Shared components and declarative UI rather than duplicate per-screen widgets.','AndroidX open-source components; retain applicable Apache 2.0 notices in distribution.'),
 ('Room / DataStore','Structured shared records versus small preferences; no extra remote backend for this pilot.','AndroidX; local storage is not a substitute for server authorisation.'),
@@ -391,25 +461,34 @@ table(['Choice','Why / alternative considered','Licence / operational considerat
 ], [1.6,2.75,2.55],9.4)
 heading('Permissions and data protection')
 para('Ask for camera access after Add photo; offer gallery or no photo when refused. Ask for location only from the explicit location action. Ask for notification permission when enabling reminders. Private image imports are bounded to 20 MB and checked for readable image content. Photos and stored records are excluded from backup and transfer. Files are private to the app but are not claimed to be independently encrypted.')
-heading('What happens when the environment changes')
-table(['Event','Behaviour'],[
-('Rotation / large text / dark mode','Recompose from ViewModel state; wrap/scroll content and retain saved records.'),
-('Background / process stop','Camera is lifecycle-bound; WorkManager holds scheduled jobs; unsaved drafts have no process-death guarantee.'),
-('Restart / no network','Room and preferences reopen. Local tasks work without fresh tiles; no offline-map download or upload-queue claim.'),
-('Invalid input / storage failure','Keep corrective feedback close to inputs; retain draft/photo on failed save; show no false success.'),
-], [1.8,5.1],9.4)
 para('OSM credits remain visible; normal viewport caching is distinct from prohibited bulk/offline downloads. Before any wider deployment, select a supported map library/provider and check service capacity and licences. No approval of a commercial release is implied [12,13].')
 
+page('UI Requirements')
+para('The shared controls below implement the visual hierarchy. English is the supported language. There is no language selector or separate translated Settings screen in this design.')
+table(['UI element','Use in the app','Behaviour / constraints'],[
+('Top bar and resident tabs','Home, Parking, Streets, Housing, Profile','Task titles and Back; selected tab follows nested routes.'),
+('Service tiles and search','Home and parking finder','Home search filters service tiles; parking search matches sample names/addresses and combines with filters.'),
+('Map, pins and attributed preview','Parking, permit and street/staff views','Real tiles at runtime, sample records where labelled; Street GPS action changes coordinates. No draggable/geocoding promise.'),
+('Selection tiles / stepper','Repair Room, Problem, Photos, Appointment','Validate required fields at each step; photos remain optional.'),
+('Image row / camera / picker','Street and repair forms','Add/remove up to three photos; permission-denied fallback; bounded imports and readable previews.'),
+('Status chips / timeline','Resident reports, repairs and staff','Words accompany colour; staff write completes before publishing local status.'),
+('Plate input / result card','Clean Air Zone prototype','Validate format; sample or unknown outcome; open official checker explicitly.'),
+('Staff filters / editor / counts','Reports, Repairs, Parking, Analytics, Account','Separate role-guarded area. Map is inside Reports; edits update local resident views.'),
+], [1.4,2.0,2.95],9.2)
+para('Tap targets are based on 48dp controls; content uses theme colours and string resources. Loading, invalid input, empty results and failed storage are supported states. Large text, landscape and dark-mode evidence is retained separately from this design.')
 for i,(title,intro) in enumerate([
     ('Wireframes: entry, parking and profile','W01-W06 define the entry and return journeys. Persistent resident tabs are distinct from staff navigation; permit-zone boundaries and parking values remain fictional.'),
     ('Wireframes: street reporting and repair entry','W07 is reused for street and repair attachments; street category chips are hidden for Housing. Error states are part of the journey, rather than separate dead ends.'),
     ('Wireframes: repair completion, rent and CAZ','Photo attachment is optional. Submission and progress use a stored reference; CAZ results remain sample decisions and rent actions do not collect payment.'),
     ('Wireframes: the separate staff area','Staff tabs are Reports, Repairs, Parking, Analytics and Account. Map is a view inside Reports. Resident/guest destinations are excluded from the staff shell.'),
 ]):
-    page(title);para(intro);picture(WF[i]);caption(f'Figure {i+2}. Refined wireframes, 2 December 2026. Schematic proportions; labelled controls and destinations are the specification, not pixel-perfect renders.')
-    para('Layout rules: 16dp outer padding, 12dp card gaps, 8dp internal groups, readable maximum-width content and at least 48dp main action targets. The low-fidelity wireframes communicate hierarchy and states; the original composites define the visual direction.')
 
-page('Wireframes: navigation and recovery')
+    if i==0:
+        page('Wireframes',1);heading('Technical Diagrams');doc.add_heading(title,3)
+    else:page(title,3)
+    para(intro);picture(WF[i]);caption(f'Figure {i+2}. Refined wireframes, 2 December 2026. Schematic proportions; labelled controls and destinations are the specification, not pixel-perfect renders.')
+
+page('User Flow / Navigation')
 picture(NAV)
 caption('Figure 6. Current resident/guest and staff journeys. Local shared storage is not a server connection.')
 table(['State','Exit / recovery route'],[
@@ -420,67 +499,45 @@ table(['State','Exit / recovery route'],[
 ('Write failed / no external handler','Retain the draft or show a clear hand-off failure. Do not claim a report was sent or saved.'),
 ], [2,4.9],9.6)
 
-COMPOSITE_CAPTIONS = [
-    'Login: bridge identity and guest action. Current app uses local demo accounts.',
-    'Home: service hierarchy. Current latest card is a repair, not the street report shown here.',
-    'Parking: filters, map pins and nearest list. All occupancy and costs are illustrative.',
-    'Permit: fictional Zone CM and reminder. This is not a geographic entitlement check.',
-    'Camera: one clear shutter action; gallery and exit remain reachable.',
-    'Street details: photo, location and description. Current app adds explicit coordinate capture.',
-    'My reports: filter, reference and textual status; staff updates remain device-local.',
-    'CAZ: distinctive plate field and results. Current app marks decisions as prototype outcomes.',
-    'Repair: four-step progression. Current Photos step now supports one optional attachment.',
-    'Rent: balance hierarchy and actions. Payment is a demonstration, not a transaction.',
-    'Staff: original single-dashboard concept. Current staff area separates tabs and includes repairs.',
-    'Arabic Settings: original localisation direction only. Arabic translation/language switching is not implemented.',
-]
-page('Composites: current journey refinements')
-para('This post-implementation refinement applies the original teal/coral system to current wording and navigation. It is a design illustration, not a screenshot or evidence of earlier design work. The abstract map stands for the attributed runtime map, not a new geographic boundary.')
-picture(CURRENT)
-caption('Figure 7. Refined Home and Street details, with a compact-height staff composition. Labels remain readable, one main action is emphasised, and staff navigation is distinct.')
-for group in range(3):
-    page(f'Composites: original visual concepts {group*4+1}-{group*4+4}')
-    para('These are the original approved concept images, drafted with an AI image tool and used as visual references. They are not screenshots of the final build. The earlier Bristol Connect name and illustrative text remain visible; captions identify current differences.')
-    t=doc.add_table(rows=2,cols=2);t.autofit=False
-    for j in range(4):
-        i=group*4+j;c=t.cell(j//2,j%2);c.width=Inches(3.4)
-        c.paragraphs[0].add_run().add_picture(str(ASSETS/f'composite-{i+1}.png'),height=Inches(3.35))
-        p=c.add_paragraph(f'C{i+1:02}. {COMPOSITE_CAPTIONS[i]}');p.paragraph_format.space_after=Pt(5)
-        for run in p.runs:run.font.size=Pt(9)
-    caption(f'Figure {8+group}. Original concept panels, presented at a larger readable scale. No claim is made that these revised captions predate implementation.')
-
-page('Composites: shared style and responsive intent')
-table(['Token','Value','Meaning'],[
-('Primary','Teal #2A565F','Selection, links and sign-in; consistent civic identity.'),
-('Action accent','Coral #D86347','Main task action, active step and map marker.'),
-('Success','Green #357544','Success acknowledgement alongside a label or tick.'),
-('Surface / tint','White / #F5FBF8','Quiet content surfaces and selected/informational cards.'),
-('Status / typography','Dedicated chip colours; system sans-serif','Status always includes words. 18sp titles, 14sp body, 12sp secondary text; sp follows system font scaling.'),
-], [1.25,1.8,3.85],9.5)
+page('App lifecycle')
+table(['Event','Behaviour'],[
+('Rotation / large text / dark mode','Recompose from ViewModel state; wrap/scroll content and retain saved records.'),
+('Background / process stop','Camera is lifecycle-bound; WorkManager holds scheduled jobs; unsaved drafts have no process-death guarantee.'),
+('Restart / no network','Room and preferences reopen. Local tasks work without fresh tiles; no offline-map download or upload-queue claim.'),
+('Invalid input / storage failure','Keep corrective feedback close to inputs; retain draft/photo on failed save; show no false success.'),
+], [1.8,5.1],9.4)
+heading('Scale / Orientation')
 picture(RESP)
-caption('Figure 11. Responsive layout refinements, not screenshots. Preserve hierarchy and readable line lengths rather than stretching a phone form edge to edge.')
-picture(ICON,4.5)
-caption('Figure 12. Original bridge icon studies: masks, themed treatment and small sizes.')
-heading('Components, assets and accessibility')
-para('Shared top bars, buttons, tiles, steppers and status chips keep tasks consistent. Main controls are 48dp tall; cards/buttons use 12dp corners. Content is bounded to 600dp where appropriate. Compact-height maps and information can sit side by side; forms scroll and cards grow with text.')
-para('Bridge and launcher artwork uses vectors; adaptive layers support launcher masks and themed icons [14]. Photos use bounded asynchronous previews. English is implemented; RTL mirroring does not provide Arabic translation. TalkBack and contrast audits remain separate checks [10].')
-
-page('Design evolution and evaluation')
-table(['Original direction','Current decision / reason','Consequence'],[
-('Bristol Connect brand','Bristol City Companion is the agreed implementation name.','Retain original concepts as provenance; use current name in submitted text and app.'),
-('Illustrated / Google embedded maps','OpenStreetMap tiles via osmdroid; external Maps for directions.','No API key in the pilot; attribution and public-tile conditions still apply.'),
-('Staff reached from Profile','Role-guarded separate staff area; Map remains inside Reports.','Resident and staff tasks do not share navigation tabs.'),
-('Planned photo step / fixed Street pin','One repair attachment; up to three Street images; explicit Street coordinate capture.','Local private files; denied permission has a usable fallback; no automatic address geocoding.'),
-('Single Home status concept','Current Home uses the latest repair; Profile persists local details.','Match documented requirements to the actual repository rather than claim a latest street card.'),
-('Arabic Settings concept','English UI with RTL layout capability; language switching deferred.','Concept is aspirational. No translated usability or localisation completion is claimed.'),
-], [1.7,2.8,2.4],9.3)
-heading('What the evaluation establishes')
-para('The current evidence records 289 JVM tests passing, successful debug/release builds and lint with warnings. Device checks cover navigation, local resident/staff updates, photo capture/import/removal, Room reopen/migration, known-coordinate storage and denied permissions. New screens were exercised at tablet dimensions in landscape, 150% text and dark mode on the same API 37 emulator. Counts, fixtures and raw outputs are indexed in docs/evidence/assessment-improvements/README.md.')
-para('These checks support a working pilot, not a market-ready claim. No independent physical-device trial, measured battery/memory benchmark, resident usability study, official CAZ validation or live Council integration is asserted. Natural future notification delivery and TalkBack need their own retained evidence. Source and backups were inspected; no cloud restore test is claimed.')
-heading('Next client decision')
-para('A controlled live trial should first agree service ownership, retention and identity boundaries; select a supported map provider; run resident/staff task testing; then add a backend with server-side authorisation and synchronisation. Keep payments and official eligibility decisions behind approved Council integrations. Address results from that trial before any wider distribution.')
-
-page('References and provenance')
+caption('Responsive layout study. The same information hierarchy is retained; long forms scroll and map attribution remains visible.')
+para('Phones use a single readable column. Parking/permit layouts use side-by-side panels at compact heights; other forms remain width-bounded and scrollable. Text is in sp, spacing in dp. Theme colours support dark mode. Tablet dimensions, actual landscape rotation and 150% text were tested on the same emulator; this is not independent physical-device or translated-language coverage.')
+page('Composites',1)
+heading('Mock-ups')
+para('These digital design refinements use the implemented layouts, current wording and shared theme. They are drawn illustrations, not final-build screenshots. Runtime maps use attributed tiles; the map areas here are diagrammatic. Only supported pilot actions are shown.')
+picture(CURRENT)
+caption('Current Home, Street report and compact-height staff report compositions. The Home status card is the latest repair; staff navigation is separate.')
+page('Mock-ups (retained original concepts)',3)
+picture(ASSETS/'supported-originals.png',5.8)
+caption('Existing design board: Camera (W07), Street details (W08), My reports (W10) and Repair room (W11). These supported layouts predate this report revision. Photos, addresses and dates are illustrative design content, not live reports.')
+para('Implementation refinements: Street details additionally offers explicit current-location capture; reports use local references and a demonstration notice. Repair adds optional camera/gallery photos at step 3. Shared spacing, selection colours and primary action placement remain consistent.')
+page('Mock-ups (housing, CAZ and profile)',3)
+picture(wireframes('composites-housing',[SCREENS[i] for i in [10,12,14,15,16,5]],coloured=True))
+caption('Repair room/photos/progress, sample rent, prototype CAZ and English Profile. There is no payment collection, language switching or live Council-account connection.')
+page('App Icon')
+picture(ICON,6.2)
+caption('The actual bridge launcher vector rendered with representative masks. Foreground and monochrome layers come from the project resources.')
+heading('Colour Schemes')
+table(['Token','Hex','Use'],[
+('Primary','2A565F','Selection, sign-in, links and shared civic identity'),
+('Action accent','D86347','Main task action, active steps and map pins'),
+('Success','357544','Success labels/ticks'),
+('Surface / tint','FFFFFF / F5FBF8','Content surfaces and selected/information cards'),
+('Plate','EBC038 / 233471','Yellow registration field and blue strip'),
+('Status','Dedicated submitted/in-progress/completed tones','Always accompanied by a word or timeline label'),
+], [1.35,1.6,3.4],9.4)
+heading('UI Asset Scale')
+para('The bridge, launcher icon and Material icons are vectors. The adaptive launcher uses a foreground, background and monochrome layer; Android applies its mask [14]. User photos are decoded into bounded previews by Coil. Layout dp and typography sp scale independently of image pixels; long labels wrap and forms scroll. Runtime maps need fresh tiles where not cached; this is not an offline-map download feature.')
+para('Main screen titles use approximately 18sp semibold; body 14sp and secondary labels 12sp. Shared spacing is 16dp outside, 12dp between cards and 8dp within groups; cards/buttons use 12dp corners and main controls use 48dp height. The colour reference is a development aid, not a claim of an independently completed contrast or TalkBack audit.')
+page('References',1)
 para('Web sources checked 2 December 2026. Publisher/store descriptions are attributed capability claims, not independent performance findings. The document paraphrases sources; the app does not reuse their source code or branding.')
 REFERENCES=[
 ('1','Bristol City Council (n.d.a), Parking','https://www.bristol.gov.uk/residents/parking'),
@@ -502,7 +559,7 @@ for number,title,url in sorted(REFERENCES,key=lambda r:r[1].lower()):
     p=para(f'{title}. Available at: {url} (Accessed: 2 December 2026).')
     for run in p.runs:run.font.size=Pt(9)
 heading('Project evidence and assistance')
-para('The original supplied design PDF is preserved privately before revision. The original composite board is docs/design/ui-mockups.png; new diagrams are generated by tools/build-design-document.py. Current source, requirements, test classes and retained results provide implementation evidence; they are not proof of independent user research.')
+para('The supplied Design Report Template is preserved unchanged. This report retains its basic structure and uses its permission to refresh styling. Every illustrated action was checked against the integrated source. The earlier composite board is an internal visual reference; unsupported concepts are not included as submitted mock-ups. New diagrams are dated post-implementation refinements. Verification is recorded in docs/evidence/template-alignment/README.md.')
 para('OpenAI Codex assisted with this revision, source verification, diagram generation and checking consistency with the implementation. The students remain responsible for reviewing the document, understanding the code and confirming attribution. No interviews, signatures, peer approval or pre-development dates have been fabricated. The separate mini report records individual contributions and its required sign-off.')
 
 doc.core_properties.title='Bristol City Companion - Mobile App Design'

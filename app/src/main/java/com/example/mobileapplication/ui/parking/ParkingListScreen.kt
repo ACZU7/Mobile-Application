@@ -9,12 +9,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
@@ -27,6 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -53,9 +58,11 @@ fun ParkingListScreen(
     onFindLocation: () -> Unit,
     onDismissLocationMessage: () -> Unit,
     onOpenPermitZones: () -> Unit,
-    onCarParkSelected: (String) -> Unit
+    onCarParkSelected: (String) -> Unit,
+    onSearchChanged: (String) -> Unit = {}
 ) {
     val locatingDescription = stringResource(R.string.parking_location_finding)
+    val focusManager = LocalFocusManager.current
     BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         val compact = maxHeight < 480.dp
         val panelWidth = if (compact) 0.5f else 1f
@@ -74,8 +81,14 @@ fun ParkingListScreen(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
-                    value = stringResource(R.string.parking_search_area), onValueChange = {},
-                    readOnly = true, singleLine = true,
+                    value = state.searchQuery, onValueChange = onSearchChanged,
+                    label = { Text(stringResource(R.string.parking_search_hint)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    trailingIcon = { if (state.searchQuery.isNotEmpty()) IconButton(onClick = { onSearchChanged("") }) {
+                        Icon(Icons.Default.Close, stringResource(R.string.parking_clear_search))
+                    } },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     shape = CircleShape,
                     colors = OutlinedTextFieldDefaults.colors(

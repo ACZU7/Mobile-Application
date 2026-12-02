@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import com.example.mobileapplication.data.model.AppointmentPreference
 import com.example.mobileapplication.data.model.IssueType
+import com.example.mobileapplication.data.model.MAX_REPAIR_PHOTOS
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.Room
 import com.example.mobileapplication.data.repository.RepairRepository
@@ -64,11 +65,6 @@ class HousingViewModel(
     val requests: StateFlow<List<RepairRequest>?> = repository.requests
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
-    /** Optional attachment, copied into private storage before it reaches the form. */
-    fun onPhotoChanged(uri: String?) {
-        _formState.update { it.copy(imageUri = uri) }
-    }
-
     /** Called when the user picks a room. Also clears the room error. */
     fun onRoomSelected(room: Room) {
         _formState.update { it.copy(room = room, roomError = null) }
@@ -87,6 +83,19 @@ class HousingViewModel(
     /** Called when the user picks an appointment preference. Also clears that error. */
     fun onAppointmentSelected(preference: AppointmentPreference) {
         _formState.update { it.copy(appointmentPreference = preference, appointmentError = null) }
+    }
+
+    /**
+     * Called when a photo has been taken or chosen (step 3). It is ignored when
+     * [MAX_REPAIR_PHOTOS] photos are already attached or the same photo is already there.
+     */
+    fun onPhotoAdded(uri: String) {
+        _formState.update { if (it.canAddPhoto && uri !in it.photos) it.copy(photos = it.photos + uri) else it }
+    }
+
+    /** Called when the user removes a photo from the form. The caller deletes the file. */
+    fun onPhotoRemoved(uri: String) {
+        _formState.update { it.copy(photos = it.photos - uri) }
     }
 
     /**
@@ -155,7 +164,7 @@ class HousingViewModel(
                     issueType = checked.issueType!!,
                     description = checked.description.trim(),
                     appointmentPreference = checked.appointmentPreference!!,
-                    imageUri = checked.imageUri
+                    photoUris = checked.photos
                 )
                 _selectedRequest.value = request
                 _formState.value = RepairFormState()

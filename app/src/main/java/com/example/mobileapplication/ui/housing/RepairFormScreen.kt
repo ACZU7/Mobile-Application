@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -40,7 +38,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mobileapplication.R
@@ -51,6 +48,7 @@ import com.example.mobileapplication.ui.shared.PrimaryButton
 import com.example.mobileapplication.ui.shared.SelectableTile
 import com.example.mobileapplication.ui.shared.Stepper
 import com.example.mobileapplication.ui.shared.TopBar
+import com.example.mobileapplication.ui.streetissues.StreetPhotoRow
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
 
@@ -67,6 +65,8 @@ import com.example.mobileapplication.ui.theme.MobileApplicationTheme
  * @param onIssueTypeSelected Called when the user picks a problem type.
  * @param onDescriptionChanged Called whenever the description text changes.
  * @param onAppointmentSelected Called when the user picks an appointment preference.
+ * @param onAddPhoto Called when the user taps "Add photo" on step 3 (opens the camera).
+ * @param onRemovePhoto Called with a photo's URI when the user removes it on step 3.
  * @param onNext Called when the user taps "Next" (or "Submit" on the last step).
  * @param onPreviousStep Called when the user goes back from any step after the first.
  * @param onExit Called when the user taps the back arrow on the first step. Pass
@@ -79,12 +79,12 @@ fun RepairFormScreen(
     onIssueTypeSelected: (IssueType) -> Unit,
     onDescriptionChanged: (String) -> Unit,
     onAppointmentSelected: (AppointmentPreference) -> Unit,
+    onAddPhoto: () -> Unit,
+    onRemovePhoto: (String) -> Unit,
     onNext: () -> Unit,
     onPreviousStep: () -> Unit,
     onExit: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-    onAddPhoto: () -> Unit = {},
-    onRemovePhoto: () -> Unit = {}
+    modifier: Modifier = Modifier
 ) {
     val isFirstStep = state.step.ordinal == 0
 
@@ -140,7 +140,7 @@ fun RepairFormScreen(
                     when (state.step) {
                         RepairStep.ROOM -> RoomStep(state, onRoomSelected)
                         RepairStep.PROBLEM -> ProblemStep(state, onIssueTypeSelected, onDescriptionChanged)
-                        RepairStep.PHOTOS -> RepairPhotoStep(state.imageUri, onAddPhoto, onRemovePhoto)
+                        RepairStep.PHOTOS -> PhotosStep(state, onAddPhoto, onRemovePhoto)
                         RepairStep.APPOINTMENT -> AppointmentStep(state, onAppointmentSelected)
                     }
                     Spacer(Modifier.height(Dimens.ScreenPadding))
@@ -194,6 +194,22 @@ private fun ProblemStep(
             unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
         ),
         modifier = Modifier.fillMaxWidth()
+    )
+}
+
+/**
+ * Step 3: optional photos. Reuses the Streets photo row: up to three thumbnails, each with a
+ * remove button, then an "Add photo" tile. The camera (and its permission) only opens on that tap.
+ */
+@Composable
+private fun PhotosStep(state: RepairFormState, onAddPhoto: () -> Unit, onRemovePhoto: (String) -> Unit) {
+    StepHeader(R.string.housing_photos_title, R.string.housing_photos_subtitle)
+    StreetPhotoRow(state.photos, state.canAddPhoto, onAddPhoto, onRemovePhoto)
+    Spacer(Modifier.height(Dimens.GroupSpacing))
+    Text(
+        text = stringResource(R.string.housing_photos_skip_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 
@@ -322,6 +338,8 @@ private fun RepairFormRoomStepPreview() {
             onIssueTypeSelected = {},
             onDescriptionChanged = {},
             onAppointmentSelected = {},
+            onAddPhoto = {},
+            onRemovePhoto = {},
             onNext = {},
             onPreviousStep = {},
             onExit = {}
@@ -342,6 +360,8 @@ private fun RepairFormProblemErrorsPreview() {
             onIssueTypeSelected = {},
             onDescriptionChanged = {},
             onAppointmentSelected = {},
+            onAddPhoto = {},
+            onRemovePhoto = {},
             onNext = {},
             onPreviousStep = {},
             onExit = {}

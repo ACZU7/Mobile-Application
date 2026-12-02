@@ -2,6 +2,8 @@
 
 This records actual Codex-operated checks of the working source based on `e646ede`. It is not human peer approval, a signed contribution agreement, a push/merge, or a coursework submission. The original design PDF was preserved privately before the later user-authorised design revision. The submission now contains the revised design.
 
+> Historical checkpoint: the newer integrated three-photo/schema-v3 build is verified in [template-alignment](../template-alignment/README.md). The single-photo description and test counts below describe the earlier build.
+
 ## Changes
 
 - Repair Photos step now supports optional CameraX capture/system-gallery import, removal and private attachment storage. The existing nullable `imageUri` column is used; no database migration is required. Saved photos appear in confirmation, progress and staff repair cards.
@@ -56,6 +58,8 @@ Natural future reminder delivery, physical camera/flash, TalkBack, Arabic transl
 
 At the later explicit request, the design was revised against current source and verified primary sources. It includes 24 labelled refined wireframes, current navigation/recovery states, original and refined composites, responsive intent, icon studies, acceptance criteria and author-date references. Original mockups and the prior PDF are preserved; refinements are dated after implementation. The generator is `tools/build-design-document.py`; the editable Word source accompanies the final PDF locally. Both students must review the attribution and the final package.
 
-## GitHub review boundary
+## GitHub review boundary at the earlier checkpoint
+
+Superseded by the integrated template-alignment build: Mohammad's branch is now reconciled on the assessment branch. The paragraph below records the earlier state.
 
 The assessment updates are proposed separately on `feature/assessment-finalisation`. A fresh remote check found Mohammad's unmerged `docs/final-cleanup` branch, including a three-photo repair schema and launcher-icon changes. This review branch is based on main and does not claim to integrate those later changes. Reconcile the overlapping repair-photo implementations before merging either branch. The public design omits student identifiers; identified documents and ZIPs remain local. The retained after-reboot screenshot comes from Gradle's additional test output; the enable phase is evidenced by its passing XML.

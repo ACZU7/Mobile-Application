@@ -5,12 +5,12 @@ Target runtime: 7 minutes 40 seconds. Both students must demonstrate and explain
 | Time | Speaker | Show and explain |
 |---|---|---|
 | 0:00?0:20 | Mohammad | Introduce the three Council service areas and the local pilot boundary. Show the resident Home service tiles. |
-| 0:20?1:15 | Omar | Parking filter, selected map pin, location sorting and directions confirmation. In ParkingViewModel and DistanceCalculator, explain immutable state, filtering and haversine distance; explain the denied-location fallback. |
+| 0:20?1:15 | Omar | Parking search/filter, selected map pin, location sorting and directions confirmation. In ParkingViewModel and DistanceCalculator, explain immutable state, filtering and haversine distance; explain the denied-location fallback. |
 | 1:15?1:45 | Omar | Permit reminder and fictional zone. Explain DataStore, WorkManager and notification consent. Do not claim an official permit decision. |
 | 1:45?2:45 | Omar | Street validation, camera/gallery attachment, current-location action, submission/reference and saved status. Explain coordinate persistence, private image copies and save-before-confirmation. Permission refusal keeps a usable sample-location flow. |
 | 2:45?3:30 | Omar | Sign out and use the admin demo account. Filter reports, inspect Map, change status, edit parking sample values and explain shared repository flows. Show one error-path or persistence test and its result. |
 | 3:30?4:15 | Mohammad | Explain LoginViewModel, AuthRepository, password hashing/lockout and RouteAccess. Show why residents cannot enter the admin area. Explain that credentials/session are local demonstrations. |
-| 4:15?5:25 | Mohammad | Housing wizard, optional photo, confirmation and saved progress. Explain HousingViewModel, RepairRepository and Room; show the photo reference surviving a database reopen. Explain the final photo enhancement as AI-assisted work reviewed by the team, without claiming unperformed original authorship. |
+| 4:15?5:25 | Mohammad | Housing wizard, up to three optional photos, confirmation and saved progress. Explain HousingViewModel, RepairRepository and Room; show the photo reference surviving a database reopen. Explain the schema-v3 migration and original photo work from Mohammad's branch, plus the separately acknowledged Codex-assisted integration and hardening. |
 | 5:25?6:10 | Mohammad | Admin repair status update and Analytics, then resident repair status. Explain observation of the shared Room records and errors when writes fail. |
 | 6:10?6:50 | Mohammad | Profile editing, saved-vehicle CAZ check and official checker; rent/history/reminder. Explain prototype rules and show one validator/reminder test. |
 | 6:50?7:40 | Both | Show actual test totals and one landscape/large-font example. Explain a bug/fix, limitations, sources and AI assistance. State what each person checked and can justify. |

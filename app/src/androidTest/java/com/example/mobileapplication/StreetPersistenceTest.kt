@@ -18,7 +18,7 @@ import java.util.UUID
 class StreetPersistenceTest {
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun open(name: String) = Room.databaseBuilder(context, AppDatabase::class.java, name)
-        .addMigrations(AppDatabase.MIGRATION_1_2).build()
+        .addMigrations(*AppDatabase.ALL_MIGRATIONS).build()
 
     @Test fun importedPhotoRemainsReadableAfterSourceRemovalAndRejectsInvalidContent() = runBlocking {
         val source = java.io.File(context.cacheDir, "photo-source-${UUID.randomUUID()}.jpg")
@@ -50,7 +50,7 @@ class StreetPersistenceTest {
         try {
             val saved = com.example.mobileapplication.data.repository.RepairRepository(db.repairRequestDao())
                 .addRequest(com.example.mobileapplication.data.model.Room.KITCHEN, IssueType.LEAK, "Fictional tap leak", AppointmentPreference.MORNING,
-                    imageUri = "file:///private/repair-photo.jpg")
+                    photoUris = listOf("file:///private/repair-photo.jpg"))
             db.close()
             db = open(name)
             val restored = com.example.mobileapplication.data.repository.RepairRepository(db.repairRequestDao())
@@ -65,7 +65,7 @@ class StreetPersistenceTest {
         try {
             val repo = StreetReportRepository(dao = db.streetReportDao())
             val saved = repo.save(StreetCategory.GRAFFITI, "Fictional wall damage", "Demo lane",
-                listOf("file:///private/photo one.jpg", "file:///private/ØµÙˆØ±Ø©.jpg"))
+                listOf("file:///private/photo one.jpg", "file:///private/Ã˜ÂµÃ™Ë†Ã˜Â±Ã˜Â©.jpg"))
             repo.updateStatus(saved.reference, StreetStatus.FIXED)
             db.close()
             db = open(name)

@@ -110,9 +110,9 @@ fun BristolCityCompanionApp() {
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            // Mockup 5: the street-issue camera is full screen, so the bottom bar is hidden there.
+            // Mockup 5: the camera (street issues and housing repairs) is full screen, so the bottom bar is hidden there.
             // It is hidden on Login too, because nothing behind it is open until someone signs in.
-            val showBar = currentDestination != null && currentDestination.route != STREET_CAMERA_ROUTE && currentDestination.route != com.example.mobileapplication.ui.housing.REPAIR_CAMERA_ROUTE && !isLogin
+            val showBar = currentDestination != null && currentDestination.route !in fullScreenRoutes && !isLogin
             // Admins get the admin section's tabs; everyone else gets the resident tabs.
             val tabs: List<BottomTab> = if (role == Role.ADMIN) AdminDestination.entries else AppDestination.bottomNavigation
             if (showBar) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
@@ -233,6 +233,9 @@ private fun NavHostController.openInTab(tab: AppDestination, tabStartRoute: Stri
         launchSingleTop = true
     }
 }
+
+/** Full-screen camera routes, where the bottom bar is hidden. */
+private val fullScreenRoutes = setOf(STREET_CAMERA_ROUTE, HousingRoutes.CAMERA)
 
 /** Where each Home tile leads. */
 private fun NavHostController.openService(service: HomeService) {
