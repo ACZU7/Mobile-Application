@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.AppointmentPreference
 import com.example.mobileapplication.data.model.IssueType
+import com.example.mobileapplication.data.model.MAX_REPAIR_PHOTOS
 import com.example.mobileapplication.data.model.Room
 
 /**
@@ -27,6 +28,7 @@ enum class RepairStep(@StringRes val labelRes: Int) {
  * Each `...Error` field holds a string resource ID for the error message to show
  * under that field, or null when the field has no error.
  *
+ * @property photos Optional photos of the problem (URIs of files in app storage), at most [MAX_REPAIR_PHOTOS].
  * @property step The wizard step currently on screen.
  */
 data class RepairFormState(
@@ -38,12 +40,17 @@ data class RepairFormState(
     @StringRes val issueTypeError: Int? = null,
     @StringRes val descriptionError: Int? = null,
     @StringRes val appointmentError: Int? = null,
+    val photos: List<String> = emptyList(),
     val step: RepairStep = RepairStep.ROOM
 ) {
     /** True when no field currently shows an error. */
     val isValid: Boolean
         get() = roomError == null && issueTypeError == null &&
             descriptionError == null && appointmentError == null
+
+    /** True while the user may add another photo. */
+    val canAddPhoto: Boolean
+        get() = photos.size < MAX_REPAIR_PHOTOS
 
     /** True when the current step is the last one, so "Next" should submit the request. */
     val isLastStep: Boolean

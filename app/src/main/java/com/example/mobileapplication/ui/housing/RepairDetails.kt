@@ -3,7 +3,13 @@ package com.example.mobileapplication.ui.housing
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.unit.dp
+import com.example.mobileapplication.ui.streetissues.StreetPhoto
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
@@ -41,11 +47,42 @@ fun RepairDetailsCard(
             DetailRow(R.string.housing_detail_room, stringResource(request.room.labelRes))
             DetailRow(R.string.housing_detail_issue, stringResource(request.issueType.labelRes))
             DetailRow(R.string.housing_detail_description, request.description)
+            if (request.photoUris.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.housing_detail_photos),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    RepairPhotoThumbnails(request.photoUris)
+                }
+            }
             DetailRow(
                 R.string.housing_detail_appointment,
                 stringResource(request.appointmentPreference.labelRes)
             )
             DetailRow(R.string.housing_detail_created, formatDate(request.createdDate))
+        }
+    }
+}
+
+/**
+ * The photos attached to a repair, as a row of small thumbnails. Reuses the Streets photo
+ * composable, so photos are loaded off the main thread and shown the right way up.
+ * Used on the confirmation, progress and admin Repairs screens.
+ */
+@Composable
+fun RepairPhotoThumbnails(photos: List<String>, modifier: Modifier = Modifier) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing),
+        modifier = modifier.horizontalScroll(rememberScrollState())
+    ) {
+        photos.forEachIndexed { index, uri ->
+            StreetPhoto(
+                uri = uri,
+                modifier = Modifier.size(width = 96.dp, height = 72.dp),
+                description = stringResource(R.string.housing_photo_description, index + 1)
+            )
         }
     }
 }

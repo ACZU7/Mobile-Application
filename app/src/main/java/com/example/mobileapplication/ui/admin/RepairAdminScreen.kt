@@ -41,6 +41,7 @@ import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
 import com.example.mobileapplication.data.repository.RepairRepository
 import com.example.mobileapplication.ui.dashboard.ChoiceMenu
+import com.example.mobileapplication.ui.housing.RepairPhotoThumbnails
 import com.example.mobileapplication.ui.housing.chipType
 import com.example.mobileapplication.ui.housing.formatDate
 import com.example.mobileapplication.ui.shared.StatusChip
@@ -203,6 +204,7 @@ private fun RepairAdminCard(
                 StatusChip(stringResource(request.status.labelRes), request.status.chipType)
             }
             Text(request.description, style = MaterialTheme.typography.bodyMedium)
+            if (request.photoUris.isNotEmpty()) RepairPhotoThumbnails(request.photoUris)
             Text(
                 stringResource(R.string.admin_repairs_appointment, stringResource(request.appointmentPreference.labelRes)),
                 style = MaterialTheme.typography.bodySmall

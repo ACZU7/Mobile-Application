@@ -70,8 +70,10 @@
     <string name="housing_problem_subtitle">Choose the type of problem, then tell us more about it.</string>
     <string name="housing_photos_title">Add photos of the problem</string>
     <string name="housing_photos_subtitle">Photos help the repair team bring the right tools.</string>
-    <string name="housing_photos_coming_soon">Add photos – coming soon</string>
-    <string name="housing_photos_skip_hint">You can continue without photos for now.</string>
+    <string name="housing_photos_skip_hint">Photos are optional. Up to 3 photos; they stay on this device and are not sent anywhere. Tap Next to continue without them.</string>
+    <string name="housing_photos_continue_without">Continue without photos</string>
+    <string name="housing_detail_photos">Photos</string>
+    <string name="housing_photo_description">Photo %1$d of the repair problem</string>
     <string name="housing_appointment_title">When can we visit?</string>
     <string name="housing_appointment_subtitle">Choose the time that suits you best.</string>
 

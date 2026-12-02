@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import com.example.mobileapplication.data.model.AppointmentPreference
 import com.example.mobileapplication.data.model.IssueType
+import com.example.mobileapplication.data.model.MAX_REPAIR_PHOTOS
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.Room
 import com.example.mobileapplication.data.repository.RepairRepository
@@ -85,6 +86,19 @@ class HousingViewModel(
     }
 
     /**
+     * Called when a photo has been taken or chosen (step 3). It is ignored when
+     * [MAX_REPAIR_PHOTOS] photos are already attached or the same photo is already there.
+     */
+    fun onPhotoAdded(uri: String) {
+        _formState.update { if (it.canAddPhoto && uri !in it.photos) it.copy(photos = it.photos + uri) else it }
+    }
+
+    /** Called when the user removes a photo from the form. The caller deletes the file. */
+    fun onPhotoRemoved(uri: String) {
+        _formState.update { it.copy(photos = it.photos - uri) }
+    }
+
+    /**
      * Called when the user taps "Next".
      *
      * On every step except the last, it checks that step's fields and moves to
@@ -149,7 +163,8 @@ class HousingViewModel(
                     room = checked.room!!,
                     issueType = checked.issueType!!,
                     description = checked.description.trim(),
-                    appointmentPreference = checked.appointmentPreference!!
+                    appointmentPreference = checked.appointmentPreference!!,
+                    photoUris = checked.photos
                 )
                 _selectedRequest.value = request
                 _formState.value = RepairFormState()
