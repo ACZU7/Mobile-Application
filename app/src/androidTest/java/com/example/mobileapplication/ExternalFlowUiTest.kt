@@ -18,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
+@org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
 class ExternalFlowUiTest {
     val ui = createAndroidComposeRule<MainActivity>()
     // Signs in as the demo resident before the activity starts, so the test begins on Home rather than Login.

@@ -17,6 +17,7 @@ import androidx.navigation.navigation
 
 /** Route of the whole Housing section. The main navigation navigates here to open it. */
 const val HOUSING_GRAPH_ROUTE = "housing"
+const val REPAIR_CAMERA_ROUTE = "housing/camera"
 
 /** The routes of the individual screens inside the Housing section. */
 object HousingRoutes {
@@ -112,10 +113,16 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
         composable(HousingRoutes.FORM) { entry ->
             val viewModel = housingViewModel(navController, entry)
             val state by viewModel.formState.collectAsStateWithLifecycle()
+            val context = androidx.compose.ui.platform.LocalContext.current
             // Only offer a back arrow on the first step if there is a screen to go back to.
             val canLeave = remember(entry) { navController.previousBackStackEntry != null }
             RepairFormScreen(
                 state = state,
+                onAddPhoto = { navController.navigate(REPAIR_CAMERA_ROUTE) },
+                onRemovePhoto = {
+                    state.imageUri?.let { com.example.mobileapplication.ui.streetissues.StreetPhotoStorage.delete(context, it) }
+                    viewModel.onPhotoChanged(null)
+                },
                 onRoomSelected = viewModel::onRoomSelected,
                 onIssueTypeSelected = viewModel::onIssueTypeSelected,
                 onDescriptionChanged = viewModel::onDescriptionChanged,
@@ -131,6 +138,15 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
                         }
                     }
                 }
+            )
+        }
+
+        composable(REPAIR_CAMERA_ROUTE) { entry ->
+            val vm = housingViewModel(navController, entry)
+            com.example.mobileapplication.ui.streetissues.StreetCameraScreen(
+                selectedCategory = null, onCategory = {},
+                onPhoto = { vm.onPhotoChanged(it); navController.popBackStack() },
+                onClose = { navController.popBackStack() }, showCategories = false
             )
         }
 

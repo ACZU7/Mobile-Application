@@ -64,6 +64,11 @@ class HousingViewModel(
     val requests: StateFlow<List<RepairRequest>?> = repository.requests
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
+    /** Optional attachment, copied into private storage before it reaches the form. */
+    fun onPhotoChanged(uri: String?) {
+        _formState.update { it.copy(imageUri = uri) }
+    }
+
     /** Called when the user picks a room. Also clears the room error. */
     fun onRoomSelected(room: Room) {
         _formState.update { it.copy(room = room, roomError = null) }
@@ -149,7 +154,8 @@ class HousingViewModel(
                     room = checked.room!!,
                     issueType = checked.issueType!!,
                     description = checked.description.trim(),
-                    appointmentPreference = checked.appointmentPreference!!
+                    appointmentPreference = checked.appointmentPreference!!,
+                    imageUri = checked.imageUri
                 )
                 _selectedRequest.value = request
                 _formState.value = RepairFormState()

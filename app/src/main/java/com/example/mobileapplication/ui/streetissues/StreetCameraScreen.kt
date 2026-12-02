@@ -64,7 +64,8 @@ fun StreetCameraScreen(
     selectedCategory: StreetCategory?,
     onCategory: (StreetCategory) -> Unit,
     onPhoto: (String) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    showCategories: Boolean = true
 ) = MobileApplicationTheme(darkTheme = true) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -98,7 +99,7 @@ fun StreetCameraScreen(
         val reason = blocked
         when {
             reason != null -> CameraUnavailable(reason, openGallery, onClose)
-            hasPermission -> LiveCamera(selectedCategory, onCategory, onPhoto, onClose, openGallery) { blocked = CameraBlocked.ERROR }
+            hasPermission -> LiveCamera(selectedCategory, onCategory, onPhoto, onClose, openGallery, showCategories) { blocked = CameraBlocked.ERROR }
             else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
     }
@@ -119,6 +120,7 @@ private fun LiveCamera(
     onPhoto: (String) -> Unit,
     onClose: () -> Unit,
     onGallery: () -> Unit,
+    showCategories: Boolean,
     onCameraError: () -> Unit
 ) {
     val context = LocalContext.current
@@ -133,7 +135,9 @@ private fun LiveCamera(
     var captureFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(lensFacing) {
-        val provider = cameraProvider(context)
+        val provider = try { cameraProvider(context) }
+        catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: Exception) { onCameraError(); return@LaunchedEffect }
         val wanted = CameraSelector.Builder().requireLensFacing(lensFacing).build()
         val other = CameraSelector.Builder().requireLensFacing(
             if (lensFacing == CameraSelector.LENS_FACING_BACK) CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK
@@ -179,7 +183,7 @@ private fun LiveCamera(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.ScreenPadding)
         ) {
-            Row(
+            if (showCategories) Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.ScreenPadding),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)
             ) {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -46,6 +47,11 @@ fun RepairDetailsCard(
                 stringResource(request.appointmentPreference.labelRes)
             )
             DetailRow(R.string.housing_detail_created, formatDate(request.createdDate))
+            request.imageUri?.let { uri ->
+                com.example.mobileapplication.ui.shared.PhotoPreview(uri = uri,
+                    description = stringResource(R.string.housing_photo_description),
+                    modifier = Modifier.fillMaxWidth().height(Dimens.ButtonHeight * 4))
+            }
         }
     }
 }

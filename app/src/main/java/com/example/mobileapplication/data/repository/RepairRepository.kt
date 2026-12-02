@@ -66,7 +66,8 @@ class RepairRepository(
         room: Room,
         issueType: IssueType,
         description: String,
-        appointmentPreference: AppointmentPreference
+        appointmentPreference: AppointmentPreference,
+        imageUri: String? = null
     ): RepairRequest {
         seedIfEmpty()
         return writeLock.withLock {
@@ -78,7 +79,8 @@ class RepairRepository(
                 description = description,
                 appointmentPreference = appointmentPreference,
                 createdDate = date,
-                status = RepairStatus.SUBMITTED
+                status = RepairStatus.SUBMITTED,
+                imageUri = imageUri
             )
             dao.insert(request.toEntity())
             request

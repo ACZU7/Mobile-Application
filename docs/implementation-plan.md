@@ -12,11 +12,11 @@ Omar clarified this allocation on 25 November 2026. It supersedes earlier generi
 | Mohammad AlAbwah | Home dashboard, Profile, Housing and Clean Air Zone |
 | Both | Navigation integration, shared components, testing and assessment deliverables |
 
-The agent-created Home/Profile implementation has been removed at Omar's request. Home retains its pre-existing placeholder and the full Profile dashboard is not implemented in this branch. Admin is reached through Profile → Admin dashboard; the full Profile dashboard remains Mohammad’s work.
+Home and Profile are implemented in the merged application. Mohammad also implemented local demo authentication, resident/guest/admin route separation, and staff repair administration. Staff now use their own navigation area; residents do not enter Admin through Profile. The original phase-by-phase plan below remains a roadmap rather than a current completion ledger.
 
-## Profile handover to Mohammad
+## December assessment improvements
 
-Omar wants his Admin dashboard to be accessible from the Profile dashboard. The current Profile route is deliberately just a placeholder containing an **Admin dashboard** button. Mohammad owns the full Profile UI, profile data and settings; when replacing the placeholder, retain this entry and navigate to the existing `staff` route. The code contains the matching `TODO(Mohammad)` at the integration point. No account, settings or full Profile dashboard has been implemented here.
+At Omar's request on 2 December, Codex added optional repair photo capture/import and previews, current-location coordinates for Street reports, attachment validation, backup exclusions, regression tests and updated submission material. Both students must review and understand these AI-assisted changes; they are not retrospectively attributed as Mohammad's original coding. See `docs/evidence/assessment-improvements/README.md` for actual verification and `docs/submission/Contribution_Mini_Report.docx` for the unsigned attribution record. A later explicit request authorised a design revision; the prior PDF is preserved privately and the submission uses the revised PDF.
 
 ## Working rules
 

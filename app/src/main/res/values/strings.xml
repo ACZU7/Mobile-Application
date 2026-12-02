@@ -70,8 +70,7 @@
     <string name="housing_problem_subtitle">Choose the type of problem, then tell us more about it.</string>
     <string name="housing_photos_title">Add photos of the problem</string>
     <string name="housing_photos_subtitle">Photos help the repair team bring the right tools.</string>
-    <string name="housing_photos_coming_soon">Add photos – coming soon</string>
-    <string name="housing_photos_skip_hint">You can continue without photos for now.</string>
+    <string name="housing_photos_skip_hint">A photo is optional. You can continue without one.</string>
     <string name="housing_appointment_title">When can we visit?</string>
     <string name="housing_appointment_subtitle">Choose the time that suits you best.</string>
 
@@ -357,4 +356,14 @@
     <string name="nav_streets">Streets</string>
     <string name="nav_housing">Housing</string>
     <string name="nav_profile">Profile</string>
+    <string name="housing_photo_add">Add photo</string>
+    <string name="housing_photo_remove">Remove photo</string>
+    <string name="housing_photo_description">Attached repair photo</string>
+    <string name="street_use_location">Use my current location</string>
+    <string name="street_current_location">Current location</string>
+    <string name="street_locating">Finding your location...</string>
+    <string name="street_location_unavailable">Location unavailable. Keep the current pin or try again outdoors. Editing the address changes the label only.</string>
+    <string name="street_location_denied">Location permission denied. You can continue with the current pin and edit its address label.</string>
+    <string name="street_report_location">Report location</string>
+    <string name="photo_unavailable">Photo unavailable on this device.</string>
 </resources>

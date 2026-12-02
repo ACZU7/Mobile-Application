@@ -43,6 +43,43 @@ class HousingViewModelTest {
     }
 
     @Test
+    fun failedSaveRetainsPhotoAndRetrySavesExactlyOneRepair() {
+        fillValidForm()
+        viewModel.onPhotoChanged("file:///private/repair.jpg")
+        dao.failInserts = true
+        assertTrue(viewModel.submit())
+        assertEquals(SaveStatus.FAILED, viewModel.saveStatus.value)
+        assertNull(viewModel.selectedRequest.value)
+        assertEquals("file:///private/repair.jpg", viewModel.formState.value.imageUri)
+        dao.failInserts = false
+        assertTrue(viewModel.submit())
+        assertEquals(1, dao.stored.count { !it.isSample })
+        assertEquals("file:///private/repair.jpg", viewModel.selectedRequest.value?.imageUri)
+    }
+
+    @Test
+    fun attachedPhotoSurvivesStepChangesAndIsSavedWithRepair() {
+        fillValidForm()
+        viewModel.onPhotoChanged("file:///private/repair.jpg")
+        viewModel.onNext()
+        viewModel.onPreviousStep()
+        assertEquals("file:///private/repair.jpg", viewModel.formState.value.imageUri)
+        assertTrue(viewModel.submit())
+        assertEquals("file:///private/repair.jpg", viewModel.selectedRequest.value?.imageUri)
+        assertEquals("file:///private/repair.jpg", dao.stored.last().imageUri)
+        assertNull(viewModel.formState.value.imageUri)
+    }
+
+    @Test
+    fun removedPhotoIsNotSaved() {
+        fillValidForm()
+        viewModel.onPhotoChanged("file:///private/repair.jpg")
+        viewModel.onPhotoChanged(null)
+        assertTrue(viewModel.submit())
+        assertNull(viewModel.selectedRequest.value?.imageUri)
+    }
+
+    @Test
     fun invalidSubmit_returnsFalseShowsErrorsAndSavesNothing() {
         assertFalse(viewModel.submit())
 

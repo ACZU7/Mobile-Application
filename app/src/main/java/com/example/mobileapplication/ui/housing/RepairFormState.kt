@@ -38,7 +38,8 @@ data class RepairFormState(
     @StringRes val issueTypeError: Int? = null,
     @StringRes val descriptionError: Int? = null,
     @StringRes val appointmentError: Int? = null,
-    val step: RepairStep = RepairStep.ROOM
+    val step: RepairStep = RepairStep.ROOM,
+    val imageUri: String? = null
 ) {
     /** True when no field currently shows an error. */
     val isValid: Boolean

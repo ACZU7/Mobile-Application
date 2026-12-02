@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="2" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-02T18:22:53" hostname="localhost">
+  <testsuite name="com.example.mobileapplication.PhaseFourSharedServicesTest" tests="2" failures="0" errors="0" skipped="0" time="10.084" timestamp="2026-12-02T18:22:53" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="housingRepairSubmissionAndProgress" classname="com.example.mobileapplication.PhaseFourSharedServicesTest" time="6.558" />
+    <testcase name="cazValidationAndEveryOutcomeKeepsPrototypeNotice" classname="com.example.mobileapplication.PhaseFourSharedServicesTest" time="3.526" />
+  </testsuite>
+</testsuites>

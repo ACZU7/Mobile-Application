@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="2" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-02T18:26:48" hostname="localhost">
+  <testsuite name="com.example.mobileapplication.ExternalFlowUiTest" tests="2" failures="0" errors="0" skipped="0" time="62.584" timestamp="2026-12-02T18:26:48" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="systemGalleryPhotoIsCopiedAndCanBeRemoved" classname="com.example.mobileapplication.ExternalFlowUiTest" time="10.901" />
+    <testcase name="directionsHandOffAndNoHandlerFallback" classname="com.example.mobileapplication.ExternalFlowUiTest" time="51.683" />
+  </testsuite>
+</testsuites>

@@ -2,7 +2,6 @@ package com.example.mobileapplication.ui.housing
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +53,6 @@ import com.example.mobileapplication.ui.shared.Stepper
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
-import com.example.mobileapplication.ui.theme.extendedColors
 
 /**
  * The housing repair form, shown as a 4-step wizard: Room, Problem, Photos, Appointment
@@ -85,7 +82,9 @@ fun RepairFormScreen(
     onNext: () -> Unit,
     onPreviousStep: () -> Unit,
     onExit: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAddPhoto: () -> Unit = {},
+    onRemovePhoto: () -> Unit = {}
 ) {
     val isFirstStep = state.step.ordinal == 0
 
@@ -141,7 +140,7 @@ fun RepairFormScreen(
                     when (state.step) {
                         RepairStep.ROOM -> RoomStep(state, onRoomSelected)
                         RepairStep.PROBLEM -> ProblemStep(state, onIssueTypeSelected, onDescriptionChanged)
-                        RepairStep.PHOTOS -> PhotosStep()
+                        RepairStep.PHOTOS -> RepairPhotoStep(state.imageUri, onAddPhoto, onRemovePhoto)
                         RepairStep.APPOINTMENT -> AppointmentStep(state, onAppointmentSelected)
                     }
                     Spacer(Modifier.height(Dimens.ScreenPadding))
@@ -195,45 +194,6 @@ private fun ProblemStep(
             unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
         ),
         modifier = Modifier.fillMaxWidth()
-    )
-}
-
-/** Step 3: photos are not supported yet, so this step only says so. */
-@Composable
-private fun PhotosStep() {
-    StepHeader(R.string.housing_photos_title, R.string.housing_photos_subtitle)
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.extendedColors.chipNeutral,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .heightIn(min = 140.dp)
-                .padding(Dimens.ScreenPadding)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.AddAPhoto,
-                contentDescription = null, // the text below says the same thing
-                modifier = Modifier.size(36.dp)
-            )
-            Spacer(Modifier.height(Dimens.CardSpacing))
-            Text(
-                text = stringResource(R.string.housing_photos_coming_soon),
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-    Spacer(Modifier.height(Dimens.GroupSpacing))
-    Text(
-        text = stringResource(R.string.housing_photos_skip_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 

@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -203,6 +204,11 @@ private fun RepairAdminCard(
                 StatusChip(stringResource(request.status.labelRes), request.status.chipType)
             }
             Text(request.description, style = MaterialTheme.typography.bodyMedium)
+            request.imageUri?.let { uri ->
+                com.example.mobileapplication.ui.shared.PhotoPreview(uri = uri,
+                    description = stringResource(R.string.housing_photo_description),
+                    modifier = Modifier.fillMaxWidth().height(Dimens.ButtonHeight * 3))
+            }
             Text(
                 stringResource(R.string.admin_repairs_appointment, stringResource(request.appointmentPreference.labelRes)),
                 style = MaterialTheme.typography.bodySmall

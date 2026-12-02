@@ -1,42 +1,44 @@
-# Assessment handover
+# Assessment submission
 
-Source: the supplied `UFCF7H-15-3 Mobile Applications  2026-27 Mainsit COURSEWORK.docx`, sections 1.1, 1.2 and 9. Deadline stated there: **before 14:00 UK time on 7 January 2027**.
+The supplied coursework brief requires an individual ZIP named `MACoursework_GroupID_StudentNumber.zip`, containing the shared Stage 2 design, signed Stage 3 contribution mini report, Android Studio project including source/resources, and group video file(s) or a video link in the mini report. Total video runtime must be less than eight minutes; both students demonstrate and explain their own code.
 
-## Required individual submission
+## Current files
 
-The brief requires one ZIP named `MACoursework_GroupID_StudentNumber.zip`, containing:
+- `Bristol-City-Companion-Design-Document.pdf`: the revised design with source-checked research, detailed wireframes/composites and current implementation boundaries. The previous PDF is preserved privately.
+- `Contribution_Mini_Report.docx`: current contribution/environment record, unsigned until both students agree. Student identifiers remain in ignored local settings and generated documents; missing identifiers await confirmation.
+- `omar-walkthrough.md`: current 7:40 group rehearsal guide, including individual code explanations and limitations.
+- `../evidence/assessment-improvements/README.md`: actual final checks, commands and retained device evidence.
 
-1. Stage 2 design document in Word or PDF; the same agreed design document for both members.
-2. Stage 3 contribution mini report in Word or PDF, agreed and signed by both members, including development environment and emulator details.
-3. Android Studio project, including code and resources.
-4. Group video file(s), totalling less than eight minutes, or a video link in the mini report. Every member demonstrates and explains their own code.
+Home/Profile, local resident/guest/admin sign-in and separate staff navigation are implemented. Omar's original work covers Parking, Streets and staff report/parking management; Mohammad's includes Home, Profile, Housing, CAZ, authentication and repair administration. December repair-photo and street-coordinate changes are explicitly recorded as Codex-assisted improvements requested by Omar, for both students to review and understand. Historical placeholder descriptions in earlier evidence are superseded by the current source and mini report.
 
-The student number is held only in the local generated report/package. Group ID has not been supplied. The output ZIP is a review package until its filename, signatures and video are completed. Generated Word files and submission ZIPs are excluded from this public repository.
+## Package
 
-## Ownership
+Regenerate the unsigned mini report with `node tools/build-mini-report.cjs`. Its local student number is read from ignored `.tooling/submission-details.json`; never fabricate signatures or contribution agreement.
 
-Omar: Admin/Staff dashboard, Parking and Streets. Mohammad: Home dashboard, Profile, Housing and Clean Air Zone. Shared work covers navigation integration, common components, testing and assessment deliverables. The agent-created Home/Profile implementation has been removed; Home is back to its pre-existing placeholder and the full Profile dashboard is not implemented. Admin is reached through Profile → Admin dashboard; Profile is only a navigation placeholder.
+Create an incomplete review package with (use a new label to preserve earlier archives):
 
-## Prepared material
+```powershell
+.\tools\package-submission.ps1 -StudentNumber YOUR_STUDENT_NUMBER -Review -ReviewLabel design-revised
+```
 
-- `Contribution_Mini_Report.docx`: corrected contribution/environment record for both members to review and sign. This supersedes the earlier `Contribution_Mini_Report_Review.docx`. Home/Profile is assigned to Mohammad and Admin to Omar; no signature, authorship or peer approval is fabricated.
-- `Design_Document_Review.docx`: review copy of the existing design draft, with named owners, corrected implementation choices, approved mockups and implementation changes distinguished from the original proposal. The original Desktop document is preserved.
-- [Omar walkthrough](omar-walkthrough.md): timed code/UI explanation and rehearsal questions.
-- [Final verification](../evidence/finalization/README.md): actual test results and screenshot evidence.
-- `tools/package-submission.ps1`: creates the review ZIP from tracked project files and the documents, excluding local caches, credentials and build directories.
+After both students review/sign the mini report and finish the video:
 
-To regenerate the mini report, install `docx` with `npm install --prefix .tooling docx`, put your numeric `studentNumber` in the ignored `.tooling/submission-details.json`, and run `node tools/build-mini-report.cjs`. Close the generated report in Word before regenerating it. The design-copy helper accepts the source DOCX path and requires `python-docx` in `.tooling/python`.
+```powershell
+.\tools\package-submission.ps1 -GroupId YOUR_GROUP_ID -StudentNumber YOUR_STUDENT_NUMBER -VideoPath C:\path\group-video.mp4
+```
 
-After reviewing the documents, run `tools/package-submission.ps1 -GroupId YOUR_GROUP_ID -StudentNumber YOUR_STUDENT_NUMBER`. Do not publish generated assessment documents or archives to the public repository.
+The script includes the replacement PDF, mini report, and current project files including new uncommitted source. It excludes caches, build outputs, local SDK settings, IDE files and private tooling. Review packages are explicitly labelled and never treated as final submissions. Existing archives are preserved rather than overwritten. If using a video link instead, place it in the signed mini report, verify marker access, and package the four required deliverables manually.
 
-## Remaining student actions
+Each student uploads individually. An APK alone does not replace the Android Studio project. Check the final ZIP by opening it before upload. The brief's stated deadline is before 14:00 UK time on 7 January 2027; check Blackboard for subsequent announcements.
 
-- Confirm Group ID and Mohammad's student number; review the design and contribution text together.
-- Both members sign the mini report and supply the final video or accessible link.
-- Mohammad resolves/accepts his existing Housing photo gap; Omar's work does not claim it is implemented.
-- PR #7 is merged into `main` at `c7f48b3`; post-merge local build/unit/lint checks pass. Record human peer review separately; no approval is inferred from the requested merge.
-- Check Blackboard for any later assessment announcements before uploading individually.
+## Remaining human inputs
 
-## Use of AI
+Confirm Group ID and Mohammad's number; both review the final attribution and AI acknowledgement, understand the code and sign the report; record the spoken group video and check its runtime/access. No merge, push, peer approval or submission is inferred from local verification.
 
-Section 9 permits support from GenAI and requires understanding, checking and acknowledgement when its contribution is significant. The mini report includes a factual acknowledgement of coding, debugging, testing and documentation assistance. Both students must review it against their own use and explain all submitted code themselves.
+## Design source
+
+`Bristol-City-Companion-Design-Document.docx` is the editable source for the revised PDF. The final ZIP uses the PDF. `tools/build-design-document.py` builds the Word document from original concept assets and explicit refinement diagrams; it uses python-docx, PyMuPDF and Pillow from the local document tooling. Render the Word file to PDF and inspect every page after editing. Both members submit the same agreed design.
+
+## Public GitHub design
+
+The identified submission documents and ZIPs stay local. A public copy without student numbers is available at `../design/Bristol-City-Companion-Design-Document.pdf`. Generate its Word source with `python tools/build-design-document.py --public`, then render `.tooling/github-design/Bristol-City-Companion-Design-Document.docx` to that PDF. The private source uses the ignored local student-number settings.
