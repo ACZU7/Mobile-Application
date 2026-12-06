@@ -68,6 +68,9 @@
     <string name="housing_room_subtitle">Select the room where the repair is needed.</string>
     <string name="housing_problem_title">What is the problem?</string>
     <string name="housing_problem_subtitle">Choose the type of problem, then tell us more about it.</string>
+    <string name="housing_emergency_title">Is this an emergency?</string>
+    <string name="housing_emergency_body">Call the council\'s emergency repairs line. Don\'t wait for this form.</string>
+    <string name="housing_emergency_sample">Sample advice for this prototype. Find the real phone number on the council\'s website.</string>
     <string name="housing_photos_title">Add photos of the problem</string>
     <string name="housing_photos_subtitle">Photos help the repair team bring the right tools.</string>
     <string name="housing_photos_skip_hint">Photos are optional. Tap Next to continue without them.</string>

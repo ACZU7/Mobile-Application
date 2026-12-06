@@ -3,6 +3,7 @@ package com.example.mobileapplication.ui.housing
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +47,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -61,6 +64,7 @@ import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.streetissues.StreetPhotoRow
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
+import com.example.mobileapplication.ui.theme.extendedColors
 
 /**
  * The housing repair form, shown as a 4-step wizard: Room, Problem, Photos, Appointment
@@ -197,6 +201,10 @@ private fun ProblemStep(
         onSelected = onIssueTypeSelected
     )
     state.issueTypeError?.let { FieldError(it, nextTaps, Modifier.padding(top = Dimens.GroupSpacing)) }
+    if (state.mayBeEmergency) {
+        Spacer(Modifier.height(Dimens.CardSpacing))
+        EmergencyNotice()
+    }
 
     Spacer(Modifier.height(Dimens.ScreenPadding))
     OutlinedTextField(
@@ -215,6 +223,47 @@ private fun ProblemStep(
         ),
         modifier = Modifier.fillMaxWidth()
     )
+}
+
+/**
+ * "Is this an emergency?", for leaks and electrical faults. Sample advice only, so it
+ * gives no phone number. Screen readers announce it when it appears.
+ */
+@Composable
+private fun EmergencyNotice() {
+    val colors = MaterialTheme.extendedColors.statusInProgress
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.container, MaterialTheme.shapes.medium)
+            .padding(Dimens.CardSpacing)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Warning,
+            contentDescription = null, // the text says what this is
+            tint = colors.content,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(Modifier.width(Dimens.GroupSpacing))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.housing_emergency_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.content
+            )
+            Text(
+                text = stringResource(R.string.housing_emergency_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.content
+            )
+            Text(
+                text = stringResource(R.string.housing_emergency_sample),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.content
+            )
+        }
+    }
 }
 
 /**
