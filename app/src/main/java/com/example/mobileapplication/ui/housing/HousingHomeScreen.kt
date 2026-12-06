@@ -34,6 +34,7 @@ import com.example.mobileapplication.ui.theme.MobileApplicationTheme
  * - "Rent account" opens the sample rent account.
  *
  * @param repairCount How many repair requests are saved, or null while they are loading.
+ * @param showPersonalData False for guests, who are asked to sign in instead of seeing a repair count.
  * @param onReportRepair Called when "Report a repair" is tapped.
  * @param onMyRepairs Called when "My repairs" is tapped.
  * @param onRentAccount Called when "Rent account" is tapped.
@@ -44,7 +45,8 @@ fun HousingHomeScreen(
     onReportRepair: () -> Unit,
     onMyRepairs: () -> Unit,
     onRentAccount: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showPersonalData: Boolean = true
 ) {
     Scaffold(
         modifier = modifier,
@@ -81,7 +83,7 @@ fun HousingHomeScreen(
                 HousingListRow(
                     icon = Icons.AutoMirrored.Filled.ListAlt,
                     title = stringResource(R.string.housing_home_my_repairs),
-                    supportingText = when (repairCount) {
+                    supportingText = if (!showPersonalData) stringResource(R.string.guest_my_repairs_subtitle) else when (repairCount) {
                         null -> stringResource(R.string.housing_loading)
                         0 -> stringResource(R.string.housing_home_my_repairs_none)
                         else -> pluralStringResource(R.plurals.housing_home_my_repairs_count, repairCount, repairCount)
@@ -91,7 +93,9 @@ fun HousingHomeScreen(
                 HousingListRow(
                     icon = Icons.Filled.Home,
                     title = stringResource(R.string.housing_home_rent_account),
-                    supportingText = stringResource(R.string.housing_home_rent_account_subtitle),
+                    supportingText = stringResource(
+                        if (showPersonalData) R.string.housing_home_rent_account_subtitle else R.string.guest_rent_subtitle
+                    ),
                     onClick = onRentAccount
                 )
 

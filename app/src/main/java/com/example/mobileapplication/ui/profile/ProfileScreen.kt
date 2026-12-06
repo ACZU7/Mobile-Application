@@ -58,6 +58,7 @@ import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.domain.cleanairzone.RegistrationValidator
 import com.example.mobileapplication.ui.shared.SecondaryButton
 import com.example.mobileapplication.ui.shared.PrimaryButton
+import com.example.mobileapplication.ui.shared.TealButton
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
@@ -151,7 +152,7 @@ fun ProfileScreen(
 
 /**
  * Who is using the app: "Signed in as resident@example.com (Resident)" or
- * "Guest", with a "Sign out" button. Signing out keeps the profile.
+ * "Guest", with a "Sign out" button (or "Sign in" for a guest). Both clear the profile.
  */
 @Composable
 private fun AccountCard(session: Session?, onSignOut: () -> Unit) {
@@ -174,11 +175,16 @@ private fun AccountCard(session: Session?, onSignOut: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(text = accountText(session), style = MaterialTheme.typography.bodyLarge)
-            SecondaryButton(
-                text = stringResource(R.string.profile_sign_out),
-                onClick = onSignOut,
-                icon = Icons.AutoMirrored.Filled.Logout
-            )
+            if (session?.role == Role.GUEST) {
+                // Ending the guest session is what opens Login, so it is the same action.
+                TealButton(text = stringResource(R.string.login_sign_in), onClick = onSignOut)
+            } else {
+                SecondaryButton(
+                    text = stringResource(R.string.profile_sign_out),
+                    onClick = onSignOut,
+                    icon = Icons.AutoMirrored.Filled.Logout
+                )
+            }
         }
     }
 }

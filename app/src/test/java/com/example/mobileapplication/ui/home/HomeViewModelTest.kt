@@ -2,6 +2,8 @@ package com.example.mobileapplication.ui.home
 
 import com.example.mobileapplication.data.local.toEntity
 import com.example.mobileapplication.data.model.RepairRequest
+import com.example.mobileapplication.data.model.Role
+import com.example.mobileapplication.data.model.Session
 import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.data.repository.RepairRepository
 import com.example.mobileapplication.testutil.FakeProfileRepository
@@ -22,6 +24,8 @@ import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Unit tests for [HomeViewModel]: greeting, search filtering and the latest repair card.
@@ -44,14 +48,18 @@ class HomeViewModelTest {
         }
     }
 
+    private val resident = Session("resident@example.com", Role.RESIDENT)
+
     private val today = LocalDate.of(2026, 11, 25)
 
     private fun viewModel(
         profile: UserProfile = UserProfile(),
         dao: FakeRepairRequestDao = FakeRepairRequestDao(),
+        session: Flow<Session?> = flowOf(resident),
         time: LocalTime = LocalTime.of(9, 0)
     ) = HomeViewModel(
         profileRepository = FakeProfileRepository(profile),
+        session = session,
         repairRequests = RepairRepository(dao, today = { today }).requests,
         searchableText = searchableText,
         now = { time }
@@ -171,10 +179,32 @@ class HomeViewModelTest {
 
     @Test
     fun latestRepair_isHiddenWhenThereAreNone() = runTest {
-        val vm = HomeViewModel(FakeProfileRepository(), flowOf(emptyList()), searchableText, { LocalTime.NOON })
+        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), flowOf(emptyList()), searchableText, { LocalTime.NOON })
         observe(vm)
 
         assertTrue(vm.uiState.value.isLoaded)
+        assertNull(vm.uiState.value.latestRepair)
+    }
+
+    @Test
+    fun guest_seesTheSignInCardAndNobodysRepair() = runTest {
+        val vm = viewModel(session = flowOf(Session.Guest))
+        observe(vm)
+
+        assertTrue(vm.uiState.value.isGuest)
+        assertNull(vm.uiState.value.latestRepair)
+    }
+
+    @Test
+    fun repair_disappearsAsSoonAsTheResidentBecomesAGuest() = runTest {
+        val session = MutableStateFlow<Session?>(resident)
+        val vm = viewModel(session = session)
+        observe(vm)
+        assertEquals("HR-2026-0003", vm.uiState.value.latestRepair?.reference)
+        assertFalse(vm.uiState.value.isGuest)
+
+        session.value = Session.Guest
+
         assertNull(vm.uiState.value.latestRepair)
     }
 
@@ -183,7 +213,7 @@ class HomeViewModelTest {
         val failing = flow<List<RepairRequest>> {
             throw IllegalStateException("Simulated database failure")
         }
-        val vm = HomeViewModel(FakeProfileRepository(), failing, searchableText, { LocalTime.NOON })
+        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), failing, searchableText, { LocalTime.NOON })
         observe(vm)
 
         assertTrue(vm.uiState.value.isLoaded)

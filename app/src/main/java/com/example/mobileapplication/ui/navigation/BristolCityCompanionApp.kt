@@ -149,6 +149,7 @@ fun BristolCityCompanionApp() {
             loginScreen()
             homeScreen(
                 onServiceSelected = { navController.openService(it) },
+                onSignIn = sessionViewModel::onGuestSignIn,
                 onLatestRepairSelected = { request ->
                     navController.openInTab(
                         AppDestination.Housing,

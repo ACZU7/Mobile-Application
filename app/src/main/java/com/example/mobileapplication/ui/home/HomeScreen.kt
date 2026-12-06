@@ -69,6 +69,7 @@ import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
 import com.example.mobileapplication.ui.shared.ServiceTile
+import com.example.mobileapplication.ui.shared.SignInCard
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
 import com.example.mobileapplication.ui.theme.extendedColors
@@ -89,6 +90,7 @@ fun HomeScreen(
     onQueryChanged: (String) -> Unit,
     onClearQuery: () -> Unit,
     onServiceSelected: (HomeService) -> Unit,
+    onSignIn: () -> Unit,
     onLatestRepairSelected: (RepairRequest) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -117,6 +119,7 @@ fun HomeScreen(
             } else {
                 ServiceGrid(services = state.services, onServiceSelected = onServiceSelected)
             }
+            if (state.isGuest) SignInCard(onSignIn = onSignIn)
             state.latestRepair?.let { LatestRepairCard(it, onClick = { onLatestRepairSelected(it) }) }
         }
     }
@@ -364,7 +367,7 @@ private val previewRepair = RepairRequest(
 @Composable
 private fun HomePreview(state: HomeUiState, query: String = "", darkTheme: Boolean = false) {
     MobileApplicationTheme(darkTheme = darkTheme) {
-        HomeScreen(state, query, {}, {}, {}, {})
+        HomeScreen(state, query, {}, {}, {}, {}, {})
     }
 }
 
@@ -374,10 +377,10 @@ private fun HomePreview(state: HomeUiState, query: String = "", darkTheme: Boole
 private fun HomeNamedPreview() =
     HomePreview(HomeUiState(isLoaded = true, firstName = "Sam", latestRepair = previewRepair))
 
-/** No profile name and no repairs: "Welcome" and no repair card. */
+/** A guest: "Welcome" and the sign-in card, with no personal data. */
 @Preview(showBackground = true, heightDp = 800)
 @Composable
-private fun HomeWelcomePreview() = HomePreview(HomeUiState(isLoaded = true, timeOfDay = TimeOfDay.EVENING))
+private fun HomeWelcomePreview() = HomePreview(HomeUiState(isLoaded = true, timeOfDay = TimeOfDay.EVENING, isGuest = true))
 
 /** Searching for "rent" leaves one tile. */
 @Preview(showBackground = true, heightDp = 800)

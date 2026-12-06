@@ -53,7 +53,7 @@ enum class ProfileMessage {
  * it, and clears it after the user confirms.
  *
  * It also shows who is signed in and signs out through the [SessionManager].
- * Signing out keeps the demo profile; "Clear my data" is separate.
+ * Signing out also clears the saved profile.
  *
  * Both screens share one instance (scoped to the profile navigation graph).
  */
@@ -148,8 +148,8 @@ class ProfileViewModel(
     }
 
     /**
-     * Called when the user taps "Sign out". Ends the session only: the profile
-     * stays on the phone. The app shell then returns to Login.
+     * Called when the user taps "Sign out" (or "Sign in" as a guest). Ends the session
+     * and clears the profile. The app shell then returns to Login.
      */
     fun signOut() {
         viewModelScope.launch { sessions.signOut() }

@@ -8,7 +8,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mobileapplication.data.model.RepairRequest
+import com.example.mobileapplication.data.model.Role
+import com.example.mobileapplication.data.model.Session
 import com.example.mobileapplication.data.model.UserProfile
+import com.example.mobileapplication.data.repository.AuthRepository
 import com.example.mobileapplication.data.repository.DataStoreProfileRepository
 import com.example.mobileapplication.data.repository.ProfileRepository
 import com.example.mobileapplication.data.repository.RepairRepository
@@ -32,6 +35,7 @@ import java.time.LocalTime
  * @property timeOfDay Picks "Good morning", "Good afternoon" or "Good evening".
  * @property firstName The profile's first name, or null to show "Welcome".
  * @property services The tiles that match the search text, in grid order.
+ * @property isGuest True for a guest, who sees a "Sign in" card instead of personal data.
  * @property latestRepair The newest repair request in the database, or null if there are none.
  */
 data class HomeUiState(
@@ -39,6 +43,7 @@ data class HomeUiState(
     val timeOfDay: TimeOfDay = TimeOfDay.MORNING,
     val firstName: String? = null,
     val services: List<HomeService> = HomeService.entries,
+    val isGuest: Boolean = false,
     val latestRepair: RepairRequest? = null
 )
 
@@ -50,6 +55,7 @@ data class HomeUiState(
  * repair" card).
  *
  * @param profileRepository The local demo profile.
+ * @param session Who is using the app. Only a signed-in resident sees repairs.
  * @param repairRequests Every repair request, newest first.
  * @param searchableText The words a tile can be found by: its label and keywords.
  * It is a function so tests do not need Android resources.
@@ -57,6 +63,7 @@ data class HomeUiState(
  */
 class HomeViewModel(
     profileRepository: ProfileRepository,
+    session: Flow<Session?>,
     repairRequests: Flow<List<RepairRequest>>,
     private val searchableText: (HomeService) -> String,
     private val now: () -> LocalTime = { LocalTime.now() }
@@ -74,14 +81,17 @@ class HomeViewModel(
     val uiState: StateFlow<HomeUiState> = combine(
         profileRepository.profile.catchAsEmpty(UserProfile()),
         repairRequests.map { it.firstOrNull() }.catchAsEmpty(null),
+        session,
         query
-    ) { profile, latest, text ->
+    ) { profile, latest, current, text ->
+        val isResident = current?.role == Role.RESIDENT
         HomeUiState(
             isLoaded = true,
             timeOfDay = TimeOfDay.fromHour(now().hour),
             firstName = profile.firstName,
             services = HomeService.entries.filter { HomeSearch.matches(text, searchableText(it)) },
-            latestRepair = latest
+            isGuest = current?.role == Role.GUEST,
+            latestRepair = latest.takeIf { isResident }
         )
     }.stateIn(
         viewModelScope,
@@ -109,6 +119,7 @@ class HomeViewModel(
                 val app: Application = this[APPLICATION_KEY]!!
                 HomeViewModel(
                     profileRepository = DataStoreProfileRepository(app),
+                    session = AuthRepository.getInstance(app).session,
                     repairRequests = RepairRepository.getInstance(app).requests,
                     searchableText = { service ->
                         app.getString(service.labelRes) + " " + app.getString(service.keywordsRes)

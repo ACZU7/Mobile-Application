@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Whether someone is signed in. [Loading] until the saved session has been read. */
 sealed interface SessionState {
@@ -25,11 +26,16 @@ sealed interface SessionState {
  * App-wide view of the signed-in session, used by the navigation shell to pick
  * the first screen and to move between Login and Home when the session changes.
  */
-class SessionViewModel(sessions: SessionManager) : ViewModel() {
+class SessionViewModel(private val sessions: SessionManager) : ViewModel() {
 
     val state: StateFlow<SessionState> = sessions.session
         .map { session -> if (session == null) SessionState.SignedOut else SessionState.SignedIn(session) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SessionState.Loading)
+
+    /** A guest tapped "Sign in": ends the guest session, so the shell shows Login. */
+    fun onGuestSignIn() {
+        viewModelScope.launch { sessions.signOut() }
+    }
 
     /** Creates the ViewModel with the app's shared [AuthRepository]. */
     companion object {

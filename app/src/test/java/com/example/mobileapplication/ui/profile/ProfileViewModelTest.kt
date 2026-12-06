@@ -214,8 +214,9 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun signOut_endsTheSessionButKeepsTheProfile() = runTest {
+    fun signOut_endsTheSessionAndClearsTheProfile() = runTest {
         val repository = FakeProfileRepository(saved)
+        val sessions = AuthRepository(authStore, hashContext = EmptyCoroutineContext, clearProfile = repository::clear)
         val viewModel = ProfileViewModel(repository, sessions)
         observe(viewModel)
 
@@ -223,6 +224,6 @@ class ProfileViewModelTest {
 
         assertNull(authStore.current.session)
         assertNull(viewModel.uiState.value.session)
-        assertEquals(saved, repository.current)
+        assertTrue(repository.current.isEmpty)
     }
 }

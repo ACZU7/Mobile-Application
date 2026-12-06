@@ -28,7 +28,7 @@ import org.junit.rules.RuleChain
 /**
  * The admin section end to end: admins see only the admin tabs, can change a
  * housing repair's status on the Repairs tab, and the tenant's "My repairs"
- * shows the new status after signing out and continuing as a guest.
+ * shows the new status after signing out and signing in as the resident.
  */
 class AdminRepairsUiTest {
     val ui = createAndroidComposeRule<MainActivity>()
@@ -82,7 +82,8 @@ class AdminRepairsUiTest {
             waitFor("Signed in as admin@example.com (Admin)")
             tap("Sign out")
             waitFor("Continue as guest")
-            tap("Continue as guest")
+            com.example.mobileapplication.data.repository.AuthRepository.getInstance(context)
+                .signIn("resident@example.com", "Resident-Demo-2026")
             ui.waitUntil(10_000) { ui.onAllNodes(hasText("Housing") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
             tab("Housing")
             tap("My repairs")

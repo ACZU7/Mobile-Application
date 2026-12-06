@@ -16,6 +16,7 @@ const val HOME_ROUTE = "home"
  */
 fun NavGraphBuilder.homeScreen(
     onServiceSelected: (HomeService) -> Unit,
+    onSignIn: () -> Unit,
     onLatestRepairSelected: (RepairRequest) -> Unit
 ) {
     composable(HOME_ROUTE) {
@@ -28,6 +29,7 @@ fun NavGraphBuilder.homeScreen(
             onQueryChanged = viewModel::onQueryChanged,
             onClearQuery = viewModel::onClearQuery,
             onServiceSelected = onServiceSelected,
+            onSignIn = onSignIn,
             onLatestRepairSelected = onLatestRepairSelected
         )
     }
