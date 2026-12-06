@@ -181,3 +181,8 @@ Omar Abdelatty, branch `feature/parking-directions-location` (PR #5). Tested by 
 | T04 (location map) | Passed. The report form shows a fixed real map with the sample report pin. | [Street Issues evidence 41](evidence/streetissues/README.md#real-openstreetmap-location-map--2026-11-09) |
 
 `./gradlew.bat test assembleDebug`: BUILD SUCCESSFUL; 154 unit tests, zero failures or errors.
+
+
+## Template-aligned integration - 2 December 2026
+
+The current result index is [template-alignment](evidence/template-alignment/README.md). It supersedes older single-photo/schema-v2 descriptions. New checks cover name/address parking search combined with filters, three repair attachments/removal, migration of old repair photos to schema v3, private import/failure recovery and accessible loading/error previews. Report/template structure and every final document page are also checked. Counts below earlier dated checkpoints are historical, not the latest total.

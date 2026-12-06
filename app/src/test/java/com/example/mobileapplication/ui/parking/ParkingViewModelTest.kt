@@ -11,6 +11,29 @@ class ParkingViewModelTest {
     private val repository = ParkingRepository()
     private val viewModel by lazy { ParkingViewModel(repository) }
 
+    @Test fun searchIsCaseInsensitiveAndCombinesWithExistingFilters() {
+        val vm = ParkingViewModel(repository) { park -> "${park.id} ${park.area.name}" }
+        vm.onSearchChanged("  SAMPLE-06   north  ")
+        assertEquals(listOf("sample-06"), vm.uiState.value.filteredCarParks.map { it.id })
+        vm.onAreaSelected(ParkingArea.CENTRE)
+        assertTrue(vm.uiState.value.isEmpty)
+        vm.clearFilters()
+        assertEquals("", vm.uiState.value.searchQuery)
+        assertEquals(8, vm.uiState.value.filteredCarParks.size)
+    }
+
+    @Test fun searchCanMatchResolvedNameOrAddressWithoutNetwork() {
+        val vm = ParkingViewModel(repository) { park ->
+            if (park.id == "sample-01") "Central parking Nelson Street" else "Other car park"
+        }
+        vm.onSearchChanged("nelson central")
+        assertEquals(listOf("sample-01"), vm.uiState.value.filteredCarParks.map { it.id })
+        vm.onSearchChanged("unmatched")
+        assertTrue(vm.uiState.value.isEmpty)
+        vm.onSearchChanged("")
+        assertEquals(8, vm.uiState.value.filteredCarParks.size)
+    }
+
     @Test
     fun initialState_exposesEverySample() {
         assertEquals(repository.carParks, viewModel.uiState.value.allCarParks)

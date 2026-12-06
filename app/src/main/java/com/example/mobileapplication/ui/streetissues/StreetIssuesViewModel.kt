@@ -22,7 +22,9 @@ data class StreetFormState(
     val photos: List<String> = emptyList(),
     val categoryError: Int? = null,
     val descriptionError: Int? = null,
-    val locationError: Int? = null
+    val locationError: Int? = null,
+    val latitude: Double = StreetReportRepository.SAMPLE_LATITUDE,
+    val longitude: Double = StreetReportRepository.SAMPLE_LONGITUDE
 ) {
     val isValid get() = categoryError == null && descriptionError == null && locationError == null
     val canAddPhoto get() = photos.size < STREET_MAX_PHOTOS
@@ -61,6 +63,12 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository) : Vi
     val filter = statusFilter.asStateFlow()
     fun category(value: StreetCategory) { form.update { it.copy(category = value, categoryError = null) } }
     fun description(value: String) { form.update { it.copy(description = value, descriptionError = null) } }
+    /** Coordinates and label change together so the saved report matches its map pin. */
+    fun coordinates(latitude: Double, longitude: Double, label: String) {
+        require(latitude.isFinite() && latitude in -90.0..90.0)
+        require(longitude.isFinite() && longitude in -180.0..180.0)
+        form.update { it.copy(latitude = latitude, longitude = longitude, locationLabel = label, locationError = null) }
+    }
     fun location(value: String) { form.update { it.copy(locationLabel = value, locationError = null) } }
     fun filter(value: StreetStatus?) { statusFilter.value = value }
     fun addPhoto(uri: String) { form.update { if (it.canAddPhoto && uri !in it.photos) it.copy(photos = it.photos + uri) else it } }
@@ -73,7 +81,7 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository) : Vi
         if (!checked.isValid) return false
         busy.value = true
         return try {
-            selected.value = repository.save(checked.category!!, checked.description, checked.locationLabel, checked.photos)
+            selected.value = repository.save(checked.category!!, checked.description, checked.locationLabel, checked.photos, checked.latitude, checked.longitude)
             storageFailure.value = false
             form.value = StreetFormState()
             true

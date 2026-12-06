@@ -1,45 +1,44 @@
-# Assessment handover
+# Assessment submission
 
-Source: the supplied `UFCF7H-15-3 Mobile Applications  2026-27 Mainsit COURSEWORK.docx`, sections 1.1, 1.2 and 9. Deadline stated there: **before 14:00 UK time on 7 January 2027**.
+The supplied coursework brief requires an individual ZIP named `MACoursework_GroupID_StudentNumber.zip`, containing the shared Stage 2 design, signed Stage 3 contribution mini report, Android Studio project including source/resources, and group video file(s) or a video link in the mini report. Total video runtime must be less than eight minutes; both students demonstrate and explain their own code.
 
-## Required individual submission
+## Current files
 
-The brief requires one ZIP named `MACoursework_GroupID_StudentNumber.zip`, containing:
+- `Bristol-City-Companion-Design-Document.pdf`: the template-aligned design with source-checked research, 24 wireframes, supported original/refined composites and current implementation boundaries. The previous PDF is preserved privately.
+- `Contribution_Mini_Report.docx`: current contribution/environment record, unsigned until both students agree. Student identifiers remain in ignored local settings and generated documents; missing identifiers await confirmation.
+- `omar-walkthrough.md`: current 7:40 group rehearsal guide, including individual code explanations and limitations.
+- `../evidence/template-alignment/README.md`: actual final checks, commands and retained device evidence.
 
-1. Stage 2 design document in Word or PDF; the same agreed design document for both members.
-2. Stage 3 contribution mini report in Word or PDF, agreed and signed by both members, including development environment and emulator details.
-3. Android Studio project, including code and resources.
-4. Group video file(s), totalling less than eight minutes, or a video link in the mini report. Every member demonstrates and explains their own code.
+Home/Profile, local resident/guest/admin sign-in and separate staff navigation are implemented. Omar's original work covers Parking, Streets and staff report/parking management; Mohammad's includes Home, Profile, Housing, CAZ, authentication and repair administration. The newer three-photo/schema-v3 and bridge-icon changes from Mohammad are integrated. Parking search, Street coordinates, private-photo hardening and integration are separately acknowledged as Codex-assisted work requested by Omar, for both students to review and understand. Historical placeholder descriptions in earlier evidence are superseded by the current source and mini report.
 
-The student number is held only in the local generated report/package. Group ID has not been supplied. The output ZIP is a review package until its filename, signatures and video are completed. Generated Word files and submission ZIPs are excluded from this public repository.
+## Package
 
-## Ownership
+Regenerate the unsigned mini report with `node tools/build-mini-report.cjs`. Its local student number is read from ignored `.tooling/submission-details.json`; never fabricate signatures or contribution agreement.
 
-Omar: Admin/Staff features (Reports, Map, Analytics, Parking editing), Parking and Streets. Mohammad: Home dashboard, Profile, Login and roles, the admin section shell and its Repairs tab, Housing (repairs and rent) and Clean Air Zone. Shared work covers navigation integration, common components, testing and assessment deliverables.
+Create an incomplete review package with (use a new label to preserve earlier archives):
 
-**Current app (2 December 2026):** the full Home dashboard and Profile are on `main` (PR #8). The app opens on Login with guest, resident and admin demo accounts. An admin gets a separate admin section with its own bottom tabs (Reports, Repairs, Parking, Analytics, Account) (PR #10). Earlier statements that Home/Profile were removed or are placeholders, and that Admin is reached through Profile → Admin dashboard, describe 25 November and are superseded.
+```powershell
+.\tools\package-submission.ps1 -StudentNumber YOUR_STUDENT_NUMBER -Review -ReviewLabel template-aligned
+```
 
-## Prepared material
+After both students review/sign the mini report and finish the video:
 
-- `Contribution_Mini_Report.docx`: contribution/environment record for both members to review and sign. **Must be regenerated before signing:** the 25 November draft says Home/Profile are not implemented, which is no longer true. This supersedes the earlier `Contribution_Mini_Report_Review.docx`. Home/Profile is assigned to Mohammad and Admin to Omar; no signature, authorship or peer approval is fabricated.
-- `Design_Document_Review.docx`: review copy of the existing design draft (**needs updating** for the Home dashboard, Profile, Login and admin section added after 25 November), with named owners, corrected implementation choices, approved mockups and implementation changes distinguished from the original proposal. The original Desktop document is preserved.
-- [Omar walkthrough](omar-walkthrough.md): timed code/UI explanation and rehearsal questions.
-- [Final verification](../evidence/finalization/README.md): actual test results and screenshot evidence.
-- `tools/package-submission.ps1`: creates the review ZIP from tracked project files and the documents, excluding local caches, credentials and build directories.
+```powershell
+.\tools\package-submission.ps1 -GroupId YOUR_GROUP_ID -StudentNumber YOUR_STUDENT_NUMBER -VideoPath C:\path\group-video.mp4
+```
 
-To regenerate the mini report, install `docx` with `npm install --prefix .tooling docx`, put your numeric `studentNumber` in the ignored `.tooling/submission-details.json`, and run `node tools/build-mini-report.cjs`. Close the generated report in Word before regenerating it. The design-copy helper accepts the source DOCX path and requires `python-docx` in `.tooling/python`.
+The script includes the replacement PDF, mini report, and current project files including new uncommitted source. It excludes caches, build outputs, local SDK settings, IDE files and private tooling. Review packages are explicitly labelled and never treated as final submissions. Existing archives are preserved rather than overwritten. If using a video link instead, place it in the signed mini report, verify marker access, and package the four required deliverables manually.
 
-After reviewing the documents, run `tools/package-submission.ps1 -GroupId YOUR_GROUP_ID -StudentNumber YOUR_STUDENT_NUMBER`. Do not publish generated assessment documents or archives to the public repository.
+Each student uploads individually. An APK alone does not replace the Android Studio project. Check the final ZIP by opening it before upload. The brief's stated deadline is before 14:00 UK time on 7 January 2027; check Blackboard for subsequent announcements.
 
-## Remaining student actions
+## Remaining human inputs
 
-- Confirm Group ID and Mohammad's student number; review the design and contribution text together.
-- Both members sign the mini report and supply the final video or accessible link.
-- Mohammad's Housing repair Photos step still says "coming soon"; it is either implemented or stated as a known limitation.
-- All feature work is merged into `main` (latest: PR #10, 1 December 2026). Reviews are recorded in `contributions.md`.
-- Update the design document and regenerate the mini report for the final app (see above).
-- Check Blackboard for any later assessment announcements before uploading individually.
+Confirm Group ID and Mohammad's number; both review the final attribution and AI acknowledgement, understand the code and sign the report; record the spoken group video and check its runtime/access. The assessment branch and PR are updated separately; human peer approval, a merge to main and coursework submission remain distinct.
 
-## Use of AI
+## Design source
 
-Section 9 permits support from GenAI and requires understanding, checking and acknowledgement when its contribution is significant. The mini report includes a factual acknowledgement of coding, debugging, testing and documentation assistance. Both students must review it against their own use and explain all submitted code themselves.
+`Bristol-City-Companion-Design-Document.docx` is the editable source for the revised PDF. The final ZIP uses the PDF. `tools/build-design-document.py` loads the supplied template and replaces its prompts with supported original concept assets and explicit refinement diagrams. Pass `--template PATH` if the retained private template is not available. It uses python-docx, PyMuPDF and Pillow from the local document tooling. Render the Word file to PDF and inspect every page after editing. Both members submit the same agreed design.
+
+## Public GitHub design
+
+The identified submission documents and ZIPs stay local. A public copy without student numbers is available at `../design/Bristol-City-Companion-Design-Document.pdf`. Generate its Word source with `python tools/build-design-document.py --public`, then render `.tooling/github-design/Bristol-City-Companion-Design-Document.docx` to that PDF. The private source uses the ignored local student-number settings.

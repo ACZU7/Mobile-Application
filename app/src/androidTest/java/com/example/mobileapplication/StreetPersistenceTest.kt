@@ -20,13 +20,52 @@ class StreetPersistenceTest {
     private fun open(name: String) = Room.databaseBuilder(context, AppDatabase::class.java, name)
         .addMigrations(*AppDatabase.ALL_MIGRATIONS).build()
 
+    @Test fun importedPhotoRemainsReadableAfterSourceRemovalAndRejectsInvalidContent() = runBlocking {
+        val source = java.io.File(context.cacheDir, "photo-source-${UUID.randomUUID()}.jpg")
+        val invalid = java.io.File(context.cacheDir, "photo-invalid-${UUID.randomUUID()}.jpg")
+        var copied: String? = null
+        try {
+            val image = android.graphics.Bitmap.createBitmap(20, 20, android.graphics.Bitmap.Config.ARGB_8888)
+            source.outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+            image.recycle()
+            copied = com.example.mobileapplication.ui.streetissues.StreetPhotoStorage.copyFromPicker(context, android.net.Uri.fromFile(source))
+            assertNotNull(copied)
+            source.delete()
+            val saved = java.io.File(android.net.Uri.parse(copied).path!!)
+            assertTrue(saved.length() > 0)
+            invalid.writeText("This is not an image")
+            assertNull(com.example.mobileapplication.ui.streetissues.StreetPhotoStorage.copyFromPicker(context, android.net.Uri.fromFile(invalid)))
+            // Removal is restricted to the private attachment directory.
+            com.example.mobileapplication.ui.streetissues.StreetPhotoStorage.delete(context, android.net.Uri.fromFile(invalid).toString())
+            assertTrue(invalid.exists())
+        } finally {
+            source.delete(); invalid.delete()
+            copied?.let { com.example.mobileapplication.ui.streetissues.StreetPhotoStorage.delete(context, it) }
+        }
+    }
+
+    @Test fun repairPhotoSurvivesDatabaseReopen() = runBlocking {
+        val name = "repair-photo-${UUID.randomUUID()}.db"
+        var db = open(name)
+        try {
+            val saved = com.example.mobileapplication.data.repository.RepairRepository(db.repairRequestDao())
+                .addRequest(com.example.mobileapplication.data.model.Room.KITCHEN, IssueType.LEAK, "Fictional tap leak", AppointmentPreference.MORNING,
+                    photoUris = listOf("file:///private/repair-photo.jpg"))
+            db.close()
+            db = open(name)
+            val restored = com.example.mobileapplication.data.repository.RepairRepository(db.repairRequestDao())
+                .getRequest(saved.reference)
+            assertEquals(saved, restored)
+        } finally { db.close(); context.deleteDatabase(name) }
+    }
+
     @Test fun reportsAndPhotoReferencesSurviveDatabaseReopen() = runBlocking {
         val name = "street-test-${UUID.randomUUID()}.db"
         var db = open(name)
         try {
             val repo = StreetReportRepository(dao = db.streetReportDao())
             val saved = repo.save(StreetCategory.GRAFFITI, "Fictional wall damage", "Demo lane",
-                listOf("file:///private/photo one.jpg", "file:///private/صورة.jpg"))
+                listOf("file:///private/photo one.jpg", "file:///private/Ã˜ÂµÃ™Ë†Ã˜Â±Ã˜Â©.jpg"))
             repo.updateStatus(saved.reference, StreetStatus.FIXED)
             db.close()
             db = open(name)

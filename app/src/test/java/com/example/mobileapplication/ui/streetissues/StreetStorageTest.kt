@@ -33,6 +33,29 @@ class StreetStorageTest {
         override suspend fun insertSamples(reports: List<StreetReportEntity>) { rows.addAll(reports) }
     }
 
+    @Test fun chosenCoordinatesSurviveRepositoryReload() = runTest {
+        val dao = FakeDao()
+        val repo = StreetReportRepository(seedSamples = false, dao = dao)
+        val saved = repo.save(StreetCategory.POTHOLE, "Fictional road damage", "Chosen location",
+            latitude = 51.47012, longitude = -2.52034)
+        val reopened = StreetReportRepository(seedSamples = false, dao = dao)
+        reopened.load()
+        assertEquals(51.47012, reopened.get(saved.reference)!!.latitude, 0.000001)
+        assertEquals(-2.52034, reopened.get(saved.reference)!!.longitude, 0.000001)
+    }
+
+    @Test fun invalidCoordinatesAreRejectedBeforeStorage() = runTest {
+        val dao = FakeDao()
+        val repo = StreetReportRepository(seedSamples = false, dao = dao)
+        for ((lat, lon) in listOf(Double.NaN to 0.0, 91.0 to 0.0, 0.0 to 181.0)) {
+            try {
+                repo.save(StreetCategory.POTHOLE, "Fictional road damage", "Invalid", latitude = lat, longitude = lon)
+                fail("Invalid coordinates must not be saved")
+            } catch (_: IllegalArgumentException) { }
+        }
+        assertTrue(dao.rows.isEmpty())
+    }
+
     @Test fun reloadPreservesAllFieldsAndDoesNotReseed() = runTest {
         val dao = FakeDao()
         val first = StreetReportRepository(dao = dao)

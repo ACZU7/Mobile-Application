@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="2" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-02T18:27:40" hostname="localhost">
+  <testsuite name="com.example.mobileapplication.AssessmentImprovementsUiTest" tests="2" failures="0" errors="0" skipped="0" time="12.649" timestamp="2026-12-02T18:27:40" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="repairCameraPhotoIsSavedAndShownOnConfirmationAndProgress" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="8.463" />
+    <testcase name="streetFormOffersLocationWithoutBlockingManualReporting" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="4.186" />
+  </testsuite>
+</testsuites>

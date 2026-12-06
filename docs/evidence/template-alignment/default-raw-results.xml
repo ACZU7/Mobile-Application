@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="26" failures="6" errors="0" skipped="0" time="0.000" timestamp="2026-12-02T19:21:01" hostname="localhost">
+  <testsuite name="com.example.mobileapplication.AdminRepairsUiTest" tests="1" failures="0" errors="0" skipped="0" time="6.378" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="adminTabsOnly_andARepairStatusChangeReachesMyRepairs" classname="com.example.mobileapplication.AdminRepairsUiTest" time="6.378" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.AssessmentImprovementsUiTest" tests="3" failures="0" errors="0" skipped="0" time="13.410" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="repairCameraPhotoIsSavedAndShownOnConfirmationAndProgress" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="6.845" />
+    <testcase name="parkingSearchCombinesWithFiltersAndCanBeCleared" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="3.650" />
+    <testcase name="streetFormOffersLocationWithoutBlockingManualReporting" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="2.915" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.DashboardUiTest" tests="1" failures="0" errors="0" skipped="0" time="6.712" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="staffStatusAndParkingEditsReachResidentScreens" classname="com.example.mobileapplication.DashboardUiTest" time="6.712" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.ExampleInstrumentedTest" tests="1" failures="0" errors="0" skipped="0" time="0.002" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="useAppContext" classname="com.example.mobileapplication.ExampleInstrumentedTest" time="0.002" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.ExternalFlowUiTest" tests="2" failures="2" errors="0" skipped="0" time="2.913" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="systemGalleryPhotoIsCopiedAndCanBeRemoved" classname="com.example.mobileapplication.ExternalFlowUiTest" time="1.464">
+      <failure>org.junit.AssumptionViolatedException: got: &lt;false&gt;, expected: is &lt;true&gt;
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at com.example.mobileapplication.ExternalFlowUiTest.systemGalleryPhotoIsCopiedAndCanBeRemoved(ExternalFlowUiTest.kt:37)
+</failure>
+    </testcase>
+    <testcase name="directionsHandOffAndNoHandlerFallback" classname="com.example.mobileapplication.ExternalFlowUiTest" time="1.449">
+      <failure>org.junit.AssumptionViolatedException: got: &lt;false&gt;, expected: is &lt;true&gt;
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at com.example.mobileapplication.ExternalFlowUiTest.directionsHandOffAndNoHandlerFallback(ExternalFlowUiTest.kt:93)
+</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.HomeProfileIntegrationTest" tests="1" failures="0" errors="0" skipped="0" time="7.283" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="homeServicesAndProfileEditorStayInTheResidentTabs" classname="com.example.mobileapplication.HomeProfileIntegrationTest" time="7.283" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.PhaseFourSharedServicesTest" tests="2" failures="0" errors="0" skipped="0" time="7.751" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="housingRepairSubmissionAndProgress" classname="com.example.mobileapplication.PhaseFourSharedServicesTest" time="4.307" />
+    <testcase name="cazValidationAndEveryOutcomeKeepsPrototypeNotice" classname="com.example.mobileapplication.PhaseFourSharedServicesTest" time="3.444" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.PhaseFourUiTest" tests="7" failures="4" errors="0" skipped="0" time="17.035" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="parkingFiltersDetailsAndPermitRemainReachable" classname="com.example.mobileapplication.PhaseFourUiTest" time="4.236" />
+    <testcase name="sharedNavigationAndRentIntegration" classname="com.example.mobileapplication.PhaseFourUiTest" time="2.964" />
+    <testcase name="permitReminderAcrossReboot" classname="com.example.mobileapplication.PhaseFourUiTest" time="1.466">
+      <failure>org.junit.AssumptionViolatedException: got: &lt;false&gt;, expected: is &lt;true&gt;
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at com.example.mobileapplication.PhaseFourUiTest.permitReminderAcrossReboot(PhaseFourUiTest.kt:138)
+</failure>
+    </testcase>
+    <testcase name="permittedLocationSortsResults" classname="com.example.mobileapplication.PhaseFourUiTest" time="1.396">
+      <failure>org.junit.AssumptionViolatedException: got: &lt;false&gt;, expected: is &lt;true&gt;
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at com.example.mobileapplication.PhaseFourUiTest.permittedLocationSortsResults(PhaseFourUiTest.kt:128)
+</failure>
+    </testcase>
+    <testcase name="cameraCaptureAndRemoval" classname="com.example.mobileapplication.PhaseFourUiTest" time="1.441">
+      <failure>org.junit.AssumptionViolatedException: got: &lt;false&gt;, expected: is &lt;true&gt;
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at com.example.mobileapplication.PhaseFourUiTest.cameraCaptureAndRemoval(PhaseFourUiTest.kt:109)
+</failure>
+    </testcase>
+    <testcase name="deniedPermissionsKeepCoreFlowsUsable" classname="com.example.mobileapplication.PhaseFourUiTest" time="1.427">
+      <failure>org.junit.AssumptionViolatedException: got: &lt;false&gt;, expected: is &lt;true&gt;
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at com.example.mobileapplication.PhaseFourUiTest.deniedPermissionsKeepCoreFlowsUsable(PhaseFourUiTest.kt:89)
+</failure>
+    </testcase>
+    <testcase name="streetValidationSubmissionAndStatus" classname="com.example.mobileapplication.PhaseFourUiTest" time="4.105" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.RepairPhotosMigrationTest" tests="1" failures="0" errors="0" skipped="0" time="0.155" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="versionTwoRepairs_areKept_andAnOldPhotoBecomesTheFirstPhoto" classname="com.example.mobileapplication.RepairPhotosMigrationTest" time="0.155" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.RepairPhotosUiTest" tests="2" failures="0" errors="0" skipped="0" time="2.793" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="confirmation_showsTheAttachedPhotos" classname="com.example.mobileapplication.RepairPhotosUiTest" time="1.096" />
+    <testcase name="photosStep_addsUpToThree_andRemovesThem" classname="com.example.mobileapplication.RepairPhotosUiTest" time="1.697" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.StreetLocationUiTest" tests="1" failures="0" errors="0" skipped="0" time="3.546" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="currentLocationMatchesSavedReport" classname="com.example.mobileapplication.StreetLocationUiTest" time="3.546" />
+  </testsuite>
+  <testsuite name="com.example.mobileapplication.StreetPersistenceTest" tests="4" failures="0" errors="0" skipped="0" time="0.297" timestamp="2026-12-02T19:21:01" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="reportsAndPhotoReferencesSurviveDatabaseReopen" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.098" />
+    <testcase name="versionOneMigrationKeepsHousingAndAllowsStreetReports" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.135" />
+    <testcase name="repairPhotoSurvivesDatabaseReopen" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.056" />
+    <testcase name="importedPhotoRemainsReadableAfterSourceRemovalAndRejectsInvalidContent" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.008" />
+  </testsuite>
+</testsuites>

@@ -12,6 +12,7 @@ import org.junit.Assume.assumeTrue
 import java.io.File
 
 /** End-to-end checks on the combined build. Screenshots are retained in app-private files. */
+@org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
 class PhaseFourUiTest {
     val ui = createAndroidComposeRule<MainActivity>()
     // Signs in as the demo resident before the activity starts, so the test begins on Home rather than Login.

@@ -138,7 +138,9 @@ private fun LiveCamera(
     var captureFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(lensFacing) {
-        val provider = cameraProvider(context)
+        val provider = try { cameraProvider(context) }
+        catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: Exception) { onCameraError(); return@LaunchedEffect }
         val wanted = CameraSelector.Builder().requireLensFacing(lensFacing).build()
         val other = CameraSelector.Builder().requireLensFacing(
             if (lensFacing == CameraSelector.LENS_FACING_BACK) CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK

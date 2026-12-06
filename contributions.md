@@ -118,3 +118,22 @@ Five issues were found on the emulator and fixed, including OSM blocking the def
 Shared changes for Mohammad to review: osmdroid 6.1.20 added to the Gradle files, `INTERNET` and `ACCESS_NETWORK_STATE` permissions, and a change to the Meeting 02 "static map" decision (recorded in `technical-decisions.md`).
 
 Verification: `./gradlew.bat test assembleDebug` BUILD SUCCESSFUL, with 154 tests and zero failures (5 new map-framing tests). Evidence: [parking screenshots 26–29](docs/evidence/parking/README.md#real-openstreetmap-maps--2026-11-09), [street screenshot 41](docs/evidence/streetissues/README.md#real-openstreetmap-location-map--2026-11-09). Housing and Clean Air Zone files are unchanged. Peer review is pending.
+
+
+## 2 December 2026 - assessment improvements requested by Omar
+
+Codex-assisted changes, pending both students' review and explanation: optional repair photo capture/gallery import, photo persistence and previews in resident/staff views; Street report current-location coordinates and validation; bounded image imports, unique filenames and unreadable-photo feedback; private-data backup exclusions; updated mini report, video rehearsal guide and packaging. The replacement app design PDF was not edited. Original Mohammad/Omar authorship is retained in Git history; this entry does not assert unperformed human review or equal coding contribution. Current verification is recorded in `docs/evidence/assessment-improvements/README.md`. No push, merge or coursework submission was performed.
+
+
+## 2 December 2026 - authorised design revision
+
+At Omar's further request, Codex revised the design against primary-source research and current implementation: explicit acceptance criteria, 24 refined wireframes, corrected resident/staff navigation, clearer original/refined composites, responsive intent and author-date references. The original PDF and original concepts are preserved; new refinements are dated honestly after implementation. This work and reminder reboot verification are recorded separately from original student authorship. Signatures, Group ID, Mohammad's number and the students' spoken video remain outstanding.
+
+
+## 2 December 2026 - template alignment and integrated final build
+
+At Omar's explicit request, Codex aligned the report to the supplied Design Report Template, retaining its required headings and supported original concepts. Unsupported language/Settings and live-service promises are excluded from the submitted design. The public report omits student numbers; identified documents and archives remain local.
+
+The assessment branch integrates Mohammad's `docs/final-cleanup` history: three optional repair photos, schema-v3 migration, bridge launcher and notification assets. This supersedes the earlier single-photo implementation. Codex preserved bounded private imports, readable/error/loading previews and failed-save recovery; fixed attachment labels in loading/error states; added working parking name/address search with clear/empty/filter handling and regression tests. Attribution does not transfer Mohammad's original work to Omar or claim human sign-off.
+
+Verification and any remaining test limits are indexed in `docs/evidence/template-alignment/README.md`. The branch/PR update is separate from a merge to main or coursework upload. Both students still need to review the final content, supply missing identifiers, sign and record their own demonstration.
