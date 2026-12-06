@@ -63,6 +63,8 @@ import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.RentAccount
 import com.example.mobileapplication.data.model.RentPayment
 import com.example.mobileapplication.data.repository.RentRepository
+import com.example.mobileapplication.ui.shared.AppCard
+import com.example.mobileapplication.ui.shared.ListRowCard
 import com.example.mobileapplication.ui.shared.PrimaryButton
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
@@ -160,7 +162,7 @@ fun RentAccountScreen(
                     onNotificationsBlocked = onNotificationsBlocked
                 )
                 PaymentHistory(state.account.paymentHistory)
-                HousingListRow(
+                ListRowCard(
                     icon = Icons.Outlined.ReportProblem,
                     title = stringResource(R.string.rent_report_issue),
                     supportingText = null,

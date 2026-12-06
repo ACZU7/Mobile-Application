@@ -35,6 +35,7 @@ import com.example.mobileapplication.data.model.IssueType
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
+import com.example.mobileapplication.ui.shared.AppCard
 import com.example.mobileapplication.ui.shared.StatusChip
 import com.example.mobileapplication.ui.shared.Stepper
 import com.example.mobileapplication.ui.shared.StepperItem

@@ -1,7 +1,6 @@
 package com.example.mobileapplication.ui.housing
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
@@ -10,10 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.unit.dp
 import com.example.mobileapplication.ui.streetissues.StreetPhoto
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.RepairStatus
+import com.example.mobileapplication.ui.shared.AppCard
 import com.example.mobileapplication.ui.shared.StatusChipType
 import com.example.mobileapplication.ui.theme.Dimens
 import java.time.LocalDate
@@ -84,22 +81,6 @@ fun RepairPhotoThumbnails(photos: List<String>, modifier: Modifier = Modifier) {
                 description = stringResource(R.string.housing_photo_description, index + 1)
             )
         }
-    }
-}
-
-/** A white card with a very light border and no shadow, as the spec asks for. */
-@Composable
-fun AppCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        content()
     }
 }
 

@@ -35,6 +35,7 @@ import com.example.mobileapplication.data.model.IssueType
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
+import com.example.mobileapplication.ui.shared.ListRowCard
 import com.example.mobileapplication.ui.shared.PrimaryButton
 import com.example.mobileapplication.ui.shared.StatusChip
 import com.example.mobileapplication.ui.shared.TopBar
@@ -106,7 +107,7 @@ private fun RepairList(requests: List<RepairRequest>, onRequestClick: (RepairReq
 /** One request: problem type, reference and room, date, a "Sample" label if needed, and its status. */
 @Composable
 private fun RepairRow(request: RepairRequest, onClick: () -> Unit) {
-    HousingListRow(
+    ListRowCard(
         icon = request.issueType.icon,
         title = stringResource(request.issueType.labelRes),
         supportingText = stringResource(
