@@ -231,7 +231,10 @@ private fun loginFieldColors() = OutlinedTextFieldDefaults.colors(
     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
 )
 
-/** One message for the whole attempt. Announced by screen readers when it appears. */
+/**
+ * One message for the whole attempt. Announced by screen readers when it appears; the
+ * lock countdown is announced every 10 seconds, not every second.
+ */
 @Composable
 private fun GeneralError(error: LoginError) {
     val text = when (error) {
@@ -242,7 +245,9 @@ private fun GeneralError(error: LoginError) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite }
+            .semantics {
+                if (error !is LoginError.LockedOut || error.secondsLeft % 10 == 0) liveRegion = LiveRegionMode.Polite
+            }
     ) {
         Icon(
             Icons.Filled.ErrorOutline,
