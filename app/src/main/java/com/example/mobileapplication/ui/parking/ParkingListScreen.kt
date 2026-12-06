@@ -42,6 +42,7 @@ import com.example.mobileapplication.data.model.CarPark
 import com.example.mobileapplication.data.model.ParkingArea
 import com.example.mobileapplication.data.model.ParkingType
 import com.example.mobileapplication.ui.shared.SecondaryButton
+import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.extendedColors
 
@@ -49,6 +50,7 @@ import com.example.mobileapplication.ui.theme.extendedColors
 @Composable
 fun ParkingListScreen(
     state: ParkingUiState,
+    onBack: () -> Unit,
     onTypeSelected: (ParkingType?) -> Unit,
     onAreaSelected: (ParkingArea?) -> Unit,
     onClearFilters: () -> Unit,
@@ -63,7 +65,11 @@ fun ParkingListScreen(
 ) {
     val locatingDescription = stringResource(R.string.parking_location_finding)
     val focusManager = LocalFocusManager.current
-    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = { TopBar(stringResource(R.string.parking_title), onBack) }
+    ) { padding ->
+    BoxWithConstraints(Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.surface)) {
         val compact = maxHeight < 480.dp
         val panelWidth = if (compact) 0.5f else 1f
         val sheetHeight = if (compact) maxHeight else maxHeight * 0.40f
@@ -135,6 +141,7 @@ fun ParkingListScreen(
             }
         }
         ParkingResultsSheet(state, onClearFilters, onCarParkSelected, onOpenPermitZones, Modifier.align(if (compact) Alignment.BottomEnd else Alignment.BottomCenter).fillMaxWidth(panelWidth).height(sheetHeight))
+    }
     }
     if (state.filtersVisible) {
         AlertDialog(

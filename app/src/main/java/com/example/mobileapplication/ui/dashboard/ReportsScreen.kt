@@ -58,7 +58,7 @@ fun ReportsContent(
 ) {
     var showMap by rememberSaveable { mutableStateOf(false) }
     val filtered = filters.apply(reports)
-    Scaffold(topBar = { TopBar(title = stringResource(R.string.staff_title), onBack = null) }) { padding ->
+    Scaffold(topBar = { TopBar(title = stringResource(R.string.staff_reports), onBack = null) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
             item {

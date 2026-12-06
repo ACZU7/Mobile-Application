@@ -1,5 +1,8 @@
 package com.example.mobileapplication.ui.parking
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -12,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.mobileapplication.R
 import com.example.mobileapplication.data.repository.DataStorePermitStore
 import com.example.mobileapplication.data.repository.ParkingRepository
 import com.example.mobileapplication.ui.parking.permit.PermitViewModel
@@ -19,10 +23,14 @@ import com.example.mobileapplication.ui.parking.permit.PermitZoneScreen
 import com.example.mobileapplication.ui.parking.permit.WorkManagerPermitReminderScheduler
 import com.example.mobileapplication.ui.parking.permit.openNotificationSettings
 import com.example.mobileapplication.ui.parking.permit.rememberNotificationPermissionRequest
+import com.example.mobileapplication.ui.shared.MenuItem
+import com.example.mobileapplication.ui.shared.MenuScreen
 
 const val PARKING_GRAPH_ROUTE = "parking"
 
 object ParkingRoutes {
+    /** The Parking tab's first screen. */
+    const val MENU = "parking/menu"
     const val LIST = "parking/list"
     const val DETAILS = "parking/details"
     const val PERMIT = "parking/permit"
@@ -30,7 +38,23 @@ object ParkingRoutes {
 
 /** Graph-scoped state keeps the selected location and filters across the finder and details screens. */
 fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
-    navigation(startDestination = ParkingRoutes.LIST, route = PARKING_GRAPH_ROUTE) {
+    navigation(startDestination = ParkingRoutes.MENU, route = PARKING_GRAPH_ROUTE) {
+        composable(ParkingRoutes.MENU) {
+            MenuScreen(
+                title = stringResource(R.string.nav_parking),
+                intro = stringResource(R.string.menu_intro),
+                items = listOf(
+                    MenuItem(
+                        Icons.Filled.DirectionsCar, stringResource(R.string.parking_title),
+                        stringResource(R.string.parking_menu_find)
+                    ) { navController.navigate(ParkingRoutes.LIST) { launchSingleTop = true } },
+                    MenuItem(
+                        Icons.Filled.LocalParking, stringResource(R.string.permit_entry),
+                        stringResource(R.string.parking_menu_permit)
+                    ) { navController.navigate(ParkingRoutes.PERMIT) { launchSingleTop = true } }
+                )
+            )
+        }
         composable(ParkingRoutes.LIST) { entry ->
             val graphEntry = remember(entry) { navController.getBackStackEntry(PARKING_GRAPH_ROUTE) }
             val appContext = LocalContext.current.applicationContext
@@ -51,6 +75,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             )
             ParkingListScreen(
                 state = state,
+                onBack = { navController.popBackStack() },
                 onSearchChanged = viewModel::onSearchChanged,
                 onTypeSelected = viewModel::onTypeSelected,
                 onAreaSelected = viewModel::onAreaSelected,

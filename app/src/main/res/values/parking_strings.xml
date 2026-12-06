@@ -24,7 +24,9 @@
     <string name="parking_sheet_sorted_notice">Sorted by straight-line distance from you · fictional sample locations</string>
     <string name="parking_details_sample_spaces">Sample: %1$d spaces. Live availability is unavailable.</string>
     <string name="parking_details_sample_price">Sample: £%1$.2f per hour; not a real tariff.</string>
-    <string name="parking_title">Car park finder</string>
+    <string name="parking_title">Find parking</string>
+    <string name="parking_menu_find">Car parks, spaces and prices</string>
+    <string name="parking_menu_permit">Check a street and see your permit</string>
     <string name="parking_details_title">Parking details</string>
     <string name="parking_sample_notice">Prototype: fictional Bristol sample locations only. Addresses, coordinates, opening hours, prices and spaces are illustrative, not live Council data. Do not use these examples to plan a journey.</string>
     <string name="parking_filter_type">Parking type</string>

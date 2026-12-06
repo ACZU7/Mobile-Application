@@ -3,6 +3,9 @@
     <string name="street_storage_error">Could not load or save local reports. Your current form is kept. Please try again.</string>
     <string name="street_saving">Saving report…</string>
     <string name="street_title">Report a street issue</string>
+    <string name="street_menu_report">Potholes, street lights, fly-tipping or graffiti</string>
+    <string name="street_menu_reports">See how your reports are going</string>
+    <string name="street_menu_caz">Check if your vehicle has to pay</string>
     <string name="street_reports">My reports</string>
     <string name="street_category">Issue type (required)</string>
     <string name="street_pothole">Pothole</string>

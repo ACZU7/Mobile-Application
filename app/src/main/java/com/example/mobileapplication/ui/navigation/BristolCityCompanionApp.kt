@@ -60,7 +60,7 @@ import com.example.mobileapplication.ui.parking.ParkingRoutes
 import com.example.mobileapplication.ui.parking.parkingGraph
 import com.example.mobileapplication.ui.profile.profileGraph
 import com.example.mobileapplication.ui.streetissues.STREET_CAMERA_ROUTE
-import com.example.mobileapplication.ui.streetissues.STREET_GRAPH_ROUTE
+import com.example.mobileapplication.ui.streetissues.StreetRoutes
 import com.example.mobileapplication.ui.streetissues.streetIssuesGraph
 import com.example.mobileapplication.ui.theme.extendedColors
 import kotlinx.coroutines.launch
@@ -148,7 +148,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
-                        onClick = { navController.switchToTab(destination) },
+                        onClick = { navController.onTabTapped(destination, currentDestination) },
                         // The label below already names the tab, so the icon has no description of its own.
                         icon = { Icon(destination.icon, contentDescription = null) },
                         label = { TabLabel(label) }
@@ -182,8 +182,8 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                 onStreetReportSelected = { report ->
                     navController.openInTab(
                         AppDestination.Streets,
-                        tabStartRoute = "$STREET_GRAPH_ROUTE/form",
-                        screenRoute = "$STREET_GRAPH_ROUTE/status/${report.reference}"
+                        tabStartRoute = StreetRoutes.MENU,
+                        screenRoute = StreetRoutes.statusFor(report.reference)
                     )
                 }
             )
@@ -274,6 +274,27 @@ private fun NavHostController.switchToTab(tab: BottomTab) {
 }
 
 /**
+ * Handles a tap in the bottom bar. A tap on the tab that is already open goes back to
+ * its first screen, the menu; any other tap switches to that tab.
+ */
+private fun NavHostController.onTabTapped(tab: BottomTab, current: NavDestination?) {
+    val menu = when (tab) {
+        AppDestination.Parking -> ParkingRoutes.MENU
+        AppDestination.Streets -> StreetRoutes.MENU
+        AppDestination.Housing -> HousingRoutes.HOME
+        else -> null
+    }
+    if (menu == null || !tab.isSelected(current)) return switchToTab(tab)
+    if (!popBackStack(menu, inclusive = false)) {
+        // Opened straight from Home or Profile, so the menu isn't underneath.
+        navigate(tab.route) {
+            popUpTo(HOME_ROUTE)
+            launchSingleTop = true
+        }
+    }
+}
+
+/**
  * Opens [screenRoute] inside [tab], on top of the tab's first screen
  * ([tabStartRoute]), so Back returns to that tab's first screen and then Home.
  */
@@ -306,7 +327,7 @@ private fun NavHostController.openFromHome(screenRoute: String) {
 private fun NavHostController.openedStraightFromHome(): Boolean =
     (isOnBackStack(HOUSING_GRAPH_ROUTE) && !isOnBackStack(HousingRoutes.HOME)) ||
         (isOnBackStack(CLEAN_AIR_ZONE_GRAPH_ROUTE) && !isOnBackStack(AppDestination.Streets.route)) ||
-        (isOnBackStack(AppDestination.Parking.route) && !isOnBackStack(ParkingRoutes.LIST))
+        (isOnBackStack(AppDestination.Parking.route) && !isOnBackStack(ParkingRoutes.MENU))
 
 private fun NavHostController.isOnBackStack(route: String): Boolean =
     try {
@@ -322,12 +343,11 @@ private val fullScreenRoutes = setOf(STREET_CAMERA_ROUTE, HousingRoutes.CAMERA)
 /** Where each Home tile leads. */
 private fun NavHostController.openService(service: HomeService) {
     when (service) {
-        HomeService.FIND_PARKING -> openInTab(AppDestination.Parking, ParkingRoutes.LIST, ParkingRoutes.LIST)
-        HomeService.PERMIT_ZONES -> openInTab(AppDestination.Parking, ParkingRoutes.LIST, ParkingRoutes.PERMIT)
+        HomeService.FIND_PARKING -> openInTab(AppDestination.Parking, ParkingRoutes.MENU, ParkingRoutes.LIST)
+        HomeService.PERMIT_ZONES -> openInTab(AppDestination.Parking, ParkingRoutes.MENU, ParkingRoutes.PERMIT)
         // Streets is highlighted on Clean Air Zone; Back still returns to Home.
         HomeService.CLEAN_AIR_ZONE -> openFromHome(CLEAN_AIR_ZONE_GRAPH_ROUTE)
-        // The report form is the first screen of the Streets tab.
-        HomeService.REPORT_ISSUE -> switchToTab(AppDestination.Streets)
+        HomeService.REPORT_ISSUE -> openInTab(AppDestination.Streets, StreetRoutes.MENU, StreetRoutes.FORM)
         HomeService.REPORT_REPAIR -> openInTab(AppDestination.Housing, HousingRoutes.HOME, HousingRoutes.FORM)
         HomeService.RENT_ACCOUNT -> openFromHome(HousingRoutes.RENT_ACCOUNT)
     }

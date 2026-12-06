@@ -55,7 +55,7 @@ private fun StreetPage(title: Int, onBack: () -> Unit, content: @Composable Colu
 fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Unit,
     onDescription: (String) -> Unit, onLocation: (String) -> Unit,
     onAddPhoto: () -> Unit, onRemovePhoto: (String) -> Unit,
-    onSubmit: () -> Unit, onReports: () -> Unit, onBack: () -> Unit, saving: Boolean = false,
+    onSubmit: () -> Unit, onBack: () -> Unit, saving: Boolean = false,
     onCoordinates: (Double, Double, String) -> Unit = { _, _, _ -> }) {
     var locationMessage by rememberSaveable { mutableStateOf<Int?>(null) }
     val coordinateLabel = stringResource(R.string.street_current_location)
@@ -72,7 +72,6 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
     var editing by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
     StreetPage(R.string.street_title, onBack) {
-        SecondaryButton(stringResource(R.string.street_reports), onReports)
         Text(stringResource(R.string.street_category), style = MaterialTheme.typography.titleSmall)
         StreetCategory.entries.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
