@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mobileapplication.R
@@ -67,7 +68,7 @@ import com.example.mobileapplication.ui.theme.extendedColors
 /**
  * The Profile tab (the profile part of mockup screen 12): an avatar with
  * initials, who is signed in with a "Sign out" button, the saved details, an
- * Edit button, the demo notice and "Clear my data". Admins use the separate
+ * Edit button, the demo notice and "Clear my details". Admins use the separate
  * admin section, so they never see this screen.
  *
  * Stateless: it draws [state] and reports taps through the callbacks.
@@ -106,6 +107,8 @@ fun ProfileScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             val profile = state.profile ?: return@Column
+            // Until another email is saved, show the one the resident signed in with.
+            val shown = profile.copy(email = profile.email ?: state.session?.email)
             Column(
                 verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing),
                 modifier = Modifier
@@ -113,7 +116,7 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .padding(Dimens.ScreenPadding)
             ) {
-                ProfileHeader(profile)
+                ProfileHeader(shown)
                 AccountCard(session = state.session, onSignOut = onSignOut)
                 DemoProfileNotice()
                 Text(
@@ -123,7 +126,7 @@ fun ProfileScreen(
                         .padding(top = Dimens.GroupSpacing)
                         .semantics { heading() }
                 )
-                ProfileDetailsCard(profile)
+                ProfileDetailsCard(shown)
                 Spacer(Modifier.heightIn(min = Dimens.GroupSpacing))
                 PrimaryButton(
                     text = stringResource(if (profile.isEmpty) R.string.profile_set_up else R.string.profile_edit),
@@ -141,6 +144,13 @@ fun ProfileScreen(
                     Spacer(Modifier.width(Dimens.GroupSpacing))
                     Text(stringResource(R.string.profile_clear), style = MaterialTheme.typography.labelLarge)
                 }
+                Text(
+                    text = stringResource(R.string.profile_clear_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
@@ -352,6 +362,7 @@ private fun ClearDataDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 private val ProfileMessage.textRes: Int
     get() = when (this) {
         ProfileMessage.SAVED -> R.string.profile_message_saved
+        ProfileMessage.NOTHING_TO_SAVE -> R.string.profile_message_nothing_to_save
         ProfileMessage.CLEARED -> R.string.profile_message_cleared
         ProfileMessage.SAVE_FAILED -> R.string.profile_message_save_failed
         ProfileMessage.CLEAR_FAILED -> R.string.profile_message_clear_failed
@@ -397,7 +408,7 @@ private fun ProfileEmptyPreview() = ProfilePreview(ProfileUiState(profile = User
 private fun ProfilePartialDarkPreview() =
     ProfilePreview(ProfileUiState(profile = UserProfile(name = "Sam"), session = residentSession), darkTheme = true)
 
-/** The "Clear my data" confirmation. */
+/** The "Clear my details" confirmation. */
 @Preview(showBackground = true, heightDp = 900)
 @Composable
 private fun ProfileClearDialogPreview() =

@@ -236,15 +236,17 @@
     <string name="profile_not_set">Not set</string>
     <string name="profile_edit">Edit details</string>
     <string name="profile_set_up">Set up profile</string>
-    <string name="profile_clear">Clear my data</string>
-    <string name="profile_clear_dialog_title">Clear your data?</string>
+    <string name="profile_clear">Clear my details</string>
+    <string name="profile_clear_hint">Removes your name, email, postcode and saved vehicle. Your repairs and street reports are kept.</string>
+    <string name="profile_clear_dialog_title">Clear your details?</string>
     <string name="profile_clear_dialog_body">Your name, email, postcode and saved vehicle will be deleted from this phone. This can\'t be undone. Your repair requests and street reports are not affected.</string>
-    <string name="profile_clear_dialog_confirm">Clear data</string>
+    <string name="profile_clear_dialog_confirm">Clear details</string>
     <string name="profile_clear_dialog_cancel">Cancel</string>
     <string name="profile_message_saved">Profile saved on this phone</string>
-    <string name="profile_message_cleared">Your data has been cleared</string>
+    <string name="profile_message_nothing_to_save">There were no details to save</string>
+    <string name="profile_message_cleared">Your details have been cleared</string>
     <string name="profile_message_save_failed">Your profile couldn\'t be saved. Please try again.</string>
-    <string name="profile_message_clear_failed">Your data couldn\'t be cleared. Please try again.</string>
+    <string name="profile_message_clear_failed">Your details couldn\'t be cleared. Please try again.</string>
 
     <!-- Profile: edit screen -->
     <string name="profile_edit_title">Edit profile</string>

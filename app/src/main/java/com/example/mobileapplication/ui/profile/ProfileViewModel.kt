@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -27,7 +28,7 @@ import kotlinx.coroutines.launch
  *
  * @property profile The saved profile, or null while it is still loading.
  * @property session Who is signed in (a guest, resident or admin), or null if nobody is.
- * @property showClearDialog True while the "Clear my data" confirmation is open.
+ * @property showClearDialog True while the "Clear my details" confirmation is open.
  * @property message A one-off message to show in a snackbar, or null.
  */
 data class ProfileUiState(
@@ -40,6 +41,9 @@ data class ProfileUiState(
 /** One-off messages the Profile screen shows after an action. */
 enum class ProfileMessage {
     SAVED,
+
+    /** The form was empty and nothing had been saved before. */
+    NOTHING_TO_SAVE,
     CLEARED,
     SAVE_FAILED,
     CLEAR_FAILED
@@ -76,9 +80,13 @@ class ProfileViewModel(
     /** The state of the Edit profile form. */
     val form: StateFlow<ProfileFormState> = _form.asStateFlow()
 
-    /** Called when the user opens the Edit screen: fills the form with the saved values. */
+    /**
+     * Called when the user opens the Edit screen: fills the form with the saved values.
+     * With no saved email, it uses the one the resident signed in with.
+     */
     fun startEditing() {
-        _form.value = ProfileFormState.from(uiState.value.profile ?: UserProfile())
+        val profile = uiState.value.profile ?: UserProfile()
+        _form.value = ProfileFormState.from(profile.copy(email = profile.email ?: uiState.value.session?.email))
     }
 
     /** Called when the name text changes. Also clears its error. */
@@ -112,8 +120,13 @@ class ProfileViewModel(
         val profile = ProfileFormValidator.toProfile(checked)
         viewModelScope.launch {
             val message = try {
+                val hadDetails = !repository.profile.first().isEmpty
                 repository.save(profile)
-                ProfileMessage.SAVED
+                when {
+                    !profile.isEmpty -> ProfileMessage.SAVED
+                    hadDetails -> ProfileMessage.CLEARED
+                    else -> ProfileMessage.NOTHING_TO_SAVE
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -124,7 +137,7 @@ class ProfileViewModel(
         return true
     }
 
-    /** Called when the user taps "Clear my data": asks for confirmation first. */
+    /** Called when the user taps "Clear my details": asks for confirmation first. */
     fun onClearRequested() = dialogAndMessage.update { it.copy(showClearDialog = true) }
 
     /** Called when the user cancels the confirmation. Nothing is deleted. */
