@@ -2,11 +2,11 @@ package com.example.mobileapplication.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.HomeRepairService
+import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ReportProblem
+import androidx.compose.material.icons.filled.Signpost
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -35,11 +35,11 @@ sealed class AppDestination(
     data object Parking : AppDestination(
         "parking",
         R.string.nav_parking,
-        Icons.Default.DirectionsCar,
+        Icons.Default.LocalParking,
         alsoSelectedFor = setOf(CLEAN_AIR_ZONE_GRAPH_ROUTE)
     )
-    data object Streets : AppDestination("streets", R.string.nav_streets, Icons.Default.ReportProblem)
-    data object Housing : AppDestination("housing", R.string.nav_housing, Icons.Default.HomeRepairService)
+    data object Streets : AppDestination("streets", R.string.nav_streets, Icons.Default.Signpost)
+    data object Housing : AppDestination("housing", R.string.nav_housing, Icons.Default.Apartment)
     data object Profile : AppDestination(PROFILE_GRAPH_ROUTE, R.string.nav_profile, Icons.Default.Person)
 
     /** True when [destination] belongs to this tab, so its icon is highlighted. */
