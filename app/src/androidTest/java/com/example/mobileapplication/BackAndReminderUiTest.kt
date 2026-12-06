@@ -81,14 +81,14 @@ class BackAndReminderUiTest {
         waitFor("Check vehicle")
         assertTab("Streets")
         tab("Streets")
-        waitFor("Submit report")
+        waitFor("My reports")
     }
 
     @Test
     fun reminderTapped_whileTheAppIsOpen_opensRentAccount() {
         waitFor("Find parking")
         tab("Streets")
-        waitFor("Submit report")
+        waitFor("My reports")
         tapReminder()
         waitFor("Pay rent")
         assertTab("Housing")
@@ -132,7 +132,7 @@ class BackAndReminderUiTest {
         tap("Permit reminder")
         waitFor("Your resident's permit")
         tab("Parking")
-        waitFor("Nearest car parks")
+        waitFor("What would you like to do?")
         tab("Profile")
         waitFor("Permit reminder")
     }

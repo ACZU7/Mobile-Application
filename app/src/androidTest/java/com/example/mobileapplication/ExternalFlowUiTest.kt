@@ -53,6 +53,7 @@ class ExternalFlowUiTest {
         resolver.openOutputStream(uri)!!.use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }; bitmap.recycle()
         try {
             ui.onNode(hasText("Streets") and isSelectable()).performClick()
+            ui.onNodeWithText("Report a street issue").performClick()
             ui.onNodeWithText("Add photo").performScrollTo().performClick()
             ui.waitUntil(10000) { runCatching {
                 ui.onAllNodesWithContentDescription("Choose from gallery").fetchSemanticsNodes().isNotEmpty() ||
@@ -100,7 +101,8 @@ class ExternalFlowUiTest {
     @Test fun directionsHandOffAndNoHandlerFallback() {
         org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("externalFlows") == "true")
         ui.onNode(hasText("Parking") and isSelectable()).performClick()
-        ui.onAllNodes(hasText("Sample", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
+        ui.onNodeWithText("Find parking").performClick()
+        ui.onAllNodes(hasText("Court", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
         ui.onNodeWithText("Directions").performScrollTo().performClick()
         ui.onNodeWithText("Open Maps").performClick()
         ui.waitUntil(15000) { val pkg = instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()

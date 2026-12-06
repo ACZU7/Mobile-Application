@@ -40,7 +40,7 @@ class StreetLocationUiTest {
                     latitude = 51.47; longitude = -2.52; accuracy = 1f
                     time = System.currentTimeMillis(); elapsedRealtimeNanos = android.os.SystemClock.elapsedRealtimeNanos()
                 })
-            ui.onNodeWithText("Use my current location").performScrollTo().performClick()
+            ui.onNodeWithText("Use my location").performScrollTo().performClick()
             ui.waitUntil(20_000) { ui.onAllNodesWithText("Current location:", substring = true).fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText("Pothole").performScrollTo().performClick()
             ui.onNodeWithText(context.getString(R.string.street_description)).performScrollTo().performTextInput(description)

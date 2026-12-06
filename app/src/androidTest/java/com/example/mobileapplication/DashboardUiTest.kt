@@ -61,28 +61,28 @@ class DashboardUiTest {
             tap("Map"); screenshot("04-staff-map")
             tap("Analytics"); screenshot("05-staff-analytics")
             tab("Parking")
-            ui.onAllNodesWithText("Edit sample").onFirst().performClick()
-            ui.onNodeWithText("Sample spaces (0–10,000)").performTextReplacement("-1")
+            ui.onAllNodesWithText("Edit").onFirst().performClick()
+            ui.onNodeWithText("Spaces (0–10,000)").performTextReplacement("-1")
             tap("Update")
             ui.onNodeWithText("Enter whole spaces from 0 to 10,000 and a price from 0 to 100 with up to two decimal places.").assertExists()
-            ui.onNodeWithText("Sample spaces (0–10,000)").performTextReplacement("17")
-            ui.onNodeWithText("Sample hourly price (£0–£100)").performTextReplacement("3.25")
+            ui.onNodeWithText("Spaces (0–10,000)").performTextReplacement("17")
+            ui.onNodeWithText("Hourly price (£0–£100)").performTextReplacement("3.25")
             tap("Update")
             ui.waitUntil(10000) { parking.carParks.first().sampleSpaces == 17 }
-            ui.waitUntil(10000) { ui.onAllNodesWithText("Edit parking sample").fetchSemanticsNodes().isEmpty() }
+            ui.waitUntil(10000) { ui.onAllNodesWithText("Edit car park").fetchSemanticsNodes().isEmpty() }
             screenshot("06-parking-updated")
             val reopened = ParkingRepository(context.getSharedPreferences("parking_samples", 0))
             assertEquals(17, reopened.carParks.first().sampleSpaces)
             assertEquals(3.25, reopened.carParks.first().sampleHourlyPrice, 0.001)
-            // The resident screens are outside the admin section: sign out and continue as a guest to check them.
+            // The resident screens are outside the admin section: sign out and back in as a resident to check them.
             tap("Account"); tap("Sign out")
             ui.waitUntil(10000) { ui.onAllNodesWithText("Continue as guest").fetchSemanticsNodes().isNotEmpty() }
-            tap("Continue as guest")
+            com.example.mobileapplication.data.repository.AuthRepository.getInstance(context).signIn("resident@example.com", "Resident-Demo-2026")
             ui.waitUntil(10000) { ui.onAllNodes(hasText("Streets") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
             tab("Streets"); tap("My reports")
             ui.onAllNodesWithText(context.getString(desired.labelRes)).onFirst().assertExists()
             screenshot("07-resident-status")
-            tab("Parking")
+            tab("Parking"); tap("Find parking")
             ui.onNodeWithText("17 spaces", substring = true).assertExists()
         } finally {
             repo.updateStatus(report.reference, original)

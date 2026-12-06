@@ -23,6 +23,11 @@ class PhaseFourUiTest {
         if (!isDisplayed()) performScrollTo()
         return this
     }
+    /** The permit tests start with a permit already added. */
+    @org.junit.Before fun addAPermit() = kotlinx.coroutines.runBlocking {
+        com.example.mobileapplication.data.repository.DataStorePermitStore(InstrumentationRegistry.getInstrumentation().targetContext)
+            .savePermit(com.example.mobileapplication.data.repository.SamplePermit.permit)
+    }
     private fun tab(label: String) = ui.onNode(hasText(label) and isSelectable()).performClick()
     private fun tap(text: String) = ui.onNodeWithText(text).performClick()
     private fun screenshot(name: String) {
@@ -38,11 +43,11 @@ class PhaseFourUiTest {
     }
 
     @Test fun parkingFiltersDetailsAndPermitRemainReachable() {
-        tab("Parking")
+        tab("Parking"); tap("Find parking")
         ui.onNodeWithText("Nearest car parks").assertExists()
         ui.onNodeWithText("EV charging").reveal().performClick()
         screenshot("01-parking-ev")
-        ui.onAllNodes(hasText("Sample", substring = true) and hasClickAction()).onFirst().reveal().performClick()
+        ui.onAllNodes(hasText("Court", substring = true) and hasClickAction()).onFirst().reveal().performClick()
         screenshot("01b-parking-details-transition")
         ui.onNodeWithText("Parking details").assertIsDisplayed()
         ui.onNodeWithText("Directions").reveal().performClick()
@@ -58,7 +63,7 @@ class PhaseFourUiTest {
 
     @Test fun streetValidationSubmissionAndStatus() {
         try {
-        tab("Streets")
+        tab("Streets"); tap("Report a street issue")
         ui.onNodeWithText("Submit report").reveal().performClick()
         ui.onNodeWithText("Enter a description.").assertExists()
         screenshot("04-street-validation")
@@ -66,7 +71,7 @@ class PhaseFourUiTest {
         ui.onNode(hasSetTextAction() and hasText("Description (required)")).reveal()
             .performTextInput("Fictional Phase 4 regression report near a sample crossing.")
         ui.onNodeWithText("Submit report").reveal().performClick()
-        ui.waitUntil(10000) { ui.onAllNodesWithText("Report saved locally").fetchSemanticsNodes().isNotEmpty() }
+        ui.waitUntil(10000) { ui.onAllNodesWithText("Your street report has been received").fetchSemanticsNodes().isNotEmpty() }
         screenshot("05-street-saved")
         ui.onNodeWithText("View report status").reveal().performClick()
         ui.onNodeWithText("Report status").assertIsDisplayed()
@@ -82,7 +87,7 @@ class PhaseFourUiTest {
         tab("Streets")
         ui.onNodeWithText("My reports").reveal().performClick()
         tap("Fixed")
-        ui.onNodeWithText("No local reports match this filter.").assertIsDisplayed()
+        ui.onNodeWithText("No reports match this filter.").assertIsDisplayed()
         screenshot("08-reports-empty")
         tab("Home")
         screenshot("09-home-integration")
@@ -90,7 +95,7 @@ class PhaseFourUiTest {
 
     @Test fun deniedPermissionsKeepCoreFlowsUsable() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "denied")
-        tab("Parking")
+        tab("Parking"); tap("Find parking")
         ui.onNodeWithContentDescription("Find my location").performClick()
         ui.onNodeWithText("Location not allowed").assertIsDisplayed()
         screenshot("10-location-denied")
@@ -100,17 +105,17 @@ class PhaseFourUiTest {
         ui.onNodeWithText("Notifications are off").assertIsDisplayed()
         screenshot("11-notifications-denied")
         tap("Not now")
-        tab("Streets")
+        tab("Streets"); tap("Report a street issue")
         ui.onNodeWithText("Add photo").reveal().performClick()
         ui.onNodeWithText("Camera not allowed").assertIsDisplayed()
         screenshot("12-camera-denied")
         tap("Continue without photo")
-        ui.onNodeWithText("My reports").assertExists()
+        ui.onNodeWithText("Submit report").assertExists()
     }
 
     @Test fun cameraCaptureAndRemoval() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "allowed")
-        tab("Streets")
+        tab("Streets"); tap("Report a street issue")
         ui.onNodeWithText("Add photo").reveal().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithContentDescription("Take photo").fetchSemanticsNodes().isNotEmpty() }
         // Allow CameraX to bind the emulator camera before exercising its hardware controls.
@@ -129,9 +134,9 @@ class PhaseFourUiTest {
 
     @Test fun permittedLocationSortsResults() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "allowed")
-        tab("Parking")
+        tab("Parking"); tap("Find parking")
         ui.onNodeWithContentDescription("Find my location").performClick()
-        ui.waitUntil(10000) { ui.onAllNodesWithText("Sorted by straight-line distance from you · fictional sample locations")
+        ui.waitUntil(10000) { ui.onAllNodesWithText("Nearest first · example prices and spaces, not live")
             .fetchSemanticsNodes().isNotEmpty() }
         screenshot("15-location-sorted")
     }
