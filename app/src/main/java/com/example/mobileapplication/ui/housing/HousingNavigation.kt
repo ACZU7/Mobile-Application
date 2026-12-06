@@ -141,6 +141,16 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
         }
 
         composable(HousingRoutes.FORM) { entry ->
+            val session = sharedSessionViewModel()
+            if (!canSeePersonalData(session)) {
+                SignInRequiredScreen(
+                    title = stringResource(R.string.housing_form_title),
+                    onSignIn = session::onGuestSignIn,
+                    onBack = { navController.popBackStack() },
+                    message = stringResource(R.string.guest_report_repair)
+                )
+                return@composable
+            }
             val viewModel = housingViewModel(navController, entry)
             val state by viewModel.formState.collectAsStateWithLifecycle()
             // Only offer a back arrow on the first step if there is a screen to go back to.

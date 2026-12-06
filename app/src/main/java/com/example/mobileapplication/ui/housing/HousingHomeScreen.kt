@@ -38,12 +38,14 @@ fun HousingHomeScreen(
 ) {
     MenuScreen(
         title = stringResource(R.string.housing_home_title),
-        intro = stringResource(R.string.housing_home_intro),
+        intro = stringResource(R.string.menu_intro),
         items = listOf(
             MenuItem(
                 icon = Icons.Filled.Build,
                 title = stringResource(R.string.housing_home_report_repair),
-                description = stringResource(R.string.housing_home_report_repair_subtitle),
+                description = stringResource(
+                    if (showPersonalData) R.string.housing_home_report_repair_subtitle else R.string.guest_report_repair
+                ),
                 onClick = onReportRepair
             ),
             MenuItem(

@@ -85,4 +85,24 @@ class GuestPrivacyUiTest {
         ui.onNodeWithText("Sign in").performScrollTo().performClick()
         waitFor("Continue as guest")
     }
+
+    @Test
+    fun aGuestWhoReportsARepair_seesTheSignInCard_fromHomeAndHousing() {
+        runBlocking { AuthRepository.getInstance(context).continueAsGuest() }
+        waitFor(signInTitle)
+        ui.onNodeWithText("Report a repair").performScrollTo().performClick()
+        assertRepairNeedsSignIn()
+        pressBack()
+        waitFor("What would you like to do?")
+        ui.onNodeWithText("Report a repair").performScrollTo().performClick()
+        assertRepairNeedsSignIn()
+        ui.onNodeWithText("Sign in").performClick()
+        waitFor("Continue as guest")
+    }
+
+    private fun assertRepairNeedsSignIn() {
+        waitFor("Sign in")
+        waitFor("Sign in to report a repair")
+        ui.onAllNodesWithText("Which room is the problem in?").assertCountEquals(0)
+    }
 }

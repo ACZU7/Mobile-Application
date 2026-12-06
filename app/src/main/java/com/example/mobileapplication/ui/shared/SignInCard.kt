@@ -35,9 +35,15 @@ import com.example.mobileapplication.ui.theme.extendedColors
 /**
  * Shown to guests in place of personal data: "Sign in to see your repairs and
  * rent" with a Sign in button.
+ *
+ * @param message Says what signing in is for, if it isn't repairs and rent.
  */
 @Composable
-fun SignInCard(onSignIn: () -> Unit, modifier: Modifier = Modifier) {
+fun SignInCard(
+    onSignIn: () -> Unit,
+    modifier: Modifier = Modifier,
+    message: String = stringResource(R.string.guest_sign_in_title)
+) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.extendedColors.surfaceTint,
@@ -57,16 +63,22 @@ fun SignInCard(onSignIn: () -> Unit, modifier: Modifier = Modifier) {
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(Modifier.width(Dimens.CardSpacing))
-                Text(stringResource(R.string.guest_sign_in_title), style = MaterialTheme.typography.titleMedium)
+                Text(message, style = MaterialTheme.typography.titleMedium)
             }
             TealButton(text = stringResource(R.string.login_sign_in), onClick = onSignIn)
         }
     }
 }
 
-/** A whole screen holding only the [SignInCard], for pages guests may not see (My repairs, Rent account). */
+/** A whole screen holding only the [SignInCard], for pages guests may not see (such as My repairs and Rent account). */
 @Composable
-fun SignInRequiredScreen(title: String, onSignIn: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun SignInRequiredScreen(
+    title: String,
+    onSignIn: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    message: String = stringResource(R.string.guest_sign_in_title)
+) {
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -81,6 +93,7 @@ fun SignInRequiredScreen(title: String, onSignIn: () -> Unit, onBack: () -> Unit
         ) {
             SignInCard(
                 onSignIn = onSignIn,
+                message = message,
                 modifier = Modifier
                     .widthIn(max = Dimens.MaxContentWidth)
                     .padding(Dimens.ScreenPadding)

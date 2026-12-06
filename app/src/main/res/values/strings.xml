@@ -9,6 +9,9 @@
     <string name="shared_step_description">Step %1$d of %2$d: %3$s, %4$s</string>
     <string name="shared_error_icon_description">Error</string>
 
+    <!-- The first screen of the Parking, Streets and Housing tabs -->
+    <string name="menu_intro">What would you like to do?</string>
+
     <!-- The one "Demo" notice (the line on Home) -->
     <string name="demo_notice">Demo app: nothing is sent to the council.</string>
     <string name="demo_notice_dismiss">Dismiss</string>
@@ -105,7 +108,6 @@
 
     <!-- Housing: home screen (start of the Housing tab) -->
     <string name="housing_home_title">Housing</string>
-    <string name="housing_home_intro">What would you like to do?</string>
     <string name="housing_home_report_repair">Report a repair</string>
     <string name="housing_home_report_repair_subtitle">Tell us what needs fixing</string>
     <string name="housing_home_my_repairs">My repairs</string>
@@ -197,6 +199,8 @@
     <string name="caz_result_charge_body">Your vehicle does not meet the emission standard for Bristol\'s Clean Air Zone, so a charge applies for each day you drive in the zone.</string>
     <string name="caz_result_unknown_title">We couldn\'t find this vehicle in the sample data</string>
     <string name="caz_result_unknown_body">This prototype can only find the sample registrations listed above. Check the registration is typed correctly, or use the official checker.</string>
+
+    <string name="caz_example_result">Example result only – use the official checker for a real answer.</string>
 
     <!-- Clean Air Zone: vehicle details -->
     <string name="caz_details_heading">Vehicle details</string>
@@ -321,6 +325,9 @@
 
     <!-- Guests: shown instead of personal data -->
     <string name="guest_sign_in_title">Sign in to see your repairs and rent</string>
+    <string name="guest_report_repair">Sign in to report a repair</string>
+    <string name="guest_my_reports">Sign in to see your reports</string>
+    <string name="guest_permit">Sign in to see your permit</string>
     <string name="guest_my_repairs_subtitle">Sign in to see your repairs</string>
     <string name="guest_rent_subtitle">Sign in to see your rent</string>
 
