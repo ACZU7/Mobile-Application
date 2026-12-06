@@ -274,6 +274,8 @@ private fun HomeSearchField(query: String, onQueryChanged: (String) -> Unit, onC
 private fun SectionHeading(text: String) = Text(
     text = text,
     style = MaterialTheme.typography.titleMedium,
+    // Behind Home is the teal header, whose text colour would be inherited.
+    color = MaterialTheme.colorScheme.onSurface,
     modifier = Modifier
         .padding(top = Dimens.GroupSpacing)
         .semantics { heading() }

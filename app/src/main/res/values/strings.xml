@@ -107,7 +107,7 @@
     <string name="housing_home_title">Housing</string>
     <string name="housing_home_intro">What would you like to do?</string>
     <string name="housing_home_report_repair">Report a repair</string>
-    <string name="housing_home_report_repair_subtitle">Tell us about something that needs fixing</string>
+    <string name="housing_home_report_repair_subtitle">Tell us what needs fixing</string>
     <string name="housing_home_my_repairs">My repairs</string>
     <string name="housing_home_my_repairs_none">No repairs reported yet</string>
     <plurals name="housing_home_my_repairs_count">

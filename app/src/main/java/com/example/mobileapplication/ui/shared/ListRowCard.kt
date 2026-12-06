@@ -108,7 +108,7 @@ private fun ListRowCardPreview() {
         ListRowCard(
             icon = Icons.Filled.Build,
             title = "Report a repair",
-            supportingText = "Tell us about something that needs fixing",
+            supportingText = "Tell us what needs fixing",
             onClick = {},
             modifier = Modifier.padding(Dimens.ScreenPadding)
         )
