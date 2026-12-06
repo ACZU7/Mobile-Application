@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -160,6 +161,8 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
+                // Every screen shrinks to fit above the keyboard, so its top bar and buttons stay visible.
+                .imePadding()
         ) {
             loginScreen()
             homeScreen(

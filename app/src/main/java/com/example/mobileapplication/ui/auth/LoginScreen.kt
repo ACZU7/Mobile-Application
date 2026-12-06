@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -78,12 +79,24 @@ fun LoginScreen(
     onContinueAsGuest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Close the keyboard before leaving, so it doesn't stay open on Home.
+    val focusManager = LocalFocusManager.current
+    val signIn = {
+        focusManager.clearFocus()
+        onSignIn()
+    }
+    val continueAsGuest = {
+        focusManager.clearFocus()
+        onContinueAsGuest()
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.extendedColors.surfaceTint)
             .imePadding()
+            // A gap that doesn't scroll, so text never touches the clock and battery icons.
+            .padding(top = Dimens.GroupSpacing)
             .verticalScroll(rememberScrollState())
     ) {
         Column(
@@ -97,17 +110,17 @@ fun LoginScreen(
             LoginHeader()
             Spacer(Modifier.height(Dimens.GroupSpacing))
             EmailField(state, onEmailChanged)
-            PasswordField(state, onPasswordChanged, onTogglePasswordVisibility, onSignIn)
+            PasswordField(state, onPasswordChanged, onTogglePasswordVisibility, signIn)
             state.error?.let { GeneralError(it) }
             TealButton(
                 text = stringResource(if (state.isSigningIn) R.string.login_signing_in else R.string.login_sign_in),
-                onClick = onSignIn,
+                onClick = signIn,
                 enabled = !state.isSigningIn
             )
             OrDivider()
             SecondaryButton(
                 text = stringResource(R.string.login_continue_as_guest),
-                onClick = onContinueAsGuest,
+                onClick = continueAsGuest,
                 enabled = !state.isSigningIn,
                 icon = Icons.Filled.Person
             )
