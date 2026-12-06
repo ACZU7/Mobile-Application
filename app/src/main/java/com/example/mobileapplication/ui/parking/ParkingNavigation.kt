@@ -62,7 +62,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                 initializer {
                     ParkingViewModel(ParkingRepository.getInstance(appContext)) { park ->
                         listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
-                            appContext.getString(park.area.labelRes), appContext.getString(park.type.labelRes)).joinToString(" ")
+                            appContext.getString(park.area.labelRes), appContext.getString(park.typeLabelRes)).joinToString(" ")
                     }
                 }
             })
@@ -77,7 +77,6 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                 state = state,
                 onBack = { navController.popBackStack() },
                 onSearchChanged = viewModel::onSearchChanged,
-                onTypeSelected = viewModel::onTypeSelected,
                 onAreaSelected = viewModel::onAreaSelected,
                 onClearFilters = viewModel::clearFilters,
                 onFinderFilterSelected = viewModel::onFinderFilterSelected,
@@ -99,7 +98,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                 initializer {
                     ParkingViewModel(ParkingRepository.getInstance(appContext)) { park ->
                         listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
-                            appContext.getString(park.area.labelRes), appContext.getString(park.type.labelRes)).joinToString(" ")
+                            appContext.getString(park.area.labelRes), appContext.getString(park.typeLabelRes)).joinToString(" ")
                     }
                 }
             })

@@ -1,7 +1,6 @@
 package com.example.mobileapplication.ui.parking
 
 import com.example.mobileapplication.data.model.ParkingArea
-import com.example.mobileapplication.data.model.ParkingType
 import com.example.mobileapplication.data.repository.ParkingRepository
 import org.junit.Assert.*
 import org.junit.Test
@@ -43,7 +42,7 @@ class ParkingViewModelTest {
 
     @Test
     fun typeFilter_returnsOnlyParkAndRide() {
-        viewModel.onTypeSelected(ParkingType.PARK_AND_RIDE)
+        viewModel.onFinderFilterSelected(ParkingFinderFilter.PARK_AND_RIDE)
         assertEquals(listOf("sample-06", "sample-07", "sample-08"), resultIds())
         assertEquals(8, viewModel.uiState.value.allCarParks.size)
     }
@@ -57,27 +56,27 @@ class ParkingViewModelTest {
     @Test
     fun combinedFilters_matchBothConditions() {
         viewModel.onAreaSelected(ParkingArea.NORTH)
-        viewModel.onTypeSelected(ParkingType.PARK_AND_RIDE)
+        viewModel.onFinderFilterSelected(ParkingFinderFilter.PARK_AND_RIDE)
         assertEquals(listOf("sample-06"), resultIds())
     }
 
     @Test
     fun noMatchingCombination_isEmptyAndClearRestoresAll() {
-        viewModel.onTypeSelected(ParkingType.PARK_AND_RIDE)
+        viewModel.onFinderFilterSelected(ParkingFinderFilter.PARK_AND_RIDE)
         viewModel.onAreaSelected(ParkingArea.CENTRE)
         assertTrue(viewModel.uiState.value.isEmpty)
         assertTrue(resultIds().isEmpty())
         viewModel.clearFilters()
         assertEquals(8, resultIds().size)
-        assertNull(viewModel.uiState.value.type)
+        assertEquals(ParkingFinderFilter.ALL, viewModel.uiState.value.finderFilter)
         assertNull(viewModel.uiState.value.area)
     }
 
     @Test
     fun clearingOneFilter_preservesTheOther() {
         viewModel.onAreaSelected(ParkingArea.CENTRE)
-        viewModel.onTypeSelected(ParkingType.PARK_AND_RIDE)
-        viewModel.onTypeSelected(null)
+        viewModel.onFinderFilterSelected(ParkingFinderFilter.PARK_AND_RIDE)
+        viewModel.onFinderFilterSelected(ParkingFinderFilter.ALL)
         assertEquals(listOf("sample-01", "sample-02"), resultIds())
         assertEquals(ParkingArea.CENTRE, viewModel.uiState.value.area)
     }
@@ -136,7 +135,7 @@ class ParkingViewModelTest {
     @Test
     fun finderFilters_matchTheApprovedChipOrder() {
         assertEquals(
-            listOf(ParkingFinderFilter.ALL, ParkingFinderFilter.MULTI_STOREY, ParkingFinderFilter.SURFACE, ParkingFinderFilter.EV_CHARGING),
+            listOf(ParkingFinderFilter.ALL, ParkingFinderFilter.MULTI_STOREY, ParkingFinderFilter.SURFACE, ParkingFinderFilter.PARK_AND_RIDE, ParkingFinderFilter.EV_CHARGING),
             ParkingFinderFilter.entries
         )
     }
@@ -148,9 +147,15 @@ class ParkingViewModelTest {
     }
 
     @Test
-    fun surfaceFilter_includesSurfaceParkAndRideSamples() {
+    fun surfaceFilter_leavesOutParkAndRide() {
         viewModel.onFinderFilterSelected(ParkingFinderFilter.SURFACE)
-        assertEquals(listOf("sample-04", "sample-05", "sample-06", "sample-07", "sample-08"), resultIds())
+        assertEquals(listOf("sample-04", "sample-05"), resultIds())
+    }
+
+    @Test
+    fun everyCarParkTypeName_isAlsoAFilterName() {
+        val filters = ParkingFinderFilter.entries.map { it.labelRes }
+        assertTrue(repository.carParks.all { it.typeLabelRes in filters })
     }
 
     @Test
@@ -201,7 +206,7 @@ class ParkingViewModelTest {
     @Test
     fun filterChanges_doNotCountAsANewDistanceSort() {
         viewModel.onLocationReceived(EAST_PARK_AND_RIDE)
-        viewModel.onTypeSelected(ParkingType.CAR_PARK)
+        viewModel.onFinderFilterSelected(ParkingFinderFilter.MULTI_STOREY)
         assertEquals(1, viewModel.uiState.value.distanceSortVersion)
         viewModel.onLocationReceived(GeoPoint(51.454, -2.593))
         assertEquals(2, viewModel.uiState.value.distanceSortVersion)
@@ -211,7 +216,7 @@ class ParkingViewModelTest {
     @Test
     fun distanceSorting_isKeptWhenFiltersChange() {
         viewModel.onLocationReceived(EAST_PARK_AND_RIDE)
-        viewModel.onTypeSelected(ParkingType.PARK_AND_RIDE)
+        viewModel.onFinderFilterSelected(ParkingFinderFilter.PARK_AND_RIDE)
         assertEquals(listOf("sample-08", "sample-06", "sample-07"), resultIds())
         viewModel.clearFilters()
         assertEquals(8, resultIds().size)

@@ -75,7 +75,6 @@ fun ReportsContent(
             staffFilterItems(filters, filtered.size)
             if (showMap && filtered.isNotEmpty()) item {
                 ReportMap(filtered)
-                Text(stringResource(R.string.staff_map_notice), style = MaterialTheme.typography.bodySmall)
             }
             if (filtered.isEmpty() && !busy) item { Text(stringResource(R.string.staff_empty)) }
             items(filtered, key = { it.reference }) { report ->

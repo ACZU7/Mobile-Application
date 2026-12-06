@@ -62,7 +62,7 @@ fun ParkingAdminContent(
                         Text(stringResource(park.nameRes), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.parking_row_summary, park.sampleDistanceMiles, park.sampleSpaces))
                         Text(stringResource(R.string.parking_row_price, park.sampleHourlyPrice))
-                        Text(stringResource(park.category.labelRes))
+                        Text(stringResource(park.typeLabelRes))
                         OutlinedButton(onClick = { onDismissNotice(); editing = park }, enabled = !busy) { Text(stringResource(R.string.staff_edit_parking)) }
                     }
                 }

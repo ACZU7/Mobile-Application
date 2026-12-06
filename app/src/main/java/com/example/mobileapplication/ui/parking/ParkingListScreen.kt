@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.CarPark
 import com.example.mobileapplication.data.model.ParkingArea
-import com.example.mobileapplication.data.model.ParkingType
 import com.example.mobileapplication.ui.shared.SecondaryButton
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
@@ -51,7 +50,6 @@ import com.example.mobileapplication.ui.theme.extendedColors
 fun ParkingListScreen(
     state: ParkingUiState,
     onBack: () -> Unit,
-    onTypeSelected: (ParkingType?) -> Unit,
     onAreaSelected: (ParkingArea?) -> Unit,
     onClearFilters: () -> Unit,
     onFinderFilterSelected: (ParkingFinderFilter) -> Unit,
@@ -116,13 +114,6 @@ fun ParkingListScreen(
                     ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes)) { onFinderFilterSelected(filter) }
                 }
             }
-            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) {
-                Text(
-                    stringResource(R.string.parking_static_map_notice), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Dimens.GroupSpacing, vertical = 4.dp)
-                )
-            }
         }
         val locating = state.locationStatus == LocationStatus.LOCATING
         FloatingActionButton(
@@ -150,8 +141,9 @@ fun ParkingListScreen(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.parking_filter_type), style = MaterialTheme.typography.titleSmall)
-                    ParkingFilterChip(state.type == null, stringResource(R.string.parking_all_types)) { onTypeSelected(null) }
-                    ParkingType.entries.forEach { type -> ParkingFilterChip(state.type == type, stringResource(type.labelRes)) { onTypeSelected(type) } }
+                    ParkingFinderFilter.entries.forEach { filter ->
+                        ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes)) { onFinderFilterSelected(filter) }
+                    }
                     Text(stringResource(R.string.parking_filter_area), style = MaterialTheme.typography.titleSmall)
                     ParkingFilterChip(state.area == null, stringResource(R.string.parking_all_areas)) { onAreaSelected(null) }
                     ParkingArea.entries.forEach { area -> ParkingFilterChip(state.area == area, stringResource(area.labelRes)) { onAreaSelected(area) } }
@@ -258,12 +250,5 @@ private fun ParkingResultRow(carPark: CarPark, distanceMiles: Double, onClick: (
             Text(stringResource(R.string.parking_row_price, carPark.sampleHourlyPrice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }
-    }
-}
-
-@Composable
-internal fun ParkingSampleNotice() {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.extendedColors.surfaceTint) {
-        Text(stringResource(R.string.parking_sample_notice), modifier = Modifier.padding(Dimens.CardSpacing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

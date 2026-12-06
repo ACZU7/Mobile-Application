@@ -37,7 +37,6 @@ fun ParkingDetailsScreen(
                     .verticalScroll(rememberScrollState()).padding(Dimens.ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)
             ) {
-                ParkingSampleNotice()
                 val carPark = state.selectedCarPark
                 if (carPark == null) {
                     Text(stringResource(R.string.parking_missing_selection))
@@ -57,12 +56,13 @@ fun ParkingDetailsScreen(
                             modifier = Modifier.padding(Dimens.ScreenPadding)
                         )
                     }
-                    ParkingDetail(R.string.parking_filter_type, carPark.type.labelRes)
+                    ParkingDetail(R.string.parking_filter_type, carPark.typeLabelRes)
                     ParkingDetail(R.string.parking_filter_area, carPark.area.labelRes)
                     ParkingDetail(R.string.parking_address, carPark.addressRes)
                     ParkingDetail(R.string.parking_opening, carPark.openingInformationRes)
                     ParkingDetailText(R.string.parking_price, stringResource(R.string.parking_details_sample_price, carPark.sampleHourlyPrice))
                     ParkingDetailText(R.string.parking_spaces, stringResource(R.string.parking_details_sample_spaces, carPark.sampleSpaces))
+                    Text(stringResource(R.string.parking_sample_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     PrimaryButton(stringResource(R.string.parking_directions), onDirections)
                 }
             }

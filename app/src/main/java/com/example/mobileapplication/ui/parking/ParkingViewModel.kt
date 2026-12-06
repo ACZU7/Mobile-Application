@@ -17,6 +17,7 @@ enum class ParkingFinderFilter(val labelRes: Int) {
     ALL(R.string.parking_filter_all),
     MULTI_STOREY(R.string.parking_multi_storey),
     SURFACE(R.string.parking_surface),
+    PARK_AND_RIDE(R.string.parking_type_park_and_ride),
     EV_CHARGING(R.string.parking_ev_charging)
 }
 
@@ -29,7 +30,6 @@ enum class LocationMessage { DENIED, UNAVAILABLE }
 data class ParkingUiState(
     val allCarParks: List<CarPark>,
     val filteredCarParks: List<CarPark> = allCarParks,
-    val type: ParkingType? = null,
     val area: ParkingArea? = null,
     val selectedCarPark: CarPark? = null,
     val directionsConfirmVisible: Boolean = false,
@@ -72,16 +72,12 @@ class ParkingViewModel(
         _uiState.update { filter(it.copy(searchQuery = query)) }
     }
 
-    fun onTypeSelected(type: ParkingType?) {
-        _uiState.update { filter(it.copy(type = type)) }
-    }
-
     fun onAreaSelected(area: ParkingArea?) {
         _uiState.update { filter(it.copy(area = area)) }
     }
 
     fun clearFilters() {
-        _uiState.update { filter(it.copy(type = null, area = null, finderFilter = ParkingFinderFilter.ALL, searchQuery = "")) }
+        _uiState.update { filter(it.copy(area = null, finderFilter = ParkingFinderFilter.ALL, searchQuery = "")) }
     }
 
     fun onFinderFilterSelected(filter: ParkingFinderFilter) {
@@ -170,11 +166,11 @@ class ParkingViewModel(
         val terms = state.searchQuery.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
         val matches = state.allCarParks.filter { park ->
             terms.all { term -> searchableText(park).contains(term, ignoreCase = true) } && with(park) {
-            (state.type == null || type == state.type) &&
-                (state.area == null || area == state.area) && when (state.finderFilter) {
+            (state.area == null || area == state.area) && when (state.finderFilter) {
                     ParkingFinderFilter.ALL -> true
-                    ParkingFinderFilter.MULTI_STOREY -> category == ParkingCategory.MULTI_STOREY
-                    ParkingFinderFilter.SURFACE -> category == ParkingCategory.SURFACE
+                    ParkingFinderFilter.MULTI_STOREY -> category == ParkingCategory.MULTI_STOREY && type == ParkingType.CAR_PARK
+                    ParkingFinderFilter.SURFACE -> category == ParkingCategory.SURFACE && type == ParkingType.CAR_PARK
+                    ParkingFinderFilter.PARK_AND_RIDE -> type == ParkingType.PARK_AND_RIDE
                     ParkingFinderFilter.EV_CHARGING -> hasEvCharging
                 }
             }
