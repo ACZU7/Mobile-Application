@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.StreetCategory
@@ -135,6 +136,7 @@ private fun LiveCamera(
     var canFlip by remember { mutableStateOf(false) }
     var hasFlash by remember { mutableStateOf(false) }
     var capturing by remember { mutableStateOf(false) }
+    var previewReady by remember { mutableStateOf(false) }
     var captureFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(lensFacing) {
@@ -161,6 +163,12 @@ private fun LiveCamera(
         } catch (e: IllegalStateException) {
             onCameraError()
         }
+    }
+    // The shutter only works once the preview is showing: a photo taken before that fails.
+    DisposableEffect(previewView, lifecycleOwner) {
+        val observer = Observer<PreviewView.StreamState> { previewReady = it == PreviewView.StreamState.STREAMING }
+        previewView.previewStreamState.observe(lifecycleOwner, observer)
+        onDispose { previewView.previewStreamState.removeObserver(observer) }
     }
     DisposableEffect(Unit) {
         onDispose { ProcessCameraProvider.getInstance(context).let { future -> if (future.isDone) future.get().unbindAll() } }
@@ -202,7 +210,7 @@ private fun LiveCamera(
                 horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
             ) {
                 OverlayButton(Icons.Default.PhotoLibrary, stringResource(R.string.street_camera_gallery), onGallery)
-                ShutterButton(enabled = !capturing) {
+                ShutterButton(enabled = previewReady && !capturing) {
                     capturing = true
                     val file = StreetPhotoStorage.newPhotoFile(context)
                     imageCapture.takePicture(

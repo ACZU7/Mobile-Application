@@ -2,6 +2,8 @@ package com.example.mobileapplication
 
 import android.graphics.Bitmap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.mobileapplication.data.model.Role
@@ -48,9 +50,8 @@ class AssessmentImprovementsUiTest {
         ui.onNodeWithText("Describe the problem").performScrollTo().performTextInput(description)
         tap("Next")
         waitFor("Add photo"); tap("Add photo")
-        ui.waitUntil(20_000) { ui.onAllNodesWithContentDescription("Take photo").fetchSemanticsNodes().isNotEmpty() }
-        // Camera provider binding is asynchronous; wait for its preview before taking a capture.
-        ui.waitForIdle()
+        // The shutter is enabled only once the camera preview is showing.
+        ui.waitUntil(30_000) { ui.onAllNodes(hasContentDescription("Take photo") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithContentDescription("Take photo").performClick()
         ui.waitUntil(15_000) { ui.onAllNodesWithContentDescription("Remove photo 1").fetchSemanticsNodes().isNotEmpty() }
         ui.waitUntil(10_000) { ui.onAllNodesWithTag("photo-ready").fetchSemanticsNodes().isNotEmpty() }
