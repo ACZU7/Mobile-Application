@@ -42,9 +42,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,6 +68,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.AppointmentPreference
 import com.example.mobileapplication.data.model.IssueType
@@ -74,6 +82,7 @@ import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
 import com.example.mobileapplication.ui.theme.extendedColors
 import java.time.LocalDate
+import kotlinx.coroutines.delay
 
 /**
  * The Home dashboard (mockup screen 2): a teal header with the Bristol bridge
@@ -196,6 +205,15 @@ private fun HomeHeader(
 @Composable
 private fun HomeSearchField(query: String, onQueryChanged: (String) -> Unit, onClearQuery: () -> Unit) {
     val focusManager = LocalFocusManager.current
+    // When Login closes, Android looks for another field to focus. The search must not be it, or the
+    // keyboard opens by itself and covers the services. It can be focused once Home has fully opened.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var canFocus by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.withResumed { }
+        delay(FOCUS_DELAY_MILLIS)
+        canFocus = true
+    }
     TextField(
         value = query,
         onValueChange = onQueryChanged,
@@ -222,7 +240,9 @@ private fun HomeSearchField(query: String, onQueryChanged: (String) -> Unit, onC
             focusedLeadingIconColor = MaterialTheme.colorScheme.onSurface,
             unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurface
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusProperties { this.canFocus = canFocus }
     )
 }
 
@@ -347,6 +367,9 @@ private val HomeService.icon: ImageVector
 /** The mockup draws these two icons in coral (accent); the rest are teal. */
 private val HomeService.usesAccent: Boolean
     get() = this == HomeService.REPORT_ISSUE || this == HomeService.RENT_ACCOUNT
+
+/** How long after Home opens before its search field can take focus. */
+private const val FOCUS_DELAY_MILLIS = 300L
 
 /** Screens shorter than this (landscape phones) don't show the bridge drawing. */
 private val MinHeightForBridge = 480.dp
