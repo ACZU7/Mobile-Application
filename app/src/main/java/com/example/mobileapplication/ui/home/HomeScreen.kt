@@ -45,7 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -208,10 +208,10 @@ private fun HomeHeader(
 @Composable
 private fun HomeSearchField(query: String, onQueryChanged: (String) -> Unit, onClearQuery: () -> Unit) {
     val focusManager = LocalFocusManager.current
-    // When Login closes, Android looks for another field to focus. The search must not be it, or the
+    // When Login closes or the screen is recreated, Android looks for another field to focus. The search must not be it, or the
     // keyboard opens by itself and covers the services. It can be focused once Home has fully opened.
     val lifecycleOwner = LocalLifecycleOwner.current
-    var canFocus by rememberSaveable { mutableStateOf(false) }
+    var canFocus by remember { mutableStateOf(false) }
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.withResumed { }
         delay(FOCUS_DELAY_MILLIS)
