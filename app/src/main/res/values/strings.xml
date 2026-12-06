@@ -335,8 +335,7 @@
 
     <!-- Admin section: housing repairs (Repairs tab) -->
     <string name="admin_repairs_tab">Repairs</string>
-    <string name="admin_repairs_title">Housing repairs</string>
-    <string name="admin_repairs_demo">Local demonstration data. Status changes are saved on this device only and are not sent to Bristol City Council.</string>
+    <string name="admin_repairs_title">Repairs</string>
     <string name="admin_repairs_all_statuses">All statuses</string>
     <string name="admin_repairs_all_rooms">All rooms</string>
     <plurals name="admin_repairs_count">
@@ -349,9 +348,9 @@
     <string name="admin_repairs_save_error">The new status could not be saved. Try again.</string>
     <string name="admin_repairs_saved">Saved on this device.</string>
     <string name="admin_repairs_empty">No repair requests match these filters.</string>
-    <string name="admin_repairs_reference_room">%1$s · %2$s</string>
-    <string name="admin_repairs_date">Reported %1$s</string>
-    <string name="admin_repairs_appointment">Appointment preference: %1$s</string>
+    <string name="admin_repair_title">Repair details</string>
+    <string name="admin_repair_no_photos">No photos were added.</string>
+    <string name="admin_repair_missing">This repair request could not be found.</string>
     <string name="admin_repairs_change_status">Change status</string>
     <string name="admin_repairs_update">Update</string>
     <string name="admin_repairs_saving">Saving…</string>

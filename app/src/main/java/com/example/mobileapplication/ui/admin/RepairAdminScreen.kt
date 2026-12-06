@@ -1,6 +1,6 @@
 package com.example.mobileapplication.ui.admin
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,24 +12,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,9 +35,9 @@ import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
 import com.example.mobileapplication.data.repository.RepairRepository
 import com.example.mobileapplication.ui.dashboard.ChoiceMenu
-import com.example.mobileapplication.ui.housing.RepairPhotoThumbnails
 import com.example.mobileapplication.ui.housing.chipType
 import com.example.mobileapplication.ui.housing.formatDate
+import com.example.mobileapplication.ui.shared.AppCard
 import com.example.mobileapplication.ui.shared.StatusChip
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
@@ -52,7 +46,7 @@ import java.time.LocalDate
 
 /**
  * The admin Repairs tab: every housing repair request from the database, with
- * status and room filters, a count, and "Change status" with Update on each request.
+ * status and room filters and a count. Tapping a request opens [RepairAdminDetailScreen].
  *
  * Stateless: it draws [state] from [RepairAdminViewModel] and reports actions.
  */
@@ -62,7 +56,7 @@ fun RepairAdminScreen(
     onStatusFilterChanged: (RepairStatus?) -> Unit,
     onRoomFilterChanged: (Room?) -> Unit,
     onRetry: () -> Unit,
-    onUpdateStatus: (String, RepairStatus) -> Unit,
+    onRepairSelected: (RepairRequest) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -81,15 +75,8 @@ fun RepairAdminScreen(
             val contentWidth = Modifier
                 .widthIn(max = Dimens.MaxContentWidth)
                 .fillMaxWidth()
-            item {
-                Text(
-                    stringResource(R.string.admin_repairs_demo),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = contentWidth
-                )
-            }
             item { Filters(state, onStatusFilterChanged, onRoomFilterChanged, contentWidth) }
-            item { Messages(state, onRetry, contentWidth) }
+            item { LoadMessages(state, onRetry, contentWidth) }
             when {
                 state.isLoading -> Unit
                 state.loadFailed -> Unit
@@ -97,13 +84,7 @@ fun RepairAdminScreen(
                     Text(stringResource(R.string.admin_repairs_empty), modifier = contentWidth)
                 }
                 else -> items(state.requests, key = { it.reference }) { request ->
-                    RepairAdminCard(
-                        request = request,
-                        saving = state.savingReference == request.reference,
-                        enabled = state.savingReference == null,
-                        onUpdate = { onUpdateStatus(request.reference, it) },
-                        modifier = contentWidth
-                    )
+                    RepairAdminCard(request, onClick = { onRepairSelected(request) }, modifier = contentWidth)
                 }
             }
         }
@@ -143,9 +124,9 @@ private fun Filters(
     }
 }
 
-/** Loading, load error with Retry, save error, and "Saved on this device." Announced when they appear. */
+/** Loading, and the load error with Retry. Announced when they appear. */
 @Composable
-private fun Messages(state: RepairAdminUiState, onRetry: () -> Unit, modifier: Modifier) {
+internal fun LoadMessages(state: RepairAdminUiState, onRetry: () -> Unit, modifier: Modifier) {
     Column(
         verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing),
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }
@@ -158,77 +139,32 @@ private fun Messages(state: RepairAdminUiState, onRetry: () -> Unit, modifier: M
             Text(stringResource(R.string.admin_repairs_load_error), color = MaterialTheme.colorScheme.error)
             OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.admin_repairs_retry)) }
         }
-        if (state.saveFailed) {
-            Text(stringResource(R.string.admin_repairs_save_error), color = MaterialTheme.colorScheme.error)
-        }
-        if (state.saved) {
-            Text(stringResource(R.string.admin_repairs_saved), color = MaterialTheme.colorScheme.primary)
-        }
     }
 }
 
-/** One repair request with its details, status chip, and "Change status" with Update. */
+/** One repair request: its title, reference, date and status. Tapping it opens the details. */
 @Composable
-private fun RepairAdminCard(
-    request: RepairRequest,
-    saving: Boolean,
-    enabled: Boolean,
-    onUpdate: (RepairStatus) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var next by rememberSaveable(request.reference, request.status) { mutableStateOf(request.status.name) }
-    Card(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier
-    ) {
-        Column(Modifier.padding(Dimens.ScreenPadding), verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(request.issueType.labelRes), style = MaterialTheme.typography.titleMedium)
+private fun RepairAdminCard(request: RepairRequest, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    AppCard(modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(Dimens.ScreenPadding)
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(request.issueType.labelRes), style = MaterialTheme.typography.titleMedium)
+                listOf(request.reference, formatDate(request.createdDate)).forEach { line ->
                     Text(
-                        stringResource(R.string.admin_repairs_reference_room, request.reference, stringResource(request.room.labelRes)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.admin_repairs_date, formatDate(request.createdDate)),
+                        text = line,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                StatusChip(stringResource(request.status.labelRes), request.status.chipType)
             }
-            Text(request.description, style = MaterialTheme.typography.bodyMedium)
-            if (request.photoUris.isNotEmpty()) RepairPhotoThumbnails(request.photoUris)
-            Text(
-                stringResource(R.string.admin_repairs_appointment, stringResource(request.appointmentPreference.labelRes)),
-                style = MaterialTheme.typography.bodySmall
-            )
-            if (request.isSample) {
-                Text(
-                    stringResource(R.string.housing_my_repairs_sample_label),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Text(stringResource(R.string.admin_repairs_change_status), style = MaterialTheme.typography.labelMedium)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
-                Box(Modifier.weight(1f)) {
-                    ChoiceMenu(
-                        label = stringResource(RepairStatus.valueOf(next).labelRes),
-                        choices = RepairStatus.entries.map { it.name to stringResource(it.labelRes) },
-                        enabled = enabled
-                    ) { next = it!! }
-                }
-                Button(onClick = { onUpdate(RepairStatus.valueOf(next)) }, enabled = enabled && next != request.status.name) {
-                    Text(stringResource(if (saving) R.string.admin_repairs_saving else R.string.admin_repairs_update))
-                }
-            }
+            StatusChip(stringResource(request.status.labelRes), request.status.chipType)
         }
     }
 }
@@ -246,7 +182,7 @@ private val previewRequests = RepairRepository.sampleRequests() + RepairRequest(
 @Composable
 private fun RepairAdminPreview(state: RepairAdminUiState, darkTheme: Boolean = false) {
     MobileApplicationTheme(darkTheme = darkTheme) {
-        RepairAdminScreen(state, {}, {}, {}, { _, _ -> })
+        RepairAdminScreen(state, {}, {}, {}, {})
     }
 }
 
@@ -257,23 +193,15 @@ private fun RepairAdminListPreview() = RepairAdminPreview(
     RepairAdminUiState(isLoading = false, requests = previewRequests)
 )
 
-/** Filtered to the kitchen, after a status change was saved. */
+/** Filtered to the kitchen. */
 @Preview(showBackground = true, heightDp = 700)
 @Composable
-private fun RepairAdminSavedPreview() = RepairAdminPreview(
+private fun RepairAdminFilteredPreview() = RepairAdminPreview(
     RepairAdminUiState(
         isLoading = false,
         requests = previewRequests.filter { it.room == Room.KITCHEN },
-        roomFilter = Room.KITCHEN,
-        saved = true
+        roomFilter = Room.KITCHEN
     )
-)
-
-/** While a status change is saving. */
-@Preview(showBackground = true, heightDp = 700)
-@Composable
-private fun RepairAdminSavingPreview() = RepairAdminPreview(
-    RepairAdminUiState(isLoading = false, requests = previewRequests.take(1), savingReference = previewRequests.first().reference)
 )
 
 /** Loading. */
@@ -292,11 +220,4 @@ private fun RepairAdminLoadErrorPreview() = RepairAdminPreview(RepairAdminUiStat
 private fun RepairAdminEmptyDarkPreview() = RepairAdminPreview(
     RepairAdminUiState(isLoading = false, statusFilter = RepairStatus.SUBMITTED, roomFilter = Room.HALLWAY),
     darkTheme = true
-)
-
-/** A status change could not be saved. */
-@Preview(showBackground = true, heightDp = 700)
-@Composable
-private fun RepairAdminSaveErrorPreview() = RepairAdminPreview(
-    RepairAdminUiState(isLoading = false, requests = previewRequests.take(1), saveFailed = true)
 )

@@ -28,13 +28,16 @@ import java.util.Locale
 /**
  * A card listing the details of a [request] (room, problem, appointment, and so on).
  *
- * It is shared by the confirmation and progress screens so both show the
+ * It is shared by the confirmation, progress and staff screens so all show the
  * details in the same way: a white card with a very light border, as in the spec.
+ *
+ * @param showPhotos False where the screen shows the photos itself, larger.
  */
 @Composable
 fun RepairDetailsCard(
     request: RepairRequest,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showPhotos: Boolean = true
 ) {
     AppCard(modifier = modifier) {
         Column(
@@ -44,7 +47,7 @@ fun RepairDetailsCard(
             DetailRow(R.string.housing_detail_room, stringResource(request.room.labelRes))
             DetailRow(R.string.housing_detail_issue, stringResource(request.issueType.labelRes))
             DetailRow(R.string.housing_detail_description, request.description)
-            if (request.photoUris.isNotEmpty()) {
+            if (showPhotos && request.photoUris.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text = stringResource(R.string.housing_detail_photos),
@@ -66,7 +69,7 @@ fun RepairDetailsCard(
 /**
  * The photos attached to a repair, as a row of small thumbnails. Reuses the Streets photo
  * composable, so photos are loaded off the main thread and shown the right way up.
- * Used on the confirmation, progress and admin Repairs screens.
+ * Used on the confirmation and progress screens.
  */
 @Composable
 fun RepairPhotoThumbnails(photos: List<String>, modifier: Modifier = Modifier) {

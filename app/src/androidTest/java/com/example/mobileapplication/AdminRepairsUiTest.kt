@@ -68,7 +68,13 @@ class AdminRepairsUiTest {
 
             tab("Repairs")
             waitFor("All rooms")
-            // The newest request is the first card; its dropdown shows its current status.
+            // Cards have no status change: that is on the detail screen.
+            ui.onAllNodesWithText("Update").assertCountEquals(0)
+            ui.onNode(hasText(request.reference) and hasClickAction()).performClick()
+            waitFor("Repair details")
+            ui.onNode(hasText("Repairs") and isSelectable()).assertIsSelected()
+            waitFor(request.description)
+            ui.onNodeWithText("Update").performScrollTo()
             ui.onAllNodes(hasText(context.getString(original.labelRes)) and hasClickAction()).onFirst().performClick()
             ui.onNode(hasText(desiredLabel) and hasAnyAncestor(isPopup())).performClick()
             ui.onAllNodes(hasText("Update") and isEnabled()).onFirst().performClick()
