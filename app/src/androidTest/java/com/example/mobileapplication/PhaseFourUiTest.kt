@@ -113,16 +113,22 @@ class PhaseFourUiTest {
         ui.onNodeWithText("Submit report").assertExists()
     }
 
+    /** The shutter is enabled only once the camera preview is showing. */
+    private fun waitForShutter() = ui.waitUntil(30000) {
+        ui.onAllNodes(hasContentDescription("Take photo") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+    }
+
     @Test fun cameraCaptureAndRemoval() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "allowed")
         tab("Streets"); tap("Report a street issue")
         ui.onNodeWithText("Add photo").reveal().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithContentDescription("Take photo").fetchSemanticsNodes().isNotEmpty() }
-        // Allow CameraX to bind the emulator camera before exercising its hardware controls.
-        Thread.sleep(2000)
+        waitForShutter()
         ui.onAllNodesWithContentDescription("Switch camera").fetchSemanticsNodes().firstOrNull()?.let {
             ui.onNodeWithContentDescription("Switch camera").performClick()
+            // Give the first camera time to stop, then wait for the other one's preview.
             Thread.sleep(2000)
+            waitForShutter()
         }
         screenshot("13-camera")
         ui.onNodeWithContentDescription("Take photo").performClick()
