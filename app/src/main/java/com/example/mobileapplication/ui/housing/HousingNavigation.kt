@@ -11,6 +11,7 @@ import com.example.mobileapplication.R
 import com.example.mobileapplication.ui.streetissues.StreetCameraScreen
 import com.example.mobileapplication.ui.streetissues.StreetPhotoStorage
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
@@ -194,7 +195,9 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
                 request = request,
                 saveStatus = saveStatus,
                 onViewProgress = { navController.navigate(HousingRoutes.PROGRESS) },
-                onDone = {
+                // The form has left the back stack, so this returns to where the report was started.
+                onDone = dropUnlessResumed { navController.popBackStack() },
+                onReportAnother = {
                     navController.navigate(HousingRoutes.FORM) {
                         popUpTo(HousingRoutes.CONFIRMATION) { inclusive = true }
                     }
