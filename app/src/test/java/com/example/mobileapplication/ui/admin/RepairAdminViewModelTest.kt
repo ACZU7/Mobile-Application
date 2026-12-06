@@ -166,4 +166,27 @@ class RepairAdminViewModelTest {
         assertFalse(viewModel.uiState.value.isLoading)
         assertTrue(viewModel.uiState.value.requests.isEmpty())
     }
+
+    @Test
+    fun anOpenRequest_isStillFound_whenItsNewStatusDoesNotMatchTheFilter() = runTest {
+        observe()
+        viewModel.onStatusFilterChanged(RepairStatus.IN_PROGRESS)
+
+        viewModel.updateStatus("HR-2026-0003", RepairStatus.COMPLETED)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.requests.isEmpty())
+        assertEquals(RepairStatus.COMPLETED, state.allRequests.first { it.reference == "HR-2026-0003" }.status)
+    }
+
+    @Test
+    fun openingARequest_removesTheLastSavedMessage() = runTest {
+        observe()
+        viewModel.updateStatus("HR-2026-0003", RepairStatus.COMPLETED)
+        assertTrue(viewModel.uiState.value.saved)
+
+        viewModel.onRequestOpened()
+
+        assertFalse(viewModel.uiState.value.saved)
+    }
 }

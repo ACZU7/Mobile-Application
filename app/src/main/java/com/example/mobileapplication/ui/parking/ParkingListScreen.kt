@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.dp
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.CarPark
 import com.example.mobileapplication.data.model.ParkingArea
-import com.example.mobileapplication.data.model.ParkingType
 import com.example.mobileapplication.ui.shared.SecondaryButton
+import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.extendedColors
 
@@ -49,7 +49,7 @@ import com.example.mobileapplication.ui.theme.extendedColors
 @Composable
 fun ParkingListScreen(
     state: ParkingUiState,
-    onTypeSelected: (ParkingType?) -> Unit,
+    onBack: () -> Unit,
     onAreaSelected: (ParkingArea?) -> Unit,
     onClearFilters: () -> Unit,
     onFinderFilterSelected: (ParkingFinderFilter) -> Unit,
@@ -63,7 +63,11 @@ fun ParkingListScreen(
 ) {
     val locatingDescription = stringResource(R.string.parking_location_finding)
     val focusManager = LocalFocusManager.current
-    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = { TopBar(stringResource(R.string.parking_title), onBack) }
+    ) { padding ->
+    BoxWithConstraints(Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.surface)) {
         val compact = maxHeight < 480.dp
         val panelWidth = if (compact) 0.5f else 1f
         val sheetHeight = if (compact) maxHeight else maxHeight * 0.40f
@@ -110,13 +114,6 @@ fun ParkingListScreen(
                     ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes)) { onFinderFilterSelected(filter) }
                 }
             }
-            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) {
-                Text(
-                    stringResource(R.string.parking_static_map_notice), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Dimens.GroupSpacing, vertical = 4.dp)
-                )
-            }
         }
         val locating = state.locationStatus == LocationStatus.LOCATING
         FloatingActionButton(
@@ -136,6 +133,7 @@ fun ParkingListScreen(
         }
         ParkingResultsSheet(state, onClearFilters, onCarParkSelected, onOpenPermitZones, Modifier.align(if (compact) Alignment.BottomEnd else Alignment.BottomCenter).fillMaxWidth(panelWidth).height(sheetHeight))
     }
+    }
     if (state.filtersVisible) {
         AlertDialog(
             onDismissRequest = { onFiltersVisibleChanged(false) },
@@ -143,8 +141,9 @@ fun ParkingListScreen(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.parking_filter_type), style = MaterialTheme.typography.titleSmall)
-                    ParkingFilterChip(state.type == null, stringResource(R.string.parking_all_types)) { onTypeSelected(null) }
-                    ParkingType.entries.forEach { type -> ParkingFilterChip(state.type == type, stringResource(type.labelRes)) { onTypeSelected(type) } }
+                    ParkingFinderFilter.entries.forEach { filter ->
+                        ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes)) { onFinderFilterSelected(filter) }
+                    }
                     Text(stringResource(R.string.parking_filter_area), style = MaterialTheme.typography.titleSmall)
                     ParkingFilterChip(state.area == null, stringResource(R.string.parking_all_areas)) { onAreaSelected(null) }
                     ParkingArea.entries.forEach { area -> ParkingFilterChip(state.area == area, stringResource(area.labelRes)) { onAreaSelected(area) } }
@@ -251,12 +250,5 @@ private fun ParkingResultRow(carPark: CarPark, distanceMiles: Double, onClick: (
             Text(stringResource(R.string.parking_row_price, carPark.sampleHourlyPrice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }
-    }
-}
-
-@Composable
-internal fun ParkingSampleNotice() {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.extendedColors.surfaceTint) {
-        Text(stringResource(R.string.parking_sample_notice), modifier = Modifier.padding(Dimens.CardSpacing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

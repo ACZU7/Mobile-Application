@@ -33,14 +33,14 @@ class StreetLocationUiTest {
             false, true, true, true, android.location.Criteria.POWER_LOW, android.location.Criteria.ACCURACY_FINE)
         try {
             manager.setTestProviderEnabled(android.location.LocationManager.GPS_PROVIDER, true)
-            ui.waitUntil(10_000) { ui.onAllNodesWithText("Report an issue").fetchSemanticsNodes().isNotEmpty() }
-            ui.onNodeWithText("Report an issue").performScrollTo().performClick()
+            ui.waitUntil(10_000) { ui.onAllNodesWithText("Report a street issue").fetchSemanticsNodes().isNotEmpty() }
+            ui.onNodeWithText("Report a street issue").performScrollTo().performClick()
             manager.setTestProviderLocation(android.location.LocationManager.GPS_PROVIDER,
                 android.location.Location(android.location.LocationManager.GPS_PROVIDER).apply {
                     latitude = 51.47; longitude = -2.52; accuracy = 1f
                     time = System.currentTimeMillis(); elapsedRealtimeNanos = android.os.SystemClock.elapsedRealtimeNanos()
                 })
-            ui.onNodeWithText("Use my current location").performScrollTo().performClick()
+            ui.onNodeWithText("Use my location").performScrollTo().performClick()
             ui.waitUntil(20_000) { ui.onAllNodesWithText("Current location:", substring = true).fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText("Pothole").performScrollTo().performClick()
             ui.onNodeWithText(context.getString(R.string.street_description)).performScrollTo().performTextInput(description)

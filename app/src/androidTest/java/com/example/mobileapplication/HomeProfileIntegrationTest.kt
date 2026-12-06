@@ -36,16 +36,19 @@ class HomeProfileIntegrationTest {
     @Test fun homeServicesAndProfileEditorStayInTheResidentTabs() {
         visible("Find parking")
         screenshot("01-home")
+        val tabOf = mapOf("Find parking" to "Parking", "Permit zones" to "Parking", "Report a street issue" to "Streets",
+            "Clean Air Zone" to "Streets", "Report a repair" to "Housing", "Rent account" to "Housing")
         listOf("Find parking" to "Nearest car parks", "Permit zones" to "Your resident's permit",
-            "Report an issue" to "Submit report", "Clean Air Zone" to "Clean Air Zone checker",
+            "Report a street issue" to "Submit report", "Clean Air Zone" to "Check vehicle",
             "Report a repair" to "Which room is the problem in?", "Rent account" to "Pay rent").forEach { (tile, destination) ->
             ui.onNodeWithText(tile).performScrollTo().performClick()
             visible(destination)
+            ui.onNode(hasText(tabOf.getValue(tile)) and isSelectable()).assertIsSelected()
             tab("Home")
             visible("Find parking")
         }
         tab("Profile")
-        visible("Your details")
+        listOf("Account", "Your details", "Reminders").forEach { visible(it) }
         visible("Signed in as resident@example.com (Resident)")
         // The staff features moved to the admin section: residents have no way in.
         ui.onAllNodesWithText("Admin dashboard").assertCountEquals(0)
@@ -53,9 +56,9 @@ class HomeProfileIntegrationTest {
             ui.onAllNodes(hasText(it) and isSelectable()).assertCountEquals(0)
         }
         screenshot("02-profile")
-        val edit = ui.onNode(hasText("Set up profile") or hasText("Edit details"))
+        val edit = ui.onNodeWithText("Edit details")
         edit.performScrollTo().performClick()
-        visible("Edit profile")
+        visible("Every field is optional. Leave a field empty to remove it.")
         ui.onNodeWithText("Cancel").performScrollTo().performClick()
         visible("Your details")
         ui.onNode(hasText("Profile") and isSelectable()).assertIsSelected()

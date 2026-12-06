@@ -31,6 +31,7 @@ val StatusNewText = Color(0xFF8A3A22)
 
 // Dark theme: lighter versions of the brand colours so they stay readable on a dark background.
 val TealDark = Color(0xFF8FCBD6)
+val TealHeaderDark = Color(0xFF1B3D45)  // Home header: a large bright block would be too strong in dark mode
 val OnTealDark = Color(0xFF00363F)
 val CoralDark = Color(0xFFFFB4A1)
 val OnCoralDark = Color(0xFF5C1A0A)

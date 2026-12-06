@@ -27,8 +27,15 @@ object ProfileRoutes {
 /**
  * Adds the Profile screens as one nested graph. Both screens share one
  * [ProfileViewModel], so the edit form starts from the values shown on the profile.
+ *
+ * @param onRentReminder Opens Rent account, where the rent reminder is set.
+ * @param onPermitReminder Opens Permit zones, where the permit reminder is set.
  */
-fun NavGraphBuilder.profileGraph(navController: NavHostController) {
+fun NavGraphBuilder.profileGraph(
+    navController: NavHostController,
+    onRentReminder: () -> Unit,
+    onPermitReminder: () -> Unit
+) {
     navigation(startDestination = ProfileRoutes.VIEW, route = PROFILE_GRAPH_ROUTE) {
 
         composable(ProfileRoutes.VIEW) { entry ->
@@ -44,6 +51,8 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController) {
                 onClearDismissed = viewModel::onClearDismissed,
                 onClearConfirmed = viewModel::onClearConfirmed,
                 onSignOut = viewModel::signOut,
+                onRentReminder = onRentReminder,
+                onPermitReminder = onPermitReminder,
                 onMessageShown = viewModel::onMessageShown
             )
         }

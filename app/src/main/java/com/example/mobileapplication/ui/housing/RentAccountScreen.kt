@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.EventBusy
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PriorityHigh
 import androidx.compose.material.icons.outlined.ReportProblem
@@ -63,6 +62,8 @@ import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.RentAccount
 import com.example.mobileapplication.data.model.RentPayment
 import com.example.mobileapplication.data.repository.RentRepository
+import com.example.mobileapplication.ui.shared.AppCard
+import com.example.mobileapplication.ui.shared.ListRowCard
 import com.example.mobileapplication.ui.shared.PrimaryButton
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
@@ -89,7 +90,7 @@ import java.time.LocalDate
  * @param onNotificationsBlocked Called if notification permission is refused or notifications are off.
  * @param onReminderSwitchedOff Called when the reminder switch is turned off.
  * @param onReminderDialogDismissed Called when the reminder explanation dialog is closed.
- * @param onReportIssue Called when "Report a housing issue" is tapped.
+ * @param onReportIssue Called when "Report a repair" is tapped.
  * @param onBack Called when the back arrow is tapped.
  */
 @Composable
@@ -141,8 +142,12 @@ fun RentAccountScreen(
                     .fillMaxWidth()
                     .padding(Dimens.ScreenPadding)
             ) {
-                SampleDataNotice()
                 BalanceCard(state.account)
+                Text(
+                    text = stringResource(R.string.rent_not_real),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 NextPaymentCard(
                     account = state.account,
                     reminderEnabled = state.reminderEnabled,
@@ -160,9 +165,9 @@ fun RentAccountScreen(
                     onNotificationsBlocked = onNotificationsBlocked
                 )
                 PaymentHistory(state.account.paymentHistory)
-                HousingListRow(
+                ListRowCard(
                     icon = Icons.Outlined.ReportProblem,
-                    title = stringResource(R.string.rent_report_issue),
+                    title = stringResource(R.string.housing_home_report_repair),
                     supportingText = null,
                     onClick = onReportIssue,
                     modifier = Modifier.padding(top = Dimens.GroupSpacing)
@@ -172,39 +177,6 @@ fun RentAccountScreen(
     }
 
     ReminderDialog(state.reminderDialog, onReminderDialogDismissed)
-}
-
-/** The prominent amber notice saying none of this is the user's real rent account. */
-@Composable
-private fun SampleDataNotice() {
-    val colors = MaterialTheme.extendedColors.statusInProgress
-    Row(
-        verticalAlignment = Alignment.Top,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colors.container, MaterialTheme.shapes.medium)
-            .padding(Dimens.CardSpacing)
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Info,
-            contentDescription = null, // the text says what this is
-            tint = colors.content,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(Modifier.width(Dimens.GroupSpacing))
-        Column {
-            Text(
-                text = stringResource(R.string.rent_sample_notice_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = colors.content
-            )
-            Text(
-                text = stringResource(R.string.rent_sample_notice_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.content
-            )
-        }
-    }
 }
 
 /**
@@ -326,7 +298,7 @@ private fun NextPaymentCard(
                 )
                 Spacer(Modifier.width(Dimens.GroupSpacing))
                 Text(
-                    text = formatLongDate(next.dueDate),
+                    text = formatDate(next.dueDate),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)
                 )
@@ -384,7 +356,7 @@ private fun ReminderSwitch(
         }
         Text(
             text = if (reminderSet) {
-                stringResource(R.string.rent_reminder_scheduled, formatLongDate(reminderDate))
+                stringResource(R.string.rent_reminder_scheduled, formatDate(reminderDate))
             } else {
                 stringResource(R.string.rent_reminder_explainer, RentReminderTiming.DAYS_BEFORE_DUE.toInt())
             },

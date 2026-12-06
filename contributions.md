@@ -137,3 +137,29 @@ At Omar's explicit request, Codex aligned the report to the supplied Design Repo
 The assessment branch integrates Mohammad's `docs/final-cleanup` history: three optional repair photos, schema-v3 migration, bridge launcher and notification assets. This supersedes the earlier single-photo implementation. Codex preserved bounded private imports, readable/error/loading previews and failed-save recovery; fixed attachment labels in loading/error states; added working parking name/address search with clear/empty/filter handling and regression tests. Attribution does not transfer Mohammad's original work to Omar or claim human sign-off.
 
 Verification and any remaining test limits are indexed in `docs/evidence/template-alignment/README.md`. The branch/PR update is separate from a merge to main or coursework upload. Both students still need to review the final content, supply missing identifiers, sign and record their own demonstration.
+
+## Changes by Mohammad to Omar's features
+
+6 December 2026, branch `fix/first-time-user-mohammad`. Mohammad asked for these changes to Omar's Parking, Streets and staff code, and a coding agent made them. Omar has not reviewed them yet. The original features are still Omar's work. Paths are under `app/src/main/java/com/example/mobileapplication/` unless they start with `res/`.
+
+| Files | What changed |
+|---|---|
+| `ui/parking/ParkingNavigation.kt` | Parking opens on the shared menu. Added the route for "Add my permit". Guests do not see the permit. |
+| `ui/parking/ParkingListScreen.kt` | Added the title "Find parking" and a Back arrow. Removed the notice over the map. The filter window uses the same type names as the buttons. |
+| `ui/parking/ParkingDetailsScreen.kt` | One short note replaces the long sample notice. Shows the same type names as the filters. |
+| `ui/parking/ParkingViewModel.kt`, `data/model/CarPark.kt` | One set of type names: Multi-storey, Surface, Park & Ride. The separate "Car Park" type filter was removed, and Surface no longer includes Park & Ride. |
+| `ui/parking/permit/PermitForm.kt`, `PermitFormScreen.kt` (new) | The "Add my permit" form: zone, vehicle registration and expiry date. |
+| `ui/parking/permit/PermitViewModel.kt`, `data/repository/PermitRepository.kt`, `data/model/ResidentPermit.kt` | Saves the resident's own permit and moves a reminder that is on. The made-up permit is no longer added on first use. |
+| `ui/parking/permit/PermitZoneScreen.kt`, `PermitZoneMap.kt` | Title "Permit zones". Removed the search box that did not work. Says "College Road is in Zone CM". The notice is below the map. |
+| `ui/parking/permit/PermitReminder.kt` | Date style "6 Dec 2026". |
+| `ui/streetissues/StreetIssueNavigation.kt` | Streets opens on the shared menu. Guests who open My reports see the "Sign in" card. Back from a saved report returns to the menu. |
+| `ui/streetissues/StreetIssueScreens.kt` | The pin can move, "Discard this report?", scrolling to the first error, one "received" message, the date style, and fewer demo notices. The My reports button moved from the form to the menu. |
+| `ui/streetissues/StreetIssuesViewModel.kt` | Finds the typed address, moves the pin, and can discard the form. |
+| `ui/streetissues/AddressFinder.kt` (new) | Finds a Bristol address with Android's address search, or from a short list of streets when offline. |
+| `ui/streetissues/StreetCameraScreen.kt` | The shutter works only once the camera preview is showing. |
+| `data/repository/StreetReportRepository.kt`, `data/model/StreetReport.kt` | The two example reports have plain names and different places. |
+| `ui/dashboard/ReportsScreen.kt` | Title "Reports", the date style, and separated map pins. Removed the map notice. |
+| `ui/dashboard/ParkingAdminScreen.kt` | Shows the same type names as residents see. |
+| `ui/maps/MapFraming.kt`, `MapMarkers.kt` | Added the code that separates overlapping pins. |
+| `res/values/parking_strings.xml`, `permit_strings.xml`, `street_strings.xml`, `dashboard_strings.xml` | Wording: shorter notices, and no "Sample" or "Demo" in car park names. |
+| Tests for these features | Updated `ParkingViewModelTest`, `PermitViewModelTest`, `StreetIssuesTest`, `MapFramingTest`, `PhaseFourUiTest`, `DashboardUiTest`, `ExternalFlowUiTest`, `StreetLocationUiTest` and `AssessmentImprovementsUiTest`. Added `PermitFormTest` and `ParkingAndStreetsUiTest`. |

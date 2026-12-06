@@ -54,7 +54,6 @@ fun ParkingAdminContent(
     Scaffold(topBar = { TopBar(title = stringResource(R.string.staff_parking), onBack = null) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
-            item { Text(stringResource(R.string.staff_demo), style = MaterialTheme.typography.bodySmall) }
             staffStatusItems(busy, error, saved, onRetry)
             item { Text(stringResource(R.string.staff_parking_notice)) }
             items(parks, key = { it.id }) { park ->
@@ -63,7 +62,7 @@ fun ParkingAdminContent(
                         Text(stringResource(park.nameRes), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.parking_row_summary, park.sampleDistanceMiles, park.sampleSpaces))
                         Text(stringResource(R.string.parking_row_price, park.sampleHourlyPrice))
-                        Text(stringResource(park.category.labelRes))
+                        Text(stringResource(park.typeLabelRes))
                         OutlinedButton(onClick = { onDismissNotice(); editing = park }, enabled = !busy) { Text(stringResource(R.string.staff_edit_parking)) }
                     }
                 }

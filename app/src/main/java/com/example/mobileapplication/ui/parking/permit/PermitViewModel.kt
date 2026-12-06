@@ -19,13 +19,12 @@ data class PermitUiState(
     val zone: ParkingZone = SamplePermit.zone,
     val permit: ResidentPermit? = null,
     val reminderEnabled: Boolean = false,
-    val dialog: PermitDialog? = null
-) {
-    val isLoading: Boolean get() = permit == null
-}
+    val dialog: PermitDialog? = null,
+    val isLoading: Boolean = true
+)
 
 /**
- * Screen 4: sample zone result, the stored resident's permit and the expiry-reminder switch.
+ * Screen 4: zone result, the stored resident's permit and the expiry-reminder switch.
  * Notification permission is handled by the screen; this only acts on the outcome.
  */
 class PermitViewModel(
@@ -38,7 +37,7 @@ class PermitViewModel(
     init {
         viewModelScope.launch {
             combine(store.permit, store.reminderEnabled, ::Pair).collect { (permit, enabled) ->
-                _uiState.update { it.copy(permit = permit, reminderEnabled = enabled) }
+                _uiState.update { it.copy(permit = permit, reminderEnabled = enabled, isLoading = false) }
             }
         }
     }
@@ -52,6 +51,17 @@ class PermitViewModel(
             } else {
                 store.setReminderEnabled(false)
                 _uiState.update { it.copy(dialog = PermitDialog.PERMIT_EXPIRED) }
+            }
+        }
+    }
+
+    /** Saves the permit. If the reminder is already on, it is moved to the new expiry date. */
+    fun savePermit(permit: ResidentPermit) {
+        viewModelScope.launch {
+            store.savePermit(permit)
+            if (_uiState.value.reminderEnabled && !scheduler.schedule(permit)) {
+                scheduler.cancel()
+                store.setReminderEnabled(false)
             }
         }
     }

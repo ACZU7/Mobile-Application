@@ -14,10 +14,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -33,13 +36,19 @@ import com.example.mobileapplication.ui.dashboard.StaffFilters
 import com.example.mobileapplication.ui.navigation.ADMIN_GRAPH_ROUTE
 import com.example.mobileapplication.ui.navigation.BottomTab
 
-/** The routes of the admin section's screens, one per bottom tab. */
+/** The routes of the admin section's screens. */
 object AdminRoutes {
     /** Street reports (the first screen admins see). */
     const val REPORTS = "admin/reports"
 
     /** Housing repair requests. */
     const val REPAIRS = "admin/repairs"
+
+    /** One repair request, opened from Repairs. */
+    const val REPAIR = "admin/repairs/{reference}"
+
+    /** The route of the request with [reference]. */
+    fun repair(reference: String) = "admin/repairs/$reference"
 
     /** Sample car park editing. */
     const val PARKING = "admin/parking"
@@ -64,7 +73,11 @@ enum class AdminDestination(
     REPAIRS(AdminRoutes.REPAIRS, R.string.admin_repairs_tab, Icons.Default.Build),
     PARKING(AdminRoutes.PARKING, R.string.staff_parking, Icons.Default.LocalParking),
     ANALYTICS(AdminRoutes.ANALYTICS, R.string.staff_analytics, Icons.Default.BarChart),
-    ACCOUNT(AdminRoutes.ACCOUNT, R.string.admin_account_tab, Icons.Default.AccountCircle)
+    ACCOUNT(AdminRoutes.ACCOUNT, R.string.admin_account_tab, Icons.Default.AccountCircle);
+
+    /** Also selected on screens opened from the tab, such as one repair request. */
+    override fun isSelected(destination: NavDestination?): Boolean =
+        destination?.hierarchy?.any { it.route == route || it.route?.startsWith("$route/") == true } == true
 }
 
 /**
@@ -93,7 +106,22 @@ fun NavGraphBuilder.adminGraph(navController: NavHostController) {
                 onStatusFilterChanged = viewModel::onStatusFilterChanged,
                 onRoomFilterChanged = viewModel::onRoomFilterChanged,
                 onRetry = viewModel::onRetry,
-                onUpdateStatus = viewModel::updateStatus
+                onRepairSelected = { request ->
+                    viewModel.onRequestOpened()
+                    navController.navigate(AdminRoutes.repair(request.reference)) { launchSingleTop = true }
+                }
+            )
+        }
+        composable(AdminRoutes.REPAIR) { entry ->
+            val viewModel = repairAdminViewModel(navController, entry)
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val reference = entry.arguments?.getString("reference").orEmpty()
+            RepairAdminDetailScreen(
+                reference = reference,
+                state = state,
+                onRetry = viewModel::onRetry,
+                onUpdateStatus = { viewModel.updateStatus(reference, it) },
+                onBack = dropUnlessResumed { navController.popBackStack() }
             )
         }
         composable(AdminRoutes.PARKING) { entry ->

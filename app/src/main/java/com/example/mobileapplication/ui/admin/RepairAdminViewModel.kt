@@ -49,6 +49,7 @@ data class RepairCounts(
  * @property isLoading True until the requests have been read from the database.
  * @property loadFailed True if they could not be read; the screen offers Retry.
  * @property requests The requests that match the filters, newest first.
+ * @property allRequests Every request, whatever the filters, so a request that is open stays open.
  * @property statusFilter Only show requests with this status, or null for all.
  * @property roomFilter Only show requests in this room, or null for all.
  * @property savingReference The request whose new status is being saved, or null.
@@ -60,6 +61,7 @@ data class RepairAdminUiState(
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false,
     val requests: List<RepairRequest> = emptyList(),
+    val allRequests: List<RepairRequest> = emptyList(),
     val statusFilter: RepairStatus? = null,
     val roomFilter: Room? = null,
     val savingReference: String? = null,
@@ -112,6 +114,7 @@ class RepairAdminViewModel(private val repository: RepairRepository) : ViewModel
                     (extra.statusFilter == null || request.status == extra.statusFilter) &&
                         (extra.roomFilter == null || request.room == extra.roomFilter)
                 },
+                allRequests = result.requests,
                 counts = RepairCounts.of(result.requests)
             )
         }
@@ -125,6 +128,9 @@ class RepairAdminViewModel(private val repository: RepairRepository) : ViewModel
 
     /** Called when an admin taps Retry after the list failed to load. */
     fun onRetry() = attempt.update { it + 1 }
+
+    /** Called when an admin opens a request: removes the messages left from the last one. */
+    fun onRequestOpened() = controls.update { it.copy(saveFailed = false, saved = false) }
 
     /**
      * Called when an admin taps Update: saves [status] for the request with

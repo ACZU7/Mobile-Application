@@ -86,7 +86,27 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun save_emptyForm_isValidAndSavesAnEmptyProfile() = runTest {
+    fun startEditing_withNoSavedEmail_usesTheSignedInEmail() = runTest {
+        val viewModel = ProfileViewModel(FakeProfileRepository(), sessions)
+        observe(viewModel)
+
+        viewModel.startEditing()
+
+        assertEquals("resident@example.com", viewModel.form.value.email)
+    }
+
+    @Test
+    fun save_emptyFormWithNothingSaved_doesNotSayProfileSaved() = runTest {
+        val viewModel = ProfileViewModel(FakeProfileRepository(), sessions)
+        observe(viewModel)
+
+        assertTrue(viewModel.save())
+
+        assertEquals(ProfileMessage.NOTHING_TO_SAVE, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun save_emptyForm_isValidAndClearsTheProfile() = runTest {
         val repository = FakeProfileRepository(saved)
         val viewModel = ProfileViewModel(repository, sessions)
         observe(viewModel)
@@ -99,6 +119,7 @@ class ProfileViewModelTest {
         assertTrue(viewModel.save())
 
         assertTrue(repository.current.isEmpty)
+        assertEquals(ProfileMessage.CLEARED, viewModel.uiState.value.message)
     }
 
     @Test
@@ -214,8 +235,9 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun signOut_endsTheSessionButKeepsTheProfile() = runTest {
+    fun signOut_endsTheSessionAndClearsTheProfile() = runTest {
         val repository = FakeProfileRepository(saved)
+        val sessions = AuthRepository(authStore, hashContext = EmptyCoroutineContext, clearProfile = repository::clear)
         val viewModel = ProfileViewModel(repository, sessions)
         observe(viewModel)
 
@@ -223,6 +245,6 @@ class ProfileViewModelTest {
 
         assertNull(authStore.current.session)
         assertNull(viewModel.uiState.value.session)
-        assertEquals(saved, repository.current)
+        assertTrue(repository.current.isEmpty)
     }
 }

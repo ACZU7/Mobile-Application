@@ -42,7 +42,7 @@ import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
 
 /**
- * The Edit profile form. Every field is optional; errors are shown under the
+ * The Edit details form. Every field is optional; errors are shown under the
  * field they belong to, as on the Housing repair form.
  *
  * Stateless: [form] comes from [ProfileViewModel].
@@ -78,7 +78,6 @@ fun EditProfileScreen(
                     .fillMaxWidth()
                     .padding(Dimens.ScreenPadding)
             ) {
-                DemoProfileNotice()
                 Text(
                     text = stringResource(R.string.profile_edit_intro),
                     style = MaterialTheme.typography.bodyMedium,
