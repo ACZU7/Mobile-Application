@@ -61,6 +61,11 @@ fun CazResult(result: CazCheckResult, modifier: Modifier = Modifier) {
         if (result.outcome != CazOutcome.UNKNOWN) {
             VehicleDetailsCard(result)
         }
+        Text(
+            text = stringResource(R.string.caz_example_result),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
