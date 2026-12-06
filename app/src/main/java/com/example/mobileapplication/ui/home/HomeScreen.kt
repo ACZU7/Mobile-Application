@@ -76,6 +76,7 @@ import com.example.mobileapplication.data.model.IssueType
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
+import com.example.mobileapplication.data.model.StreetReport
 import com.example.mobileapplication.ui.shared.ServiceTile
 import com.example.mobileapplication.ui.shared.SignInCard
 import com.example.mobileapplication.ui.theme.Dimens
@@ -87,7 +88,7 @@ import kotlinx.coroutines.delay
 /**
  * The Home dashboard (mockup screen 2): a teal header with the Bristol bridge
  * drawing, a time-of-day greeting and a search field; the six service tiles;
- * and the "Your latest repair" card.
+ * and the "Your street report" and "Your latest repair" cards.
  *
  * Stateless: it draws [state] and [query] and reports taps through the callbacks.
  * The whole screen scrolls, so it still works in landscape and with large fonts.
@@ -101,6 +102,7 @@ fun HomeScreen(
     onServiceSelected: (HomeService) -> Unit,
     onSignIn: () -> Unit,
     onLatestRepairSelected: (RepairRequest) -> Unit,
+    onStreetReportSelected: (StreetReport) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -132,6 +134,7 @@ fun HomeScreen(
                 ServiceGrid(services = state.services, onServiceSelected = onServiceSelected)
             }
             if (state.isGuest) SignInCard(onSignIn = onSignIn)
+            state.latestStreetReport?.let { StreetReportCard(it, onClick = { onStreetReportSelected(it) }) }
             state.latestRepair?.let { LatestRepairCard(it, onClick = { onLatestRepairSelected(it) }) }
         }
     }
@@ -285,12 +288,49 @@ private fun ServiceGrid(services: List<HomeService>, onServiceSelected: (HomeSer
     }
 }
 
+/** "Your street report": the newest street report's status, type and place. Tapping it opens its status screen. */
+@Composable
+private fun StreetReportCard(report: StreetReport, onClick: () -> Unit) = LatestItemCard(
+    icon = Icons.Filled.Warning,
+    label = stringResource(R.string.home_street_report_label),
+    status = stringResource(report.status.labelRes),
+    detail = stringResource(
+        R.string.home_street_report_detail,
+        stringResource(report.category.labelRes),
+        report.locationLabel
+    ),
+    note = stringResource(R.string.home_street_report_note),
+    onClick = onClick
+)
+
 /**
  * "Your latest repair": the newest repair request's status and reference.
  * Tapping it opens that request's progress screen.
  */
 @Composable
-private fun LatestRepairCard(request: RepairRequest, onClick: () -> Unit) {
+private fun LatestRepairCard(request: RepairRequest, onClick: () -> Unit) = LatestItemCard(
+    icon = Icons.Filled.Home,
+    label = stringResource(R.string.home_latest_repair_label),
+    status = stringResource(request.status.labelRes),
+    detail = stringResource(
+        R.string.home_latest_repair_detail,
+        request.reference,
+        stringResource(request.issueType.labelRes)
+    ),
+    note = if (request.isSample) stringResource(R.string.housing_my_repairs_sample_label) else null,
+    onClick = onClick
+)
+
+/** The card from mockup 2: an icon in a circle, a label, the status in teal, one line of detail and a chevron. */
+@Composable
+private fun LatestItemCard(
+    icon: ImageVector,
+    label: String,
+    status: String,
+    detail: String,
+    note: String?,
+    onClick: () -> Unit
+) {
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
@@ -312,7 +352,7 @@ private fun LatestRepairCard(request: RepairRequest, onClick: () -> Unit) {
                     .background(MaterialTheme.extendedColors.surfaceTint, CircleShape)
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Home,
+                    imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(30.dp)
@@ -320,24 +360,20 @@ private fun LatestRepairCard(request: RepairRequest, onClick: () -> Unit) {
             }
             Spacer(Modifier.width(Dimens.CardSpacing))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.home_latest_repair_label), style = MaterialTheme.typography.labelLarge)
+                Text(label, style = MaterialTheme.typography.labelLarge)
                 Text(
-                    text = stringResource(request.status.labelRes),
+                    text = status,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = stringResource(
-                        R.string.home_latest_repair_detail,
-                        request.reference,
-                        stringResource(request.issueType.labelRes)
-                    ),
+                    text = detail,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (request.isSample) {
+                if (note != null) {
                     Text(
-                        text = stringResource(R.string.housing_my_repairs_sample_label),
+                        text = note,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -393,7 +429,7 @@ private val previewRepair = RepairRequest(
 @Composable
 private fun HomePreview(state: HomeUiState, query: String = "", darkTheme: Boolean = false) {
     MobileApplicationTheme(darkTheme = darkTheme) {
-        HomeScreen(state, query, {}, {}, {}, {}, {})
+        HomeScreen(state, query, {}, {}, {}, {}, {}, {})
     }
 }
 

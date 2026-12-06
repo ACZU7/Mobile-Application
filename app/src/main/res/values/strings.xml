@@ -271,6 +271,10 @@
     <string name="home_latest_repair_label">Your latest repair</string>
     <string name="home_latest_repair_detail">%1$s · %2$s</string>
 
+    <string name="home_street_report_label">Your street report</string>
+    <string name="home_street_report_detail">%1$s · %2$s</string>
+    <string name="home_street_report_note">Demonstration report</string>
+
     <!-- Home dashboard: service tiles and the extra words search matches -->
     <string name="home_service_find_parking">Find parking</string>
     <string name="home_service_find_parking_keywords">car park parking spaces nearest</string>

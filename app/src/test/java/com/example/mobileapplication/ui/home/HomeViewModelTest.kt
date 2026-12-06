@@ -4,6 +4,9 @@ import com.example.mobileapplication.data.local.toEntity
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.model.Session
+import com.example.mobileapplication.data.model.StreetCategory
+import com.example.mobileapplication.data.model.StreetReport
+import com.example.mobileapplication.data.model.StreetStatus
 import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.data.repository.RepairRepository
 import com.example.mobileapplication.testutil.FakeProfileRepository
@@ -56,11 +59,13 @@ class HomeViewModelTest {
         profile: UserProfile = UserProfile(),
         dao: FakeRepairRequestDao = FakeRepairRequestDao(),
         session: Flow<Session?> = flowOf(resident),
+        streetReports: Flow<List<StreetReport>> = flowOf(emptyList()),
         time: LocalTime = LocalTime.of(9, 0)
     ) = HomeViewModel(
         profileRepository = FakeProfileRepository(profile),
         session = session,
         repairRequests = RepairRepository(dao, today = { today }).requests,
+        streetReports = streetReports,
         searchableText = searchableText,
         now = { time }
     )
@@ -179,7 +184,7 @@ class HomeViewModelTest {
 
     @Test
     fun latestRepair_isHiddenWhenThereAreNone() = runTest {
-        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), flowOf(emptyList()), searchableText, { LocalTime.NOON })
+        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), flowOf(emptyList()), flowOf(emptyList()), searchableText, { LocalTime.NOON })
         observe(vm)
 
         assertTrue(vm.uiState.value.isLoaded)
@@ -208,12 +213,30 @@ class HomeViewModelTest {
         assertNull(vm.uiState.value.latestRepair)
     }
 
+    private fun street(reference: String, day: Int) = StreetReport(
+        reference, StreetCategory.POTHOLE, "Pothole", "Demo Nelson Street", 0.0, 0.0,
+        createdDate = LocalDate.of(2026, 12, day), status = StreetStatus.SUBMITTED
+    )
+
+    @Test
+    fun streetReport_isTheNewestOne_andHiddenFromGuests() = runTest {
+        val reports = flowOf(listOf(street("SR-1", 2), street("SR-3", 6), street("SR-2", 6)))
+
+        val vm = viewModel(streetReports = reports)
+        observe(vm)
+        assertEquals("SR-3", vm.uiState.value.latestStreetReport?.reference)
+
+        val guest = viewModel(session = flowOf(Session.Guest), streetReports = reports)
+        observe(guest)
+        assertNull(guest.uiState.value.latestStreetReport)
+    }
+
     @Test
     fun databaseError_stillShowsTheTiles() = runTest {
         val failing = flow<List<RepairRequest>> {
             throw IllegalStateException("Simulated database failure")
         }
-        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), failing, searchableText, { LocalTime.NOON })
+        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), failing, flowOf(emptyList()), searchableText, { LocalTime.NOON })
         observe(vm)
 
         assertTrue(vm.uiState.value.isLoaded)

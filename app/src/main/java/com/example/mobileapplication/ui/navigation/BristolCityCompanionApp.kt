@@ -60,6 +60,7 @@ import com.example.mobileapplication.ui.parking.ParkingRoutes
 import com.example.mobileapplication.ui.parking.parkingGraph
 import com.example.mobileapplication.ui.profile.profileGraph
 import com.example.mobileapplication.ui.streetissues.STREET_CAMERA_ROUTE
+import com.example.mobileapplication.ui.streetissues.STREET_GRAPH_ROUTE
 import com.example.mobileapplication.ui.streetissues.streetIssuesGraph
 import com.example.mobileapplication.ui.theme.extendedColors
 import kotlinx.coroutines.launch
@@ -176,6 +177,13 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                         AppDestination.Housing,
                         tabStartRoute = HousingRoutes.HOME,
                         screenRoute = HousingRoutes.progressFor(request.reference)
+                    )
+                },
+                onStreetReportSelected = { report ->
+                    navController.openInTab(
+                        AppDestination.Streets,
+                        tabStartRoute = "$STREET_GRAPH_ROUTE/form",
+                        screenRoute = "$STREET_GRAPH_ROUTE/status/${report.reference}"
                     )
                 }
             )
