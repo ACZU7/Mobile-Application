@@ -65,13 +65,13 @@ class StreetReportRepository(private val today: () -> LocalDate = { LocalDate.no
             instance ?: StreetReportRepository(dao = AppDatabase.getInstance(context).streetReportDao())
                 .also { instance = it }
         }
-        /** Fixed sample position used for new reports and shown on the form map (near Nelson Street). Not GPS. */
+        /** Where the pin starts on a new report (Nelson Street), until the address or location is changed. */
         const val SAMPLE_LATITUDE = 51.4566
         const val SAMPLE_LONGITUDE = -2.5937
         fun formatReference(year: Int, sequence: Int): String = String.format(Locale.ROOT, "SR-%d-%04d", year, sequence)
         private fun samples() = listOf(
-            StreetReport(formatReference(2026, 3), StreetCategory.POTHOLE, "Fictional pothole near a sample crossing.", "Demo Nelson Street, Bristol", 51.457, -2.592, createdDate = LocalDate.of(2026, 10, 20), status = StreetStatus.IN_PROGRESS),
-            StreetReport(formatReference(2026, 2), StreetCategory.STREET_LIGHT, "Fictional street light awaiting inspection.", "Demo Park Street, Bristol", 51.457, -2.592, createdDate = LocalDate.of(2026, 10, 18), status = StreetStatus.SUBMITTED)
+            StreetReport(formatReference(2026, 3), StreetCategory.POTHOLE, "Deep pothole next to the crossing.", "Nelson Street, Bristol", SAMPLE_LATITUDE, SAMPLE_LONGITUDE, createdDate = LocalDate.of(2026, 10, 20), status = StreetStatus.IN_PROGRESS),
+            StreetReport(formatReference(2026, 2), StreetCategory.STREET_LIGHT, "Street light not working.", "Park Street, Bristol", 51.4547, -2.6046, createdDate = LocalDate.of(2026, 10, 18), status = StreetStatus.SUBMITTED)
         )
     }
 }

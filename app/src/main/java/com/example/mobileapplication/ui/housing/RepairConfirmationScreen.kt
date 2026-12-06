@@ -167,7 +167,7 @@ private fun ConfirmationActions(onViewProgress: () -> Unit, onDone: () -> Unit) 
 
 /** The green success tick circle used on success screens. */
 @Composable
-private fun SuccessTick() {
+internal fun SuccessTick() {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier

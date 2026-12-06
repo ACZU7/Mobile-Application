@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewModelScope
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.repository.StreetReportRepository
 import com.example.mobileapplication.ui.auth.canSeePersonalData
@@ -66,7 +67,9 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
             val saving by vm.saving.collectAsStateWithLifecycle()
-            StreetFormScreen(form, vm::category, vm::description, vm::location,
+            StreetFormScreen(form, vm::category, vm::description,
+                // Not the screen's own scope: the pin must still move if the user leaves before the address is found.
+                onLocation = { vm.viewModelScope.launch { vm.address(it) } },
                 onAddPhoto = { navController.navigate(STREET_CAMERA_ROUTE) { launchSingleTop = true } },
                 onRemovePhoto = { vm.removePhoto(it); StreetPhotoStorage.delete(context, it) },
                 onSubmit = { scope.launch(Dispatchers.Main.immediate) {
@@ -74,7 +77,12 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
                         popUpTo(StreetRoutes.FORM) { inclusive = true }
                     }
                 } },
-                onBack = { navController.popBackStack() }, saving = saving, onCoordinates = vm::coordinates)
+                onBack = { navController.popBackStack() },
+                onDiscard = {
+                    form.photos.forEach { StreetPhotoStorage.delete(context, it) }
+                    vm.discard()
+                    navController.popBackStack()
+                }, saving = saving, onCoordinates = vm::coordinates, onMovePin = vm::movePin)
         }
         composable(STREET_CAMERA_ROUTE) { entry ->
             val vm = streetViewModel(navController, entry)
@@ -121,7 +129,7 @@ private fun streetViewModel(navController: NavHostController, entry: NavBackStac
     val graph = remember(entry) { navController.getBackStackEntry(STREET_GRAPH_ROUTE) }
     val context = LocalContext.current.applicationContext
     val vm: StreetIssuesViewModel = viewModel(viewModelStoreOwner = graph, factory = viewModelFactory {
-        initializer { StreetIssuesViewModel(StreetReportRepository.getInstance(context)) }
+        initializer { StreetIssuesViewModel(StreetReportRepository.getInstance(context), BristolAddressFinder(context)) }
     })
     val failed by vm.storageError.collectAsStateWithLifecycle()
     if (failed) AlertDialog(onDismissRequest = vm::dismissStorageError,

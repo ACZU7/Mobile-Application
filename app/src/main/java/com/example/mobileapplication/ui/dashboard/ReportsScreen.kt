@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.*
+import com.example.mobileapplication.ui.housing.formatDate
 import com.example.mobileapplication.ui.maps.*
 import com.example.mobileapplication.ui.shared.*
 import com.example.mobileapplication.ui.theme.Dimens
@@ -98,7 +99,7 @@ private fun StaffReportCard(report: StreetReport, busy: Boolean, onUpdate: (Stre
                     Text(stringResource(report.category.labelRes), style = MaterialTheme.typography.titleMedium)
                     Text(report.locationLabel, style = MaterialTheme.typography.bodySmall)
                     Text(report.reference, style = MaterialTheme.typography.bodySmall)
-                    Text(report.createdDate.toString(), style = MaterialTheme.typography.bodySmall)
+                    Text(formatDate(report.createdDate), style = MaterialTheme.typography.bodySmall)
                 }
             }
             StatusChip(stringResource(report.status.labelRes), StatusChipType.valueOf(report.status.name))
@@ -122,18 +123,21 @@ private fun ReportMap(reports: List<StreetReport>) {
     val outline = MaterialTheme.colorScheme.surface.toArgb()
     OsmMap(stringResource(R.string.staff_map_description), Modifier.fillMaxWidth().height(280.dp), interactive = false) { map ->
         map.overlays.removeAll { it is Marker }
-        reports.forEach { report -> map.addMarker(GeoPoint(report.latitude, report.longitude),
-            MapMarkers.pin(map.context, fill, outline, null, outline), Marker.ANCHOR_BOTTOM) }
-        map.frame(reports.map { GeoPoint(it.latitude, it.longitude) }); map.invalidate()
+        val points = reports.map { GeoPoint(it.latitude, it.longitude) }
+        val icon = MapMarkers.pin(map.context, fill, outline, null, outline)
+        val markers = points.map { map.addMarker(it, icon, Marker.ANCHOR_BOTTOM) }
+        map.frame(points)
+        map.separate(markers, icon.bitmap.width, icon.bitmap.height)
+        map.invalidate()
     }
 }
 
 /** Two fictional reports for previews, like the repository's samples. */
 internal val previewStreetReports = listOf(
-    StreetReport("SR-2026-0003", StreetCategory.POTHOLE, "Fictional pothole near a sample crossing.", "Demo Nelson Street, Bristol",
-        51.457, -2.592, createdDate = LocalDate.of(2026, 10, 20), status = StreetStatus.IN_PROGRESS),
-    StreetReport("SR-2026-0002", StreetCategory.STREET_LIGHT, "Fictional street light awaiting inspection.", "Demo Park Street, Bristol",
-        51.457, -2.592, createdDate = LocalDate.of(2026, 10, 18), status = StreetStatus.SUBMITTED)
+    StreetReport("SR-2026-0003", StreetCategory.POTHOLE, "Deep pothole next to the crossing.", "Nelson Street, Bristol",
+        51.4566, -2.5937, createdDate = LocalDate.of(2026, 10, 20), status = StreetStatus.IN_PROGRESS),
+    StreetReport("SR-2026-0002", StreetCategory.STREET_LIGHT, "Street light not working.", "Park Street, Bristol",
+        51.4547, -2.6046, createdDate = LocalDate.of(2026, 10, 18), status = StreetStatus.SUBMITTED)
 )
 
 /** The report list. */

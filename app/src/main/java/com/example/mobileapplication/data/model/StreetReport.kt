@@ -10,7 +10,7 @@ enum class StreetCategory(val labelRes: Int) {
 enum class StreetStatus(val labelRes: Int) {
     SUBMITTED(R.string.street_submitted), IN_PROGRESS(R.string.street_in_progress), FIXED(R.string.street_fixed)
 }
-/** Every record is fictional prototype data; coordinates are illustrative, never GPS. */
+/** A street report, saved only on this device, with the location of its own map pin. */
 data class StreetReport(
     val reference: String,
     val category: StreetCategory,

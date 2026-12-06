@@ -44,6 +44,25 @@ object MapFraming {
         points.any { kotlin.math.abs(it.latitude - user.latitude) <= maxDegrees && kotlin.math.abs(it.longitude - user.longitude) <= maxDegrees }
 
     /**
+     * How far to move each pin, in pixels, so that pins at (nearly) the same place can all be seen.
+     * A pin that overlaps nothing stays put; the next one moves to the nearest free space beside it.
+     */
+    fun separate(pins: List<Pair<Int, Int>>, width: Int, height: Int): List<Pair<Int, Int>> {
+        val placed = mutableListOf<Pair<Int, Int>>()
+        return pins.map { (x, y) ->
+            val offset = generateSequence(0) { it + 1 }.flatMap { ring ->
+                (-ring..ring).flatMap { dx -> (-ring..ring).map { dy -> dx * width to dy * height } }
+                    .filter { (dx, dy) -> maxOf(kotlin.math.abs(dx / width), kotlin.math.abs(dy / height)) == ring }
+                    .sortedBy { (dx, dy) -> dx * dx + dy * dy }
+            }.first { (dx, dy) ->
+                placed.none { kotlin.math.abs(it.first - x - dx) < width && kotlin.math.abs(it.second - y - dy) < height }
+            }
+            placed += x + offset.first to y + offset.second
+            offset
+        }
+    }
+
+    /**
      * Converts an outline drawn in map-fraction units (x right, y down, 0..1) into coordinates around [centre].
      * Used to place the fictional sample zone around the sample address.
      */
