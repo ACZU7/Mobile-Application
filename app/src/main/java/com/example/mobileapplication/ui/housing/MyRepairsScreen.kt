@@ -81,7 +81,7 @@ fun MyRepairsScreen(
     }
 }
 
-/** The scrolling list of request rows, with the demonstration notice at the top. */
+/** The scrolling list of request rows. */
 @Composable
 private fun RepairList(requests: List<RepairRequest>, onRequestClick: (RepairRequest) -> Unit) {
     LazyColumn(
@@ -91,20 +91,13 @@ private fun RepairList(requests: List<RepairRequest>, onRequestClick: (RepairReq
             .widthIn(max = Dimens.MaxContentWidth)
             .fillMaxWidth()
     ) {
-        item {
-            Text(
-                text = stringResource(R.string.housing_demo_notice),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
         items(requests, key = { it.reference }) { request ->
             RepairRow(request = request, onClick = { onRequestClick(request) })
         }
     }
 }
 
-/** One request: problem type, reference and room, date, a "Sample" label if needed, and its status. */
+/** One request: problem type, reference and room, date and status. */
 @Composable
 private fun RepairRow(request: RepairRequest, onClick: () -> Unit) {
     ListRowCard(
@@ -122,14 +115,6 @@ private fun RepairRow(request: RepairRequest, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (request.isSample) {
-                Text(
-                    text = stringResource(R.string.housing_my_repairs_sample_label),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            }
         },
         trailing = {
             StatusChip(text = stringResource(request.status.labelRes), type = request.status.chipType)

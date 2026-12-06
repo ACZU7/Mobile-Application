@@ -9,6 +9,10 @@
     <string name="shared_step_description">Step %1$d of %2$d: %3$s, %4$s</string>
     <string name="shared_error_icon_description">Error</string>
 
+    <!-- The one "Demo" notice (the line on Home) -->
+    <string name="demo_notice">Demo app: nothing is sent to the council.</string>
+    <string name="demo_notice_dismiss">Dismiss</string>
+
     <!-- Housing: rooms -->
     <string name="housing_room_kitchen">Kitchen</string>
     <string name="housing_room_bathroom">Bathroom</string>
@@ -44,7 +48,6 @@
     <string name="housing_error_appointment">Choose when you would prefer an appointment.</string>
 
     <!-- Housing: shared -->
-    <string name="housing_demo_notice">Demonstration only. Requests are stored on this phone and are not sent to Bristol City Council.</string>
     <string name="housing_error_icon_description">Error</string>
 
     <!-- Housing: repair form screen -->
@@ -70,7 +73,7 @@
     <string name="housing_problem_subtitle">Choose the type of problem, then tell us more about it.</string>
     <string name="housing_emergency_title">Is this an emergency?</string>
     <string name="housing_emergency_body">Call the council\'s emergency repairs line. Don\'t wait for this form.</string>
-    <string name="housing_emergency_sample">Sample advice for this prototype. Find the real phone number on the council\'s website.</string>
+    <string name="housing_emergency_sample">Find the phone number on the council\'s website.</string>
     <string name="housing_photos_title">Add photos of the problem</string>
     <string name="housing_photos_skip_hint">Photos are optional. Tap Next to continue without them.</string>
     <string name="housing_photos_continue_without">Continue without photos</string>
@@ -112,21 +115,19 @@
         <item quantity="other">%1$d repair requests saved</item>
     </plurals>
     <string name="housing_home_rent_account">Rent account</string>
-    <string name="housing_home_rent_account_subtitle">Balance, next payment and history (sample data)</string>
+    <string name="housing_home_rent_account_subtitle">Balance, next payment and history</string>
     <string name="housing_loading">Loading…</string>
 
     <!-- Housing: my repairs screen -->
     <string name="housing_my_repairs_title">My repairs</string>
     <string name="housing_my_repairs_row_subtitle">%1$s · %2$s</string>
     <string name="housing_my_repairs_row_date">Reported %1$s</string>
-    <string name="housing_my_repairs_sample_label">Sample request</string>
     <string name="housing_my_repairs_empty_title">No repairs reported yet</string>
     <string name="housing_my_repairs_empty_body">When you report a repair it will be saved on this phone and shown here.</string>
 
     <!-- Housing: rent account screen (all sample data) -->
     <string name="rent_title">Rent account</string>
-    <string name="rent_sample_notice_title">Sample data – not your real rent account</string>
-    <string name="rent_sample_notice_body">This prototype is not connected to Bristol City Council. The balance and payments below are made up for demonstration.</string>
+    <string name="rent_not_real">This is a demo. The balance is not real.</string>
     <string name="rent_up_to_date">You\'re up to date</string>
     <string name="rent_amount_owed">You owe %1$s</string>
     <string name="rent_balance_description">Rent balance %1$s. %2$s.</string>
@@ -134,10 +135,9 @@
     <string name="rent_pay_rent">Pay rent</string>
     <string name="rent_payment_unavailable">Payments aren\'t available in this prototype. No money has been taken.</string>
     <string name="rent_history_title">Payment history</string>
-    <string name="rent_history_subtitle">Last 6 months (sample data)</string>
+    <string name="rent_history_subtitle">Last 6 months</string>
     <string name="rent_history_empty">No payments yet.</string>
     <string name="rent_history_paid_amount">Paid %1$s</string>
-    <string name="rent_report_issue">Report a housing issue</string>
 
     <!-- Housing: rent account payment methods (sample data) -->
     <string name="rent_method_direct_debit">Direct Debit</string>
@@ -165,7 +165,6 @@
     <!-- Housing: progress screen -->
     <string name="housing_progress_title">Repair progress</string>
     <string name="housing_progress_back">Back</string>
-    <string name="housing_progress_demo_label">Demonstration status – not a real council record</string>
     <string name="housing_progress_current_status">Current status: %1$s</string>
     <string name="housing_progress_details_heading">Request details</string>
     <string name="housing_progress_step_done">Done</string>
@@ -173,13 +172,13 @@
     <string name="housing_progress_step_pending">Not started</string>
 
     <!-- Clean Air Zone: checker screen -->
-    <string name="caz_title">Clean Air Zone checker</string>
+    <string name="caz_title">Clean Air Zone</string>
     <string name="caz_intro">Check if your vehicle can drive in Bristol\'s Clean Air Zone</string>
     <string name="caz_plate_label">Vehicle registration</string>
     <string name="caz_plate_placeholder">IA26 EVD</string>
     <string name="caz_plate_country" translatable="false">GB</string>
     <string name="caz_format_guidance">Enter a UK registration such as IA26 EVD</string>
-    <string name="caz_demo_hint">Prototype: only sample vehicles can be found. Try %1$s.</string>
+    <string name="caz_demo_hint">Vehicles you can try: %1$s</string>
     <string name="caz_check_button">Check vehicle</string>
     <string name="caz_error_icon_description">Error</string>
 
@@ -198,10 +197,6 @@
     <string name="caz_result_charge_body">Your vehicle does not meet the emission standard for Bristol\'s Clean Air Zone, so a charge applies for each day you drive in the zone.</string>
     <string name="caz_result_unknown_title">We couldn\'t find this vehicle in the sample data</string>
     <string name="caz_result_unknown_body">This prototype can only find the sample registrations listed above. Check the registration is typed correctly, or use the official checker.</string>
-
-    <!-- Clean Air Zone: prototype notice, shown on every result -->
-    <string name="caz_prototype_notice_title">Prototype result using sample data.</string>
-    <string name="caz_prototype_notice_body">This is not an official charge decision.</string>
 
     <!-- Clean Air Zone: vehicle details -->
     <string name="caz_details_heading">Vehicle details</string>
@@ -225,17 +220,22 @@
 
     <!-- Profile (local demo profile) -->
     <string name="profile_title">Profile</string>
-    <string name="profile_demo_notice">Demo profile, stored only on this phone. Not a council account.</string>
-    <string name="profile_no_name">Your demo profile</string>
+    <string name="profile_no_name">Your profile</string>
     <string name="profile_header_hint">Add your details to personalise the app</string>
     <string name="profile_details_heading">Your details</string>
     <string name="profile_field_name">Name</string>
     <string name="profile_field_email">Email</string>
     <string name="profile_field_postcode">Postcode</string>
     <string name="profile_field_vehicle">Saved vehicle registration</string>
+    <string name="profile_reminders_heading">Reminders</string>
+    <string name="profile_reminder_rent">Rent reminder</string>
+    <string name="profile_reminder_rent_detail">%1$s. Change it in Rent account.</string>
+    <string name="profile_reminder_permit">Permit reminder</string>
+    <string name="profile_reminder_permit_detail">%1$s. Change it in Permit zones.</string>
+    <string name="profile_reminder_on">On</string>
+    <string name="profile_reminder_off">Off</string>
     <string name="profile_not_set">Not set</string>
     <string name="profile_edit">Edit details</string>
-    <string name="profile_set_up">Set up profile</string>
     <string name="profile_clear">Clear my details</string>
     <string name="profile_clear_hint">Removes your name, email, postcode and saved vehicle. Your repairs and street reports are kept.</string>
     <string name="profile_clear_dialog_title">Clear your details?</string>
@@ -249,12 +249,12 @@
     <string name="profile_message_clear_failed">Your details couldn\'t be cleared. Please try again.</string>
 
     <!-- Profile: edit screen -->
-    <string name="profile_edit_title">Edit profile</string>
+    <string name="profile_edit_title">Edit details</string>
     <string name="profile_edit_intro">Every field is optional. Leave a field empty to remove it.</string>
     <string name="profile_placeholder_name">For example: Sam Wilson</string>
     <string name="profile_placeholder_email">name@example.com</string>
     <string name="profile_placeholder_postcode">BS1 5TR</string>
-    <string name="profile_vehicle_hint">Used to fill in the Clean Air Zone checker</string>
+    <string name="profile_vehicle_hint">Used to fill in Clean Air Zone</string>
     <string name="profile_save">Save</string>
     <string name="profile_cancel">Cancel</string>
     <string name="profile_error_name_too_long">Use 50 characters or fewer.</string>
@@ -270,19 +270,21 @@
     <string name="home_search_placeholder">Search services or report an issue</string>
     <string name="home_search_clear">Clear search</string>
     <string name="home_search_no_results">No services match \u201c%1$s\u201d. Try parking, repair or rent.</string>
-    <string name="home_latest_repair_label">Your latest repair</string>
+    <string name="home_activity_heading">Your activity</string>
+    <string name="home_next_rent_label">Next rent payment</string>
+    <string name="home_next_rent_detail">%1$s due on %2$s</string>
+    <string name="home_latest_repair_label">Latest repair</string>
     <string name="home_latest_repair_detail">%1$s · %2$s</string>
 
-    <string name="home_street_report_label">Your street report</string>
+    <string name="home_street_report_label">Latest street report</string>
     <string name="home_street_report_detail">%1$s · %2$s</string>
-    <string name="home_street_report_note">Demonstration report</string>
 
     <!-- Home dashboard: service tiles and the extra words search matches -->
     <string name="home_service_find_parking">Find parking</string>
     <string name="home_service_find_parking_keywords">car park parking spaces nearest</string>
     <string name="home_service_permit_zones">Permit zones</string>
     <string name="home_service_permit_zones_keywords">resident permit zone parking</string>
-    <string name="home_service_report_issue">Report an issue</string>
+    <string name="home_service_report_issue">Report a street issue</string>
     <string name="home_service_report_issue_keywords">street pothole street light fly-tipping graffiti problem</string>
     <string name="home_service_clean_air_zone">Clean Air Zone</string>
     <string name="home_service_clean_air_zone_keywords">caz vehicle car charge emissions registration</string>
@@ -364,7 +366,6 @@
     <!-- Admin section: Account tab -->
     <string name="admin_account_tab">Account</string>
     <string name="admin_account_title">Account</string>
-    <string name="admin_account_notice">Admin demo account. Changes in the admin section affect this device only. There is no live Council access.</string>
 
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>

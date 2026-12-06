@@ -9,16 +9,20 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mobileapplication.data.model.Session
 import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.data.repository.AuthRepository
+import com.example.mobileapplication.data.repository.DataStorePermitStore
 import com.example.mobileapplication.data.repository.DataStoreProfileRepository
+import com.example.mobileapplication.data.repository.DataStoreRentReminderSettings
 import com.example.mobileapplication.data.repository.ProfileRepository
 import com.example.mobileapplication.data.repository.SessionManager
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -28,12 +32,16 @@ import kotlinx.coroutines.launch
  *
  * @property profile The saved profile, or null while it is still loading.
  * @property session Who is signed in (a guest, resident or admin), or null if nobody is.
+ * @property rentReminderOn True when the rent reminder is on.
+ * @property permitReminderOn True when the parking permit reminder is on.
  * @property showClearDialog True while the "Clear my details" confirmation is open.
  * @property message A one-off message to show in a snackbar, or null.
  */
 data class ProfileUiState(
     val profile: UserProfile? = null,
     val session: Session? = null,
+    val rentReminderOn: Boolean = false,
+    val permitReminderOn: Boolean = false,
     val showClearDialog: Boolean = false,
     val message: ProfileMessage? = null
 )
@@ -50,7 +58,7 @@ enum class ProfileMessage {
 }
 
 /**
- * The ViewModel for the Profile and Edit profile screens (the "VM" in MVVM).
+ * The ViewModel for the Profile and Edit details screens (the "VM" in MVVM).
  *
  * It reads the saved demo profile from the [ProfileRepository], holds what the
  * user types on the edit form, validates it with [ProfileFormValidator], saves
@@ -63,21 +71,25 @@ enum class ProfileMessage {
  */
 class ProfileViewModel(
     private val repository: ProfileRepository,
-    private val sessions: SessionManager
+    private val sessions: SessionManager,
+    rentReminderOn: Flow<Boolean> = flowOf(false),
+    permitReminderOn: Flow<Boolean> = flowOf(false)
 ) : ViewModel() {
 
     private val dialogAndMessage = MutableStateFlow(ProfileUiState())
 
     /** The state of the Profile screen. */
     val uiState: StateFlow<ProfileUiState> =
-        combine(repository.profile, sessions.session, dialogAndMessage) { profile, session, extra ->
-            extra.copy(profile = profile, session = session)
+        combine(
+            repository.profile, sessions.session, rentReminderOn, permitReminderOn, dialogAndMessage
+        ) { profile, session, rent, permit, extra ->
+            extra.copy(profile = profile, session = session, rentReminderOn = rent, permitReminderOn = permit)
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ProfileUiState())
 
     private val _form = MutableStateFlow(ProfileFormState())
 
-    /** The state of the Edit profile form. */
+    /** The state of the Edit details form. */
     val form: StateFlow<ProfileFormState> = _form.asStateFlow()
 
     /**
@@ -179,7 +191,12 @@ class ProfileViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY]!!
-                ProfileViewModel(DataStoreProfileRepository(app), AuthRepository.getInstance(app))
+                ProfileViewModel(
+                    repository = DataStoreProfileRepository(app),
+                    sessions = AuthRepository.getInstance(app),
+                    rentReminderOn = DataStoreRentReminderSettings(app).reminderEnabled,
+                    permitReminderOn = DataStorePermitStore(app).reminderEnabled
+                )
             }
         }
     }

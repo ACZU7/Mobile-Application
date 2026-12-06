@@ -68,7 +68,7 @@ class AssessmentImprovementsUiTest {
         screenshot("03-repair-progress-photo")
     }
     @Test fun streetFormOffersLocationWithoutBlockingManualReporting() {
-        waitFor("Report an issue"); tap("Report an issue")
+        waitFor("Report a street issue"); tap("Report a street issue")
         ui.onNodeWithText("Use my current location").performScrollTo().assertIsDisplayed()
         screenshot("04-street-location-action")
         tap("Submit report")

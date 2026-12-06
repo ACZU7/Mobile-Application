@@ -3,20 +3,28 @@ package com.example.mobileapplication.ui.home
 import androidx.annotation.StringRes
 import com.example.mobileapplication.R
 
+/** The headings the Home tiles are grouped under: the tab each tile opens in. */
+enum class HomeGroup(@StringRes val labelRes: Int) {
+    PARKING(R.string.nav_parking),
+    STREETS(R.string.nav_streets),
+    HOUSING(R.string.nav_housing)
+}
+
 /**
- * The six service tiles on the Home dashboard (mockup screen 2), in grid order.
+ * The six service tiles on the Home dashboard, two for each [HomeGroup].
  *
- * @property labelRes The tile label.
+ * @property group The heading the tile is under.
+ * @property labelRes The tile label: the same name as the screen it opens.
  * @property keywordsRes Extra words the search also matches, for example
- * "pothole" for Report an issue. Kept in `strings.xml` so they can be translated.
+ * "pothole" for Report a street issue. Kept in `strings.xml` so they can be translated.
  */
-enum class HomeService(@StringRes val labelRes: Int, @StringRes val keywordsRes: Int) {
-    FIND_PARKING(R.string.home_service_find_parking, R.string.home_service_find_parking_keywords),
-    PERMIT_ZONES(R.string.home_service_permit_zones, R.string.home_service_permit_zones_keywords),
-    REPORT_ISSUE(R.string.home_service_report_issue, R.string.home_service_report_issue_keywords),
-    CLEAN_AIR_ZONE(R.string.home_service_clean_air_zone, R.string.home_service_clean_air_zone_keywords),
-    REPORT_REPAIR(R.string.home_service_report_repair, R.string.home_service_report_repair_keywords),
-    RENT_ACCOUNT(R.string.home_service_rent_account, R.string.home_service_rent_account_keywords)
+enum class HomeService(val group: HomeGroup, @StringRes val labelRes: Int, @StringRes val keywordsRes: Int) {
+    FIND_PARKING(HomeGroup.PARKING, R.string.home_service_find_parking, R.string.home_service_find_parking_keywords),
+    PERMIT_ZONES(HomeGroup.PARKING, R.string.home_service_permit_zones, R.string.home_service_permit_zones_keywords),
+    REPORT_ISSUE(HomeGroup.STREETS, R.string.home_service_report_issue, R.string.home_service_report_issue_keywords),
+    CLEAN_AIR_ZONE(HomeGroup.STREETS, R.string.home_service_clean_air_zone, R.string.home_service_clean_air_zone_keywords),
+    REPORT_REPAIR(HomeGroup.HOUSING, R.string.home_service_report_repair, R.string.home_service_report_repair_keywords),
+    RENT_ACCOUNT(HomeGroup.HOUSING, R.string.home_service_rent_account, R.string.home_service_rent_account_keywords)
 }
 
 /** Which greeting the Home header shows, from the time of day. */

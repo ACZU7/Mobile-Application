@@ -140,13 +140,6 @@ fun RepairConfirmationScreen(
                 TextButton(onClick = onReportAnother, modifier = Modifier.heightIn(min = Dimens.ButtonHeight)) {
                     Text(stringResource(R.string.housing_confirmation_another), style = MaterialTheme.typography.labelLarge)
                 }
-
-                Text(
-                    text = stringResource(R.string.housing_demo_notice),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
             }
         }
     }

@@ -7,7 +7,9 @@ import com.example.mobileapplication.data.model.Session
 import com.example.mobileapplication.data.model.StreetCategory
 import com.example.mobileapplication.data.model.StreetReport
 import com.example.mobileapplication.data.model.StreetStatus
+import com.example.mobileapplication.data.model.UpcomingRentPayment
 import com.example.mobileapplication.data.model.UserProfile
+import com.example.mobileapplication.data.repository.DemoNoticeSettings
 import com.example.mobileapplication.data.repository.RepairRepository
 import com.example.mobileapplication.testutil.FakeProfileRepository
 import com.example.mobileapplication.testutil.FakeRepairRequestDao
@@ -35,6 +37,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * The profile and repairs come from in-memory fakes, so no device is needed.
  */
 class HomeViewModelTest {
+
+    private val rent = UpcomingRentPayment(LocalDate.of(2027, 1, 1), 52_000)
+    private val demoNotice = object : DemoNoticeSettings {
+        override val dismissed = MutableStateFlow(false)
+        override suspend fun dismiss() { dismissed.value = true }
+    }
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -66,6 +74,8 @@ class HomeViewModelTest {
         session = session,
         repairRequests = RepairRepository(dao, today = { today }).requests,
         streetReports = streetReports,
+        nextRentPayment = { rent },
+        demoNotice = demoNotice,
         searchableText = searchableText,
         now = { time }
     )
@@ -184,7 +194,7 @@ class HomeViewModelTest {
 
     @Test
     fun latestRepair_isHiddenWhenThereAreNone() = runTest {
-        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), flowOf(emptyList()), flowOf(emptyList()), searchableText, { LocalTime.NOON })
+        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), flowOf(emptyList()), flowOf(emptyList()), { rent }, demoNotice, searchableText, { LocalTime.NOON })
         observe(vm)
 
         assertTrue(vm.uiState.value.isLoaded)
@@ -236,11 +246,38 @@ class HomeViewModelTest {
         val failing = flow<List<RepairRequest>> {
             throw IllegalStateException("Simulated database failure")
         }
-        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), failing, flowOf(emptyList()), searchableText, { LocalTime.NOON })
+        val vm = HomeViewModel(FakeProfileRepository(), flowOf(resident), failing, flowOf(emptyList()), { rent }, demoNotice, searchableText, { LocalTime.NOON })
         observe(vm)
 
         assertTrue(vm.uiState.value.isLoaded)
         assertNull(vm.uiState.value.latestRepair)
         assertEquals(HomeService.entries, vm.uiState.value.services)
+    }
+
+    @Test
+    fun resident_seesTheNextRentPayment_andAGuestDoesNot() = runTest {
+        val residentVm = viewModel(session = flowOf(resident))
+        observe(residentVm)
+        assertEquals(rent, residentVm.uiState.value.nextRentPayment)
+
+        val guestVm = viewModel(session = flowOf(Session.Guest))
+        observe(guestVm)
+        assertNull(guestVm.uiState.value.nextRentPayment)
+    }
+
+    @Test
+    fun demoNotice_showsUntilItIsDismissed() = runTest {
+        val vm = viewModel()
+        observe(vm)
+        assertTrue(vm.uiState.value.showDemoNotice)
+
+        vm.onDemoNoticeDismissed()
+
+        assertFalse(vm.uiState.value.showDemoNotice)
+    }
+
+    @Test
+    fun everyGroup_hasTwoTiles() {
+        HomeGroup.entries.forEach { group -> assertEquals(2, HomeService.entries.count { it.group == group }) }
     }
 }

@@ -304,13 +304,6 @@ private fun AppointmentStep(
         }
     }
     state.appointmentError?.let { FieldError(it, nextTaps, Modifier.padding(top = Dimens.GroupSpacing)) }
-
-    Spacer(Modifier.height(Dimens.ScreenPadding))
-    Text(
-        text = stringResource(R.string.housing_demo_notice),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 /** The heading and (optional) grey subtitle at the top of each step. */

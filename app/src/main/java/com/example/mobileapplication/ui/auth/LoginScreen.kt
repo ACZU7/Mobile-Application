@@ -1,6 +1,5 @@
 package com.example.mobileapplication.ui.auth
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
@@ -33,7 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -55,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mobileapplication.R
+import com.example.mobileapplication.ui.shared.DemoNotice
 import com.example.mobileapplication.ui.shared.FieldError
 import com.example.mobileapplication.ui.shared.SecondaryButton
 import com.example.mobileapplication.ui.shared.TealButton
@@ -277,33 +275,16 @@ private fun OrDivider() {
 
 /** The prototype's sample accounts, clearly labelled as such. */
 @Composable
-private fun DemoAccountsNote() {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(modifier = Modifier.padding(Dimens.CardSpacing)) {
-            Icon(
-                Icons.Filled.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.width(Dimens.GroupSpacing))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.login_demo_title), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    stringResource(R.string.login_demo_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(stringResource(R.string.login_demo_resident), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.login_demo_admin), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+private fun DemoAccountsNote() = DemoNotice {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.login_demo_title), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.login_demo_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(stringResource(R.string.login_demo_resident), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.login_demo_admin), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

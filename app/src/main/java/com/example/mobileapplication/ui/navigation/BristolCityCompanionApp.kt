@@ -191,7 +191,12 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
             streetIssuesGraph(navController)
             housingGraph(navController)
             cleanAirZoneGraph(navController)
-            profileGraph(navController)
+            profileGraph(
+                navController,
+                // On top of Profile, so Back returns there.
+                onRentReminder = { navController.navigate(HousingRoutes.RENT_ACCOUNT) { launchSingleTop = true } },
+                onPermitReminder = { navController.navigate(ParkingRoutes.PERMIT) { launchSingleTop = true } }
+            )
             adminGraph(navController)
         }
     }
@@ -293,13 +298,15 @@ private fun NavHostController.openFromHome(screenRoute: String) {
 }
 
 /**
- * True when the open screen came from [openFromHome]. Such a stack must not be
+ * True when the open screen came from [openFromHome], or from a reminder on Profile,
+ * so its tab's first screen isn't underneath. Such a stack must not be
  * saved as its tab's back stack: tapping the tab would keep reopening that one
  * screen and the tab's first screen could never be reached.
  */
 private fun NavHostController.openedStraightFromHome(): Boolean =
     (isOnBackStack(HOUSING_GRAPH_ROUTE) && !isOnBackStack(HousingRoutes.HOME)) ||
-        (isOnBackStack(CLEAN_AIR_ZONE_GRAPH_ROUTE) && !isOnBackStack(AppDestination.Parking.route))
+        (isOnBackStack(CLEAN_AIR_ZONE_GRAPH_ROUTE) && !isOnBackStack(AppDestination.Streets.route)) ||
+        (isOnBackStack(AppDestination.Parking.route) && !isOnBackStack(ParkingRoutes.LIST))
 
 private fun NavHostController.isOnBackStack(route: String): Boolean =
     try {
@@ -317,7 +324,7 @@ private fun NavHostController.openService(service: HomeService) {
     when (service) {
         HomeService.FIND_PARKING -> openInTab(AppDestination.Parking, ParkingRoutes.LIST, ParkingRoutes.LIST)
         HomeService.PERMIT_ZONES -> openInTab(AppDestination.Parking, ParkingRoutes.LIST, ParkingRoutes.PERMIT)
-        // Mockup 8 shows Parking highlighted on the Clean Air Zone checker; Back still returns to Home.
+        // Streets is highlighted on Clean Air Zone; Back still returns to Home.
         HomeService.CLEAN_AIR_ZONE -> openFromHome(CLEAN_AIR_ZONE_GRAPH_ROUTE)
         // The report form is the first screen of the Streets tab.
         HomeService.REPORT_ISSUE -> switchToTab(AppDestination.Streets)

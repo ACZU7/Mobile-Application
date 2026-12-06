@@ -22,8 +22,7 @@ import com.example.mobileapplication.ui.profile.PROFILE_GRAPH_ROUTE
  * @property route The tab's route (a nested graph for every tab except Home).
  * @property labelRes The tab label.
  * @property alsoSelectedFor Other top-level graphs that are shown inside this tab.
- * The Clean Air Zone checker is opened from the Parking tab (mockup 8 shows
- * Parking selected), so Parking stays highlighted there.
+ * Clean Air Zone is under Streets on Home, so Streets is highlighted there.
  */
 sealed class AppDestination(
     override val route: String,
@@ -32,13 +31,13 @@ sealed class AppDestination(
     private val alsoSelectedFor: Set<String> = emptySet()
 ) : BottomTab {
     data object Home : AppDestination(HOME_ROUTE, R.string.nav_home, Icons.Default.Home)
-    data object Parking : AppDestination(
-        "parking",
-        R.string.nav_parking,
-        Icons.Default.LocalParking,
+    data object Parking : AppDestination("parking", R.string.nav_parking, Icons.Default.LocalParking)
+    data object Streets : AppDestination(
+        "streets",
+        R.string.nav_streets,
+        Icons.Default.Signpost,
         alsoSelectedFor = setOf(CLEAN_AIR_ZONE_GRAPH_ROUTE)
     )
-    data object Streets : AppDestination("streets", R.string.nav_streets, Icons.Default.Signpost)
     data object Housing : AppDestination("housing", R.string.nav_housing, Icons.Default.Apartment)
     data object Profile : AppDestination(PROFILE_GRAPH_ROUTE, R.string.nav_profile, Icons.Default.Person)
 

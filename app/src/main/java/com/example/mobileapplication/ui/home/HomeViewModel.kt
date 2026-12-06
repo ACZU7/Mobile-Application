@@ -11,10 +11,14 @@ import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.model.Session
 import com.example.mobileapplication.data.model.StreetReport
+import com.example.mobileapplication.data.model.UpcomingRentPayment
 import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.data.repository.AuthRepository
+import com.example.mobileapplication.data.repository.DataStoreDemoNoticeSettings
 import com.example.mobileapplication.data.repository.DataStoreProfileRepository
+import com.example.mobileapplication.data.repository.DemoNoticeSettings
 import com.example.mobileapplication.data.repository.ProfileRepository
+import com.example.mobileapplication.data.repository.RentRepository
 import com.example.mobileapplication.data.repository.RepairRepository
 import com.example.mobileapplication.data.repository.StreetReportRepository
 import kotlinx.coroutines.CancellationException
@@ -30,6 +34,7 @@ import kotlinx.coroutines.flow.stateIn
 import java.time.LocalTime
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 
 /**
  * Everything the Home dashboard shows.
@@ -42,6 +47,8 @@ import kotlinx.coroutines.flow.flow
  * @property isGuest True for a guest, who sees a "Sign in" card instead of personal data.
  * @property latestRepair The newest repair request in the database, or null if there are none.
  * @property latestStreetReport The newest street report, or null if there are none.
+ * @property nextRentPayment The next rent payment, or null for a guest.
+ * @property showDemoNotice True until the "Demo" line is dismissed.
  */
 data class HomeUiState(
     val isLoaded: Boolean = false,
@@ -50,7 +57,9 @@ data class HomeUiState(
     val services: List<HomeService> = HomeService.entries,
     val isGuest: Boolean = false,
     val latestRepair: RepairRequest? = null,
-    val latestStreetReport: StreetReport? = null
+    val latestStreetReport: StreetReport? = null,
+    val nextRentPayment: UpcomingRentPayment? = null,
+    val showDemoNotice: Boolean = false
 )
 
 /**
@@ -64,6 +73,8 @@ data class HomeUiState(
  * @param session Who is using the app. Only a signed-in resident sees repairs.
  * @param repairRequests Every repair request, newest first.
  * @param streetReports Every street report. Home only reads them.
+ * @param nextRentPayment The resident's next rent payment.
+ * @param demoNotice Remembers whether the "Demo" line was dismissed.
  * @param searchableText The words a tile can be found by: its label and keywords.
  * It is a function so tests do not need Android resources.
  * @param now The current time, replaceable in tests.
@@ -73,6 +84,8 @@ class HomeViewModel(
     session: Flow<Session?>,
     repairRequests: Flow<List<RepairRequest>>,
     streetReports: Flow<List<StreetReport>>,
+    private val nextRentPayment: () -> UpcomingRentPayment,
+    private val demoNotice: DemoNoticeSettings,
     private val searchableText: (HomeService) -> String,
     private val now: () -> LocalTime = { LocalTime.now() }
 ) : ViewModel() {
@@ -91,8 +104,8 @@ class HomeViewModel(
         repairRequests.map { it.firstOrNull() }.catchAsEmpty(null),
         streetReports.map { reports -> reports.maxWithOrNull(newestLast) }.catchAsEmpty(null),
         session,
-        query
-    ) { profile, latest, street, current, text ->
+        combine(query, demoNotice.dismissed.catchAsEmpty(false), ::Pair)
+    ) { profile, latest, street, current, (text, demoDismissed) ->
         val isResident = current?.role == Role.RESIDENT
         HomeUiState(
             isLoaded = true,
@@ -101,7 +114,9 @@ class HomeViewModel(
             services = HomeService.entries.filter { HomeSearch.matches(text, searchableText(it)) },
             isGuest = current?.role == Role.GUEST,
             latestRepair = latest.takeIf { isResident },
-            latestStreetReport = street.takeIf { isResident }
+            latestStreetReport = street.takeIf { isResident },
+            nextRentPayment = if (isResident) nextRentPayment() else null,
+            showDemoNotice = !demoDismissed
         )
     }.stateIn(
         viewModelScope,
@@ -117,6 +132,11 @@ class HomeViewModel(
     /** Called when the user taps the clear (X) button in the search field. */
     fun onClearQuery() {
         query.value = ""
+    }
+
+    /** Called when the user dismisses the "Demo" line. */
+    fun onDemoNoticeDismissed() {
+        viewModelScope.launch { demoNotice.dismiss() }
     }
 
     /** Creates the ViewModel with the app's DataStore profile and Room repairs. */
@@ -138,6 +158,8 @@ class HomeViewModel(
                         reports.load()
                         emitAll(reports.reports)
                     },
+                    nextRentPayment = { RentRepository().getAccount().nextPayment },
+                    demoNotice = DataStoreDemoNoticeSettings(app),
                     searchableText = { service ->
                         app.getString(service.labelRes) + " " + app.getString(service.keywordsRes)
                     }

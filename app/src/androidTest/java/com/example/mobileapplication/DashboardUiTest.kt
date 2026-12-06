@@ -4,6 +4,8 @@ import com.example.mobileapplication.data.model.Role
 import org.junit.rules.RuleChain
 import android.graphics.Bitmap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.mobileapplication.data.repository.*
@@ -18,6 +20,7 @@ class DashboardUiTest {
     val ui = createAndroidComposeRule<MainActivity>()
     // Signs in as the demo admin before the activity starts, so the test begins in the admin section rather than Login.
     @get:Rule val signedIn: RuleChain = RuleChain.outerRule(SignedInRule(Role.ADMIN)).around(ui)
+    private fun tab(label: String) = ui.onNode(hasText(label) and isSelectable()).performClick()
     private fun tap(text: String) {
         val node = if (text in listOf("Home", "Parking", "Streets", "Housing", "Profile", "Reports", "Repairs", "Analytics", "Account"))
             ui.onNode(hasText(text) and isSelectable()) else ui.onNodeWithText(text)
@@ -57,7 +60,7 @@ class DashboardUiTest {
             screenshot("03-status-updated")
             tap("Map"); screenshot("04-staff-map")
             tap("Analytics"); screenshot("05-staff-analytics")
-            tap("Parking")
+            tab("Parking")
             ui.onAllNodesWithText("Edit sample").onFirst().performClick()
             ui.onNodeWithText("Sample spaces (0–10,000)").performTextReplacement("-1")
             tap("Update")
@@ -76,10 +79,10 @@ class DashboardUiTest {
             ui.waitUntil(10000) { ui.onAllNodesWithText("Continue as guest").fetchSemanticsNodes().isNotEmpty() }
             tap("Continue as guest")
             ui.waitUntil(10000) { ui.onAllNodes(hasText("Streets") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
-            tap("Streets"); tap("My reports")
+            tab("Streets"); tap("My reports")
             ui.onAllNodesWithText(context.getString(desired.labelRes)).onFirst().assertExists()
             screenshot("07-resident-status")
-            tap("Parking")
+            tab("Parking")
             ui.onNodeWithText("17 spaces", substring = true).assertExists()
         } finally {
             repo.updateStatus(report.reference, original)

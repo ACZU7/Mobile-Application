@@ -10,6 +10,8 @@ import android.graphics.Bitmap
 import android.provider.MediaStore
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.mobileapplication.ui.parking.MapsDirectionsLauncher
@@ -50,7 +52,7 @@ class ExternalFlowUiTest {
         val bitmap = Bitmap.createBitmap(80, 80, Bitmap.Config.ARGB_8888)
         resolver.openOutputStream(uri)!!.use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }; bitmap.recycle()
         try {
-            ui.onNodeWithText("Streets").performClick()
+            ui.onNode(hasText("Streets") and isSelectable()).performClick()
             ui.onNodeWithText("Add photo").performScrollTo().performClick()
             ui.waitUntil(10000) { runCatching {
                 ui.onAllNodesWithContentDescription("Choose from gallery").fetchSemanticsNodes().isNotEmpty() ||
@@ -97,7 +99,7 @@ class ExternalFlowUiTest {
 
     @Test fun directionsHandOffAndNoHandlerFallback() {
         org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("externalFlows") == "true")
-        ui.onNodeWithText("Parking").performClick()
+        ui.onNode(hasText("Parking") and isSelectable()).performClick()
         ui.onAllNodes(hasText("Sample", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
         ui.onNodeWithText("Directions").performScrollTo().performClick()
         ui.onNodeWithText("Open Maps").performClick()

@@ -4,6 +4,8 @@ import com.example.mobileapplication.data.model.Role
 import org.junit.rules.RuleChain
 import android.graphics.Bitmap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
@@ -21,6 +23,7 @@ class PhaseFourUiTest {
         if (!isDisplayed()) performScrollTo()
         return this
     }
+    private fun tab(label: String) = ui.onNode(hasText(label) and isSelectable()).performClick()
     private fun tap(text: String) = ui.onNodeWithText(text).performClick()
     private fun screenshot(name: String) {
         ui.waitForIdle()
@@ -35,7 +38,7 @@ class PhaseFourUiTest {
     }
 
     @Test fun parkingFiltersDetailsAndPermitRemainReachable() {
-        tap("Parking")
+        tab("Parking")
         ui.onNodeWithText("Nearest car parks").assertExists()
         ui.onNodeWithText("EV charging").reveal().performClick()
         screenshot("01-parking-ev")
@@ -55,7 +58,7 @@ class PhaseFourUiTest {
 
     @Test fun streetValidationSubmissionAndStatus() {
         try {
-        tap("Streets")
+        tab("Streets")
         ui.onNodeWithText("Submit report").reveal().performClick()
         ui.onNodeWithText("Enter a description.").assertExists()
         screenshot("04-street-validation")
@@ -72,22 +75,22 @@ class PhaseFourUiTest {
     }
 
     @Test fun sharedNavigationAndRentIntegration() {
-        tap("Housing")
+        tab("Housing")
         ui.onNodeWithText("Rent account").reveal().performClick()
         ui.onNodeWithText("Pay rent").reveal().assertIsDisplayed()
         screenshot("07-rent-integration")
-        tap("Streets")
+        tab("Streets")
         ui.onNodeWithText("My reports").reveal().performClick()
         tap("Fixed")
         ui.onNodeWithText("No local reports match this filter.").assertIsDisplayed()
         screenshot("08-reports-empty")
-        tap("Home")
+        tab("Home")
         screenshot("09-home-integration")
     }
 
     @Test fun deniedPermissionsKeepCoreFlowsUsable() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "denied")
-        tap("Parking")
+        tab("Parking")
         ui.onNodeWithContentDescription("Find my location").performClick()
         ui.onNodeWithText("Location not allowed").assertIsDisplayed()
         screenshot("10-location-denied")
@@ -97,7 +100,7 @@ class PhaseFourUiTest {
         ui.onNodeWithText("Notifications are off").assertIsDisplayed()
         screenshot("11-notifications-denied")
         tap("Not now")
-        tap("Streets")
+        tab("Streets")
         ui.onNodeWithText("Add photo").reveal().performClick()
         ui.onNodeWithText("Camera not allowed").assertIsDisplayed()
         screenshot("12-camera-denied")
@@ -107,7 +110,7 @@ class PhaseFourUiTest {
 
     @Test fun cameraCaptureAndRemoval() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "allowed")
-        tap("Streets")
+        tab("Streets")
         ui.onNodeWithText("Add photo").reveal().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithContentDescription("Take photo").fetchSemanticsNodes().isNotEmpty() }
         // Allow CameraX to bind the emulator camera before exercising its hardware controls.
@@ -126,7 +129,7 @@ class PhaseFourUiTest {
 
     @Test fun permittedLocationSortsResults() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "allowed")
-        tap("Parking")
+        tab("Parking")
         ui.onNodeWithContentDescription("Find my location").performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Sorted by straight-line distance from you · fictional sample locations")
             .fetchSemanticsNodes().isNotEmpty() }
@@ -136,7 +139,7 @@ class PhaseFourUiTest {
     @Test fun permitReminderAcrossReboot() {
         val mode = InstrumentationRegistry.getArguments().getString("reminderMode")
         assumeTrue(mode == "enable" || mode == "verify")
-        tap("Parking")
+        tab("Parking")
         ui.onNodeWithText("Permit zones").reveal().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Remind me before it expires").fetchSemanticsNodes().isNotEmpty() }
         val toggle = ui.onNodeWithText("Remind me before it expires").reveal()

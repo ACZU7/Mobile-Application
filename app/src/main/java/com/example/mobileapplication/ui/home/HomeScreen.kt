@@ -1,11 +1,9 @@
 package com.example.mobileapplication.ui.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -14,10 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -25,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -37,7 +31,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -77,8 +70,16 @@ import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
 import com.example.mobileapplication.data.model.StreetReport
+import com.example.mobileapplication.data.model.UpcomingRentPayment
+import com.example.mobileapplication.ui.housing.chipType
+import com.example.mobileapplication.ui.housing.formatDate
+import com.example.mobileapplication.ui.housing.formatPence
+import com.example.mobileapplication.ui.shared.DemoNotice
+import com.example.mobileapplication.ui.shared.ListRowCard
 import com.example.mobileapplication.ui.shared.ServiceTile
 import com.example.mobileapplication.ui.shared.SignInCard
+import com.example.mobileapplication.ui.shared.StatusChip
+import com.example.mobileapplication.ui.shared.StatusChipType
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
 import com.example.mobileapplication.ui.theme.extendedColors
@@ -87,8 +88,8 @@ import kotlinx.coroutines.delay
 
 /**
  * The Home dashboard (mockup screen 2): a teal header with the Bristol bridge
- * drawing, a time-of-day greeting and a search field; the six service tiles;
- * and the "Your street report" and "Your latest repair" cards.
+ * drawing, a time-of-day greeting and a search field; the "Demo" line; "Your activity" for a
+ * signed-in resident; and the service tiles under Parking, Streets and Housing.
  *
  * Stateless: it draws [state] and [query] and reports taps through the callbacks.
  * The whole screen scrolls, so it still works in landscape and with large fonts.
@@ -99,6 +100,7 @@ fun HomeScreen(
     query: String,
     onQueryChanged: (String) -> Unit,
     onClearQuery: () -> Unit,
+    onDemoNoticeDismissed: () -> Unit,
     onServiceSelected: (HomeService) -> Unit,
     onSignIn: () -> Unit,
     onLatestRepairSelected: (RepairRequest) -> Unit,
@@ -123,6 +125,19 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .padding(Dimens.ScreenPadding)
         ) {
+            // Until everything is read there is nothing to show, so the tiles don't jump down when it arrives.
+            if (!state.isLoaded) return@Column
+            // While searching, only the results are shown, so they aren't hidden behind the keyboard.
+            val searching = query.isNotBlank()
+            if (!searching) {
+                if (state.showDemoNotice) DemoNotice(onDismiss = onDemoNoticeDismissed)
+                YourActivity(
+                    state = state,
+                    onRepairSelected = onLatestRepairSelected,
+                    onStreetReportSelected = onStreetReportSelected,
+                    onRentSelected = { onServiceSelected(HomeService.RENT_ACCOUNT) }
+                )
+            }
             if (state.services.isEmpty()) {
                 Text(
                     text = stringResource(R.string.home_search_no_results, query.trim()),
@@ -130,12 +145,17 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
-            } else {
-                ServiceGrid(services = state.services, onServiceSelected = onServiceSelected)
             }
-            if (state.isGuest) SignInCard(onSignIn = onSignIn)
-            state.latestStreetReport?.let { StreetReportCard(it, onClick = { onStreetReportSelected(it) }) }
-            state.latestRepair?.let { LatestRepairCard(it, onClick = { onLatestRepairSelected(it) }) }
+            HomeGroup.entries.forEach { group ->
+                val services = state.services.filter { it.group == group }
+                if (services.isNotEmpty()) {
+                    SectionHeading(stringResource(group.labelRes))
+                    ServiceRow(services, onServiceSelected)
+                }
+            }
+            if (state.isGuest && !searching) {
+                SignInCard(onSignIn = onSignIn, modifier = Modifier.padding(top = Dimens.GroupSpacing))
+            }
         }
     }
 }
@@ -249,145 +269,103 @@ private fun HomeSearchField(query: String, onQueryChanged: (String) -> Unit, onC
     )
 }
 
-/**
- * The tiles in rows of three, as in the mockup. With very large fonts there
- * is not room for three labels side by side, so it drops to two columns.
- * Tiles in the same row share the height of the tallest one.
- */
+/** A heading above a group of cards or tiles. */
 @Composable
-private fun ServiceGrid(services: List<HomeService>, onServiceSelected: (HomeService) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val fontScale = LocalDensity.current.fontScale
-        val columns = (maxWidth / (TileWidthPerFontScale * fontScale)).toInt().coerceIn(2, 3)
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
-            services.chunked(columns).forEach { row ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.CardSpacing),
-                    modifier = Modifier.height(IntrinsicSize.Min)
-                ) {
-                    row.forEach { service ->
-                        ServiceTile(
-                            label = stringResource(service.labelRes),
-                            icon = service.icon,
-                            iconTint = if (service.usesAccent) {
-                                MaterialTheme.colorScheme.secondary
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                            onClick = { onServiceSelected(service) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                        )
-                    }
-                    // Keep the last row's tiles the same width as the others.
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-}
-
-/** "Your street report": the newest street report's status, type and place. Tapping it opens its status screen. */
-@Composable
-private fun StreetReportCard(report: StreetReport, onClick: () -> Unit) = LatestItemCard(
-    icon = Icons.Filled.Warning,
-    label = stringResource(R.string.home_street_report_label),
-    status = stringResource(report.status.labelRes),
-    detail = stringResource(
-        R.string.home_street_report_detail,
-        stringResource(report.category.labelRes),
-        report.locationLabel
-    ),
-    note = stringResource(R.string.home_street_report_note),
-    onClick = onClick
+private fun SectionHeading(text: String) = Text(
+    text = text,
+    style = MaterialTheme.typography.titleMedium,
+    modifier = Modifier
+        .padding(top = Dimens.GroupSpacing)
+        .semantics { heading() }
 )
 
-/**
- * "Your latest repair": the newest repair request's status and reference.
- * Tapping it opens that request's progress screen.
- */
+/** A group's tiles side by side. They share the height of the tallest one. */
 @Composable
-private fun LatestRepairCard(request: RepairRequest, onClick: () -> Unit) = LatestItemCard(
-    icon = Icons.Filled.Home,
-    label = stringResource(R.string.home_latest_repair_label),
-    status = stringResource(request.status.labelRes),
-    detail = stringResource(
-        R.string.home_latest_repair_detail,
-        request.reference,
-        stringResource(request.issueType.labelRes)
-    ),
-    note = if (request.isSample) stringResource(R.string.housing_my_repairs_sample_label) else null,
-    onClick = onClick
-)
-
-/** The card from mockup 2: an icon in a circle, a label, the status in teal, one line of detail and a chevron. */
-@Composable
-private fun LatestItemCard(
-    icon: ImageVector,
-    label: String,
-    status: String,
-    detail: String,
-    note: String?,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
+private fun ServiceRow(services: List<HomeService>, onServiceSelected: (HomeService) -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.CardSpacing),
+        modifier = Modifier.height(IntrinsicSize.Min)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .heightIn(min = 88.dp)
-                .padding(Dimens.ScreenPadding)
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
+        services.forEach { service ->
+            ServiceTile(
+                label = stringResource(service.labelRes),
+                icon = service.icon,
+                iconTint = if (service.usesAccent) {
+                    MaterialTheme.colorScheme.secondary
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+                onClick = { onServiceSelected(service) },
                 modifier = Modifier
-                    .size(56.dp)
-                    .background(MaterialTheme.extendedColors.surfaceTint, CircleShape)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(30.dp)
-                )
-            }
-            Spacer(Modifier.width(Dimens.CardSpacing))
-            Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.labelLarge)
-                Text(
-                    text = status,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (note != null) {
-                    Text(
-                        text = note,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            // AutoMirrored so the chevron points the right way in Arabic (RTL).
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    .weight(1f)
+                    .fillMaxHeight()
             )
         }
+        // A tile on its own (when searching) stays the same width.
+        if (services.size == 1) Spacer(Modifier.weight(1f))
     }
 }
+
+/**
+ * "Your activity": the latest repair, the latest street report and the next rent
+ * payment. Tapping one opens it. Nothing is shown to guests, who have none of these.
+ */
+@Composable
+private fun YourActivity(
+    state: HomeUiState,
+    onRepairSelected: (RepairRequest) -> Unit,
+    onStreetReportSelected: (StreetReport) -> Unit,
+    onRentSelected: () -> Unit
+) {
+    val repair = state.latestRepair
+    val report = state.latestStreetReport
+    val rent = state.nextRentPayment
+    if (repair == null && report == null && rent == null) return
+    SectionHeading(stringResource(R.string.home_activity_heading))
+    repair?.let {
+        ListRowCard(
+            icon = Icons.Filled.Build,
+            title = stringResource(R.string.home_latest_repair_label),
+            supportingText = stringResource(
+                R.string.home_latest_repair_detail,
+                it.reference,
+                stringResource(it.issueType.labelRes)
+            ),
+            onClick = { onRepairSelected(it) },
+            extra = { ActivityStatus(stringResource(it.status.labelRes), it.status.chipType) }
+        )
+    }
+    report?.let {
+        ListRowCard(
+            icon = Icons.Filled.Warning,
+            title = stringResource(R.string.home_street_report_label),
+            supportingText = stringResource(
+                R.string.home_street_report_detail,
+                stringResource(it.category.labelRes),
+                it.locationLabel
+            ),
+            onClick = { onStreetReportSelected(it) },
+            extra = { ActivityStatus(stringResource(it.status.labelRes), StatusChipType.valueOf(it.status.name)) }
+        )
+    }
+    rent?.let {
+        ListRowCard(
+            icon = Icons.Filled.Home,
+            title = stringResource(R.string.home_next_rent_label),
+            supportingText = stringResource(
+                R.string.home_next_rent_detail,
+                formatPence(it.amountPence),
+                formatDate(it.dueDate)
+            ),
+            onClick = onRentSelected
+        )
+    }
+}
+
+/** The status chip under an activity row's text. */
+@Composable
+private fun ActivityStatus(text: String, type: StatusChipType) =
+    StatusChip(text, type, Modifier.padding(top = 4.dp))
 
 /** The tile icons from the mockup. */
 private val HomeService.icon: ImageVector
@@ -413,9 +391,6 @@ private val MinHeightForBridge = 480.dp
 /** Height of the bridge drawing under the search field. */
 private val BridgeHeight = 104.dp
 
-/** Roughly how wide a tile needs to be per unit of font scale, to fit "Report an issue". */
-private val TileWidthPerFontScale = 80.dp
-
 private val previewRepair = RepairRequest(
     reference = "HR-2026-0004",
     room = Room.KITCHEN,
@@ -426,10 +401,12 @@ private val previewRepair = RepairRequest(
     status = RepairStatus.IN_PROGRESS
 )
 
+private val previewRent = UpcomingRentPayment(LocalDate.of(2027, 1, 1), 52_000)
+
 @Composable
 private fun HomePreview(state: HomeUiState, query: String = "", darkTheme: Boolean = false) {
     MobileApplicationTheme(darkTheme = darkTheme) {
-        HomeScreen(state, query, {}, {}, {}, {}, {}, {})
+        HomeScreen(state, query, {}, {}, {}, {}, {}, {}, {})
     }
 }
 
@@ -437,12 +414,12 @@ private fun HomePreview(state: HomeUiState, query: String = "", darkTheme: Boole
 @Preview(showBackground = true, heightDp = 800)
 @Composable
 private fun HomeNamedPreview() =
-    HomePreview(HomeUiState(isLoaded = true, firstName = "Sam", latestRepair = previewRepair))
+    HomePreview(HomeUiState(isLoaded = true, firstName = "Sam", latestRepair = previewRepair, nextRentPayment = previewRent))
 
 /** A guest: "Welcome" and the sign-in card, with no personal data. */
 @Preview(showBackground = true, heightDp = 800)
 @Composable
-private fun HomeWelcomePreview() = HomePreview(HomeUiState(isLoaded = true, timeOfDay = TimeOfDay.EVENING, isGuest = true))
+private fun HomeWelcomePreview() = HomePreview(HomeUiState(isLoaded = true, timeOfDay = TimeOfDay.EVENING, isGuest = true, showDemoNotice = true))
 
 /** Searching for "rent" leaves one tile. */
 @Preview(showBackground = true, heightDp = 800)
@@ -462,24 +439,24 @@ private fun HomeNoResultsPreview() =
 @Preview(showBackground = true, heightDp = 800)
 @Composable
 private fun HomeDarkPreview() = HomePreview(
-    HomeUiState(isLoaded = true, timeOfDay = TimeOfDay.AFTERNOON, firstName = "Sam", latestRepair = previewRepair.copy(isSample = true)),
+    HomeUiState(isLoaded = true, timeOfDay = TimeOfDay.AFTERNOON, firstName = "Sam", latestRepair = previewRepair),
     darkTheme = true
 )
 
-/** Large font (200%): the grid drops to two columns. */
+/** Large font (200%). */
 @Preview(showBackground = true, heightDp = 1400, fontScale = 2f)
 @Composable
 private fun HomeLargeFontPreview() =
-    HomePreview(HomeUiState(isLoaded = true, firstName = "Sam", latestRepair = previewRepair))
+    HomePreview(HomeUiState(isLoaded = true, firstName = "Sam", latestRepair = previewRepair, nextRentPayment = previewRent))
 
 /** Landscape phone. */
 @Preview(showBackground = true, device = "spec:width=891dp,height=411dp,orientation=landscape")
 @Composable
 private fun HomeLandscapePreview() =
-    HomePreview(HomeUiState(isLoaded = true, firstName = "Sam", latestRepair = previewRepair))
+    HomePreview(HomeUiState(isLoaded = true, firstName = "Sam", latestRepair = previewRepair, nextRentPayment = previewRent))
 
 /** Tablet. */
 @Preview(showBackground = true, device = Devices.PIXEL_TABLET)
 @Composable
 private fun HomeTabletPreview() =
-    HomePreview(HomeUiState(isLoaded = true, firstName = "Sam", latestRepair = previewRepair))
+    HomePreview(HomeUiState(isLoaded = true, firstName = "Sam", latestRepair = previewRepair, nextRentPayment = previewRent))

@@ -39,7 +39,9 @@ class GuestPrivacyUiTest {
         val profile = DataStoreProfileRepository(context)
         runBlocking { profile.save(UserProfile(name = "Aisha Khan", email = "aisha@example.com")) }
         waitFor("Aisha", substring = true)
-        waitFor("Your latest repair")
+        waitFor("Your activity")
+        waitFor("Latest repair")
+        waitFor("Next rent payment")
 
         tab("Profile")
         waitFor("Signed in as resident@example.com (Resident)")
@@ -51,7 +53,9 @@ class GuestPrivacyUiTest {
         // Home: the sign-in card instead of Aisha's name and repair.
         waitFor(signInTitle)
         ui.onAllNodesWithText("Aisha", substring = true).assertCountEquals(0)
-        ui.onAllNodesWithText("Your latest repair").assertCountEquals(0)
+        listOf("Your activity", "Latest repair", "Latest street report", "Next rent payment").forEach {
+            ui.onAllNodesWithText(it).assertCountEquals(0)
+        }
 
         // Housing, My repairs and Rent account.
         tab("Housing")

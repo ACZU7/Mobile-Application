@@ -61,7 +61,6 @@ fun ReportsContent(
     Scaffold(topBar = { TopBar(title = stringResource(R.string.staff_title), onBack = null) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
-            item { Text(stringResource(R.string.staff_demo), style = MaterialTheme.typography.bodySmall) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
                     listOf(false to R.string.staff_list, true to R.string.staff_map).forEach { (map, label) ->

@@ -30,6 +30,7 @@ fun NavGraphBuilder.homeScreen(
             query = query,
             onQueryChanged = viewModel::onQueryChanged,
             onClearQuery = viewModel::onClearQuery,
+            onDemoNoticeDismissed = viewModel::onDemoNoticeDismissed,
             onServiceSelected = onServiceSelected,
             onSignIn = onSignIn,
             onLatestRepairSelected = onLatestRepairSelected,

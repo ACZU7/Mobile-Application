@@ -1,6 +1,5 @@
 <resources>
     <string name="staff_title">Bristol City Companion Staff</string>
-    <string name="staff_demo">Local staff demonstration behind the admin demo login. Changes affect this device only. No live Council access.</string>
     <string name="staff_reports">Reports</string>
     <string name="staff_list">List</string>
     <string name="staff_map">Map</string>

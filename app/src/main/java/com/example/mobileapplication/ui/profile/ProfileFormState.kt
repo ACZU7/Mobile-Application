@@ -5,7 +5,7 @@ import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.domain.cleanairzone.RegistrationValidator
 
 /**
- * What the user has typed on the Edit profile screen, and any error next to each field.
+ * What the user has typed on the Edit details screen, and any error next to each field.
  *
  * Errors are string resource IDs, so the screen can show them from `strings.xml`.
  * A null error means the field is fine.

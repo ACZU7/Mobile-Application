@@ -1,10 +1,13 @@
 package com.example.mobileapplication
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -76,8 +79,9 @@ class BackAndReminderUiTest {
         waitFor("Find parking")
         tap("Clean Air Zone")
         waitFor("Check vehicle")
-        tab("Parking")
-        waitFor("Nearest car parks")
+        assertTab("Streets")
+        tab("Streets")
+        waitFor("Submit report")
     }
 
     @Test
@@ -110,5 +114,38 @@ class BackAndReminderUiTest {
         ui.waitUntil(10_000) { ui.onAllNodesWithText("Find parking").fetchSemanticsNodes().isEmpty() }
         waitFor("Sign in to see your repairs and rent")
         ui.onNodeWithText("Pay rent").assertDoesNotExist()
+    }
+
+    @Test
+    fun remindersOnProfile_openTheirScreens_andBackReturnsToProfile() {
+        waitFor("Find parking")
+        listOf("Rent reminder" to "Pay rent", "Permit reminder" to "Your resident's permit").forEach { (row, screen) ->
+            tab("Profile")
+            waitFor(row)
+            tap(row)
+            waitFor(screen)
+            pressBack()
+            waitFor(row)
+            assertTab("Profile")
+        }
+        // Leaving from the permit screen must not make the tabs reopen it.
+        tap("Permit reminder")
+        waitFor("Your resident's permit")
+        tab("Parking")
+        waitFor("Nearest car parks")
+        tab("Profile")
+        waitFor("Permit reminder")
+    }
+
+    @Test
+    fun demoLineOnHome_staysDismissed() {
+        waitFor("Find parking")
+        val dismiss = ui.onAllNodesWithContentDescription("Dismiss")
+        // A phone that already dismissed it has no line to dismiss.
+        if (dismiss.fetchSemanticsNodes().isNotEmpty()) dismiss.onFirst().performClick()
+        ui.waitUntil(10_000) { dismiss.fetchSemanticsNodes().isEmpty() }
+        ui.activityRule.scenario.recreate()
+        waitFor("Find parking")
+        dismiss.assertCountEquals(0)
     }
 }
