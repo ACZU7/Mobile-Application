@@ -98,6 +98,9 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
+            // A gap that doesn't scroll, so content never touches the clock and battery icons.
+            .background(MaterialTheme.extendedColors.homeHeader)
+            .padding(top = Dimens.GroupSpacing)
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
     ) {
@@ -148,18 +151,18 @@ private fun HomeHeader(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.primary)
+            .background(MaterialTheme.extendedColors.homeHeader)
     ) {
         Column(
             modifier = Modifier
                 .widthIn(max = Dimens.MaxContentWidth)
                 .fillMaxWidth()
-                .padding(start = Dimens.ScreenPadding, end = Dimens.ScreenPadding, top = 24.dp)
+                .padding(start = Dimens.ScreenPadding, end = Dimens.ScreenPadding, top = 16.dp)
         ) {
             Text(
                 text = greeting,
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = MaterialTheme.extendedColors.onHomeHeader,
                 // Hidden (but still taking its space) until the profile is read, so "Welcome" doesn't flash.
                 modifier = Modifier
                     .alpha(if (state.isLoaded) 1f else 0f)
@@ -168,7 +171,7 @@ private fun HomeHeader(
             Text(
                 text = stringResource(R.string.home_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onPrimary
+                color = MaterialTheme.extendedColors.onHomeHeader
             )
             Spacer(Modifier.height(Dimens.ScreenPadding))
             HomeSearchField(query = query, onQueryChanged = onQueryChanged, onClearQuery = onClearQuery)
@@ -178,7 +181,7 @@ private fun HomeHeader(
             if (windowHeight >= MinHeightForBridge) Image(
                 painter = painterResource(R.drawable.illustration_bristol_bridge),
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.55f)),
+                colorFilter = ColorFilter.tint(MaterialTheme.extendedColors.onHomeHeader.copy(alpha = 0.55f)),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxWidth()

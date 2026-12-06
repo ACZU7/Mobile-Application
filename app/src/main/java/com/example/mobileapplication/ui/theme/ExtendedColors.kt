@@ -20,6 +20,10 @@ data class StatusColors(val container: Color, val content: Color)
 @Immutable
 data class ExtendedColors(
     val success: Color,
+    /** The Home header: brand teal, or a dark teal in dark mode. */
+    val homeHeader: Color,
+    /** Text on [homeHeader]. White in both themes. */
+    val onHomeHeader: Color,
     val surfaceTint: Color,
     val chipNeutral: Color,
     val plateYellow: Color,
@@ -37,6 +41,8 @@ data class ExtendedColors(
 
 val LightExtendedColors = ExtendedColors(
     success = SuccessGreen,
+    homeHeader = Teal,
+    onHomeHeader = SurfaceWhite,
     surfaceTint = SurfaceTint,
     chipNeutral = ChipNeutral,
     plateYellow = PlateYellow,
@@ -51,6 +57,8 @@ val LightExtendedColors = ExtendedColors(
 
 val DarkExtendedColors = ExtendedColors(
     success = SuccessGreenDark,
+    homeHeader = TealHeaderDark,
+    onHomeHeader = SurfaceWhite,
     surfaceTint = SurfaceTintDark,
     chipNeutral = ChipNeutralDark,
     plateYellow = PlateYellow,

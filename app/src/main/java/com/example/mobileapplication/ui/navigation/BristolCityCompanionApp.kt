@@ -18,15 +18,18 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
@@ -120,7 +123,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
         // Behind the status bar: teal on Home so its header reaches the top of the screen,
         // and the Login background on Login.
         containerColor = when {
-            isHome -> MaterialTheme.colorScheme.primary
+            isHome -> MaterialTheme.extendedColors.homeHeader
             isLogin -> MaterialTheme.extendedColors.surfaceTint
             else -> MaterialTheme.colorScheme.background
         },
@@ -147,7 +150,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                         onClick = { navController.switchToTab(destination) },
                         // The label below already names the tab, so the icon has no description of its own.
                         icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = { TabLabel(label) }
                     )
                 }
             }
@@ -185,6 +188,21 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
         }
     }
 }
+
+/**
+ * A bottom bar label. Five labels share the width of the phone, so they grow with
+ * the system font only up to [MAX_TAB_FONT_SCALE]; any larger and they are cut off.
+ */
+@Composable
+private fun TabLabel(text: String) {
+    val density = LocalDensity.current
+    val capped = Density(density.density, density.fontScale.coerceAtMost(MAX_TAB_FONT_SCALE))
+    CompositionLocalProvider(LocalDensity provides capped) {
+        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+private const val MAX_TAB_FONT_SCALE = 1.2f
 
 /**
  * Keeps the user in the part of the app their session allows ([RouteAccess]):
@@ -309,7 +327,7 @@ private fun StatusBarIcons(onTealHeader: Boolean) {
     val view = LocalView.current
     if (view.isInEditMode) return
     val darkTheme = isSystemInDarkTheme()
-    val headerIsLight = MaterialTheme.colorScheme.primary.luminance() > 0.5f
+    val headerIsLight = MaterialTheme.extendedColors.homeHeader.luminance() > 0.5f
     LaunchedEffect(onTealHeader, darkTheme, headerIsLight) {
         val window = (view.context as? Activity)?.window ?: return@LaunchedEffect
         // "Light status bar" means dark icons, for a light background.
