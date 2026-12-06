@@ -4,7 +4,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.ExistingWorkPolicy
@@ -92,10 +91,9 @@ class RentReminderWorker(context: Context, params: WorkerParameters) : Worker(co
         if (amountPence < 0) return Result.success()
 
         createChannel(context)
-        val openApp = PendingIntent.getActivity(
+        val openRentAccount = PendingIntent.getActivity(
             context, 0,
-            Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            MainActivity.rentAccountIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val text = context.getString(
@@ -106,7 +104,7 @@ class RentReminderWorker(context: Context, params: WorkerParameters) : Worker(co
             .setContentTitle(context.getString(R.string.rent_notification_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(openApp)
+            .setContentIntent(openRentAccount)
             .setAutoCancel(true)
             .build()
         try {

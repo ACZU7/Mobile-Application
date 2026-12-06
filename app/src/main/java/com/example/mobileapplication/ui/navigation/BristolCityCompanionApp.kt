@@ -71,9 +71,13 @@ import kotlinx.coroutines.launch
  * start on Reports. When the saved session changes (sign in, continue as guest,
  * sign out) the shell moves to the right place and clears the old back stack, so
  * Back never returns to Login after signing in, or into the app after signing out.
+ *
+ * @param openRentAccount True after the rent reminder notification was tapped, until it has been
+ * handled. If nobody is signed in, Rent account opens once they are.
+ * @param onRentAccountOpened Called once that request has been handled.
  */
 @Composable
-fun BristolCityCompanionApp() {
+fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpened: () -> Unit = {}) {
     val sessionViewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)
     val sessionState by sessionViewModel.state.collectAsStateWithLifecycle()
 
@@ -93,10 +97,20 @@ fun BristolCityCompanionApp() {
     val scope = rememberCoroutineScope()
     val adminsOnly = stringResource(R.string.admin_only_message)
 
-    LaunchedEffect(sessionState, currentDestination) {
+    LaunchedEffect(sessionState, currentDestination, openRentAccount) {
         if (navController.enforceAccess(sessionState, currentDestination)) {
             // The shell's scope, so the message outlives this effect, which restarts after navigating.
             scope.launch { snackbarHostState.showSnackbar(adminsOnly) }
+        }
+        if (openRentAccount && currentDestination != null) {
+            val area = RouteAccess.areaOf(currentDestination.hierarchy.map { it.route }.toList())
+            when {
+                role == Role.ADMIN -> onRentAccountOpened() // Admins have no rent account.
+                role != null && area == AppArea.RESIDENT -> {
+                    navController.openFromHome(HousingRoutes.RENT_ACCOUNT)
+                    onRentAccountOpened()
+                }
+            }
         }
     }
     StatusBarIcons(onTealHeader = isHome)
