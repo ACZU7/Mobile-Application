@@ -326,7 +326,7 @@ private fun NextPaymentCard(
                 )
                 Spacer(Modifier.width(Dimens.GroupSpacing))
                 Text(
-                    text = formatLongDate(next.dueDate),
+                    text = formatDate(next.dueDate),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)
                 )
@@ -384,7 +384,7 @@ private fun ReminderSwitch(
         }
         Text(
             text = if (reminderSet) {
-                stringResource(R.string.rent_reminder_scheduled, formatLongDate(reminderDate))
+                stringResource(R.string.rent_reminder_scheduled, formatDate(reminderDate))
             } else {
                 stringResource(R.string.rent_reminder_explainer, RentReminderTiming.DAYS_BEFORE_DUE.toInt())
             },

@@ -97,7 +97,7 @@ class RentReminderWorker(context: Context, params: WorkerParameters) : Worker(co
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val text = context.getString(
-            R.string.rent_notification_text, formatPence(amountPence), formatLongDate(dueDate)
+            R.string.rent_notification_text, formatPence(amountPence), formatDate(dueDate)
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
