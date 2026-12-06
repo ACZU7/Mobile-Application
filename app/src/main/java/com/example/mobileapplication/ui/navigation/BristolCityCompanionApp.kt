@@ -49,6 +49,7 @@ import com.example.mobileapplication.ui.cleanairzone.cleanAirZoneGraph
 import com.example.mobileapplication.ui.home.HOME_ROUTE
 import com.example.mobileapplication.ui.home.HomeService
 import com.example.mobileapplication.ui.home.homeScreen
+import com.example.mobileapplication.ui.housing.HOUSING_GRAPH_ROUTE
 import com.example.mobileapplication.ui.housing.HousingRoutes
 import com.example.mobileapplication.ui.housing.housingGraph
 import com.example.mobileapplication.ui.parking.ParkingRoutes
@@ -217,7 +218,8 @@ private fun NavHostController.enforceAccess(state: SessionState, destination: Na
 private fun NavHostController.switchToTab(tab: BottomTab) {
     val admin = tab is AdminDestination
     navigate(tab.route) {
-        popUpTo(if (admin) AdminRoutes.REPORTS else HOME_ROUTE) { saveState = !admin }
+        val saved = !admin && !openedStraightFromHome()
+        popUpTo(if (admin) AdminRoutes.REPORTS else HOME_ROUTE) { saveState = saved }
         launchSingleTop = true
         restoreState = !admin
     }
@@ -235,6 +237,35 @@ private fun NavHostController.openInTab(tab: AppDestination, tabStartRoute: Stri
     }
 }
 
+/**
+ * Opens [screenRoute] straight on top of Home, without the tab's first screen
+ * underneath, so Back returns to Home. Whatever was open in a tab is kept for later.
+ */
+private fun NavHostController.openFromHome(screenRoute: String) {
+    val saved = !openedStraightFromHome()
+    navigate(screenRoute) {
+        popUpTo(HOME_ROUTE) { saveState = saved }
+        launchSingleTop = true
+    }
+}
+
+/**
+ * True when the open screen came from [openFromHome]. Such a stack must not be
+ * saved as its tab's back stack: tapping the tab would keep reopening that one
+ * screen and the tab's first screen could never be reached.
+ */
+private fun NavHostController.openedStraightFromHome(): Boolean =
+    (isOnBackStack(HOUSING_GRAPH_ROUTE) && !isOnBackStack(HousingRoutes.HOME)) ||
+        (isOnBackStack(CLEAN_AIR_ZONE_GRAPH_ROUTE) && !isOnBackStack(AppDestination.Parking.route))
+
+private fun NavHostController.isOnBackStack(route: String): Boolean =
+    try {
+        getBackStackEntry(route)
+        true
+    } catch (_: IllegalArgumentException) {
+        false
+    }
+
 /** Full-screen camera routes, where the bottom bar is hidden. */
 private val fullScreenRoutes = setOf(STREET_CAMERA_ROUTE, HousingRoutes.CAMERA)
 
@@ -243,12 +274,12 @@ private fun NavHostController.openService(service: HomeService) {
     when (service) {
         HomeService.FIND_PARKING -> openInTab(AppDestination.Parking, ParkingRoutes.LIST, ParkingRoutes.LIST)
         HomeService.PERMIT_ZONES -> openInTab(AppDestination.Parking, ParkingRoutes.LIST, ParkingRoutes.PERMIT)
-        // Mockup 8 shows the Clean Air Zone checker inside the Parking tab.
-        HomeService.CLEAN_AIR_ZONE -> openInTab(AppDestination.Parking, ParkingRoutes.LIST, CLEAN_AIR_ZONE_GRAPH_ROUTE)
+        // Mockup 8 shows Parking highlighted on the Clean Air Zone checker; Back still returns to Home.
+        HomeService.CLEAN_AIR_ZONE -> openFromHome(CLEAN_AIR_ZONE_GRAPH_ROUTE)
         // The report form is the first screen of the Streets tab.
         HomeService.REPORT_ISSUE -> switchToTab(AppDestination.Streets)
         HomeService.REPORT_REPAIR -> openInTab(AppDestination.Housing, HousingRoutes.HOME, HousingRoutes.FORM)
-        HomeService.RENT_ACCOUNT -> openInTab(AppDestination.Housing, HousingRoutes.HOME, HousingRoutes.RENT_ACCOUNT)
+        HomeService.RENT_ACCOUNT -> openFromHome(HousingRoutes.RENT_ACCOUNT)
     }
 }
 
