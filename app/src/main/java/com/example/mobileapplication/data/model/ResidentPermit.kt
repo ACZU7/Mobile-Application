@@ -10,7 +10,7 @@ data class ParkingZone(
     @param:StringRes val rulesRes: Int
 )
 
-/** A fictional resident's permit, stored only on this device. */
+/** A resident's permit, stored only on this device. The reference is empty for a permit the resident added. */
 data class ResidentPermit(
     val zoneCode: String,
     val reference: String,

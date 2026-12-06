@@ -22,7 +22,7 @@ import org.osmdroid.views.overlay.Polygon
 
 /** Where the fictional sample zone is drawn. The outline is invented and is not a real permit-zone boundary. */
 object SampleZoneGeometry {
-    /** The sample address shown in the search bar ("College Road, Bristol"). */
+    /** The example address, College Road. */
     val sampleAddress = GeoPoint(51.4612, -2.6195)
 
     // The outline traced from mockup 4, in map-fraction units, with the sample address at (0.47, 0.62).
@@ -41,7 +41,7 @@ object SampleZoneGeometry {
 
 /**
  * Mockup screen 4 map on real OpenStreetMap tiles: the fictional sample zone shaded coral around the sample
- * address, with the sample position marked. The screen shows a prominent "sample zone" banner over it.
+ * address, with the sample position marked. A short note under the zone says it is an example.
  */
 @Composable
 internal fun PermitZoneMap(zoneCode: String, modifier: Modifier = Modifier) {
@@ -69,7 +69,7 @@ internal fun PermitZoneMap(zoneCode: String, modifier: Modifier = Modifier) {
         map.addMarker(SampleZoneGeometry.sampleAddress, MapMarkers.locationDot(context, dot, ring))
         if (!framed[0]) {
             framed[0] = true
-            map.frame(SampleZoneGeometry.zoneOutline, topOverlayFraction = 0.3)
+            map.frame(SampleZoneGeometry.zoneOutline)
         }
         map.invalidate()
     }

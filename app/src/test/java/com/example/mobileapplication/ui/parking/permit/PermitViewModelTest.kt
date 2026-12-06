@@ -21,9 +21,10 @@ import java.time.LocalDate
 @OptIn(ExperimentalCoroutinesApi::class)
 class PermitViewModelTest {
 
-    private class FakeStore(permit: ResidentPermit = SamplePermit.permit) : PermitStore {
+    private class FakeStore(permit: ResidentPermit? = SamplePermit.permit) : PermitStore {
         override val permit = MutableStateFlow(permit)
         override val reminderEnabled = MutableStateFlow(false)
+        override suspend fun savePermit(permit: ResidentPermit) { this.permit.value = permit }
         override suspend fun setReminderEnabled(enabled: Boolean) { reminderEnabled.value = enabled }
     }
 
@@ -110,6 +111,30 @@ class PermitViewModelTest {
         val renewed = SamplePermit.permit.copy(expiryDate = LocalDate.of(2028, 3, 31))
         store.permit.value = renewed
         assertEquals(renewed, viewModel.uiState.value.permit)
+    }
+
+    @Test
+    fun noPermitYet_isNotLoading() {
+        val state = PermitViewModel(FakeStore(null), scheduler).uiState.value
+        assertNull(state.permit)
+        assertFalse(state.isLoading)
+    }
+
+    @Test
+    fun savingAPermit_showsItAndLeavesTheReminderOff() {
+        val mine = SamplePermit.permit.copy(vehicleRegistration = "AB12 CDE")
+        viewModel.savePermit(mine)
+        assertEquals(mine, viewModel.uiState.value.permit)
+        assertNull(scheduler.scheduled)
+    }
+
+    @Test
+    fun savingAPermit_movesAReminderThatIsOn() {
+        viewModel.enableReminder()
+        val renewed = SamplePermit.permit.copy(expiryDate = LocalDate.of(2028, 3, 31))
+        viewModel.savePermit(renewed)
+        assertEquals(renewed, scheduler.scheduled)
+        assertTrue(viewModel.uiState.value.reminderEnabled)
     }
 
     @Test
