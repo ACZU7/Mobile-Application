@@ -160,6 +160,7 @@ fun CleanAirZoneScreen(
                     Spacer(Modifier.height(4.dp))
                 }
                 state.error?.let {
+                    Spacer(Modifier.height(4.dp))
                     FieldError(it.messageRes)
                     Spacer(Modifier.height(4.dp))
                 }
@@ -170,7 +171,8 @@ fun CleanAirZoneScreen(
                 )
                 // The DVLA promise is only shown when the lookup can actually be used.
                 if (!lookupNotSetUp) {
-                    Spacer(Modifier.height(4.dp))
+                    // A clear gap, so the DVLA notice doesn't read as part of the format hint.
+                    Spacer(Modifier.height(Dimens.CardSpacing))
                     Text(
                         text = if (state.liveLookup) stringResource(R.string.caz_live_lookup_notice) else stringResource(R.string.caz_demo_hint, demoRegistrations.joinToString(", ")),
                         style = MaterialTheme.typography.bodySmall,
@@ -198,6 +200,7 @@ fun CleanAirZoneScreen(
                         com.example.mobileapplication.data.remote.VehicleLookupError.RATE_LIMITED -> R.string.caz_live_rate_limited
                         com.example.mobileapplication.data.remote.VehicleLookupError.UNAVAILABLE -> R.string.caz_live_unavailable
                     }
+                    Spacer(Modifier.height(Dimens.CardSpacing))
                     FieldError(message)
                 }
                 state.vehicleDetails?.let { details ->
@@ -345,9 +348,11 @@ private fun PlateTextField(
                 modifier = Modifier.padding(horizontal = Dimens.CardSpacing, vertical = Dimens.CardSpacing)
             ) {
                 if (value.isEmpty()) {
+                    // Smaller than the plate lettering, so the words fit at large font sizes.
                     Text(
                         text = stringResource(R.string.caz_plate_placeholder),
-                        style = textStyle.copy(color = plateText.copy(alpha = 0.35f))
+                        style = MaterialTheme.typography.titleLarge.copy(color = plateText.copy(alpha = 0.6f)),
+                        textAlign = TextAlign.Center
                     )
                 }
                 innerTextField()
