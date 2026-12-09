@@ -137,6 +137,7 @@
     <string name="rent_balance_description">Rent balance %1$s. %2$s.</string>
     <string name="rent_next_payment">Next payment</string>
     <string name="rent_pay_rent">Pay rent</string>
+    <string name="rent_pay_note">Payments aren\'t available in this app.</string>
     <string name="rent_payment_unavailable">Payments aren\'t available in this prototype. No money has been taken.</string>
     <string name="rent_history_title">Payment history</string>
     <string name="rent_history_subtitle">Last 6 months</string>
