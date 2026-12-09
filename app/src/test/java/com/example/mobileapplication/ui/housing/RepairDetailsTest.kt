@@ -16,4 +16,14 @@ class RepairDetailsTest {
     fun formatDate_doesNotPadSingleDigitDays() {
         assertEquals("1 Mar 2026", formatDate(LocalDate.of(2026, 3, 1)))
     }
+
+    @Test
+    fun everyRepairStatus_hasItsOwnChipColour() {
+        val types = com.example.mobileapplication.data.model.RepairStatus.entries.map { it.chipType }
+        assertEquals(types.size, types.toSet().size)
+        assertEquals(
+            com.example.mobileapplication.ui.shared.StatusChipType.APPOINTMENT,
+            com.example.mobileapplication.data.model.RepairStatus.APPOINTMENT_BOOKED.chipType
+        )
+    }
 }

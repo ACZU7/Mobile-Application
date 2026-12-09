@@ -22,7 +22,8 @@ enum class StatusChipType(val colors: (ExtendedColors) -> StatusColors) {
     SUBMITTED({ it.statusSubmitted }),
     IN_PROGRESS({ it.statusInProgress }),
     FIXED({ it.statusFixed }),
-    NEW({ it.statusNew })
+    NEW({ it.statusNew }),
+    APPOINTMENT({ it.statusAppointment })
 }
 
 /**
@@ -59,6 +60,7 @@ private fun StatusChipPreview() {
             StatusChip("In progress", StatusChipType.IN_PROGRESS)
             StatusChip("Fixed", StatusChipType.FIXED)
             StatusChip("New", StatusChipType.NEW)
+            StatusChip("Appointment booked", StatusChipType.APPOINTMENT)
         }
     }
 }

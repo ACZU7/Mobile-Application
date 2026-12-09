@@ -36,7 +36,9 @@ data class ExtendedColors(
     val statusSubmitted: StatusColors,
     val statusInProgress: StatusColors,
     val statusFixed: StatusColors,
-    val statusNew: StatusColors
+    val statusNew: StatusColors,
+    /** "Appointment booked", so it looks different from "In progress". */
+    val statusAppointment: StatusColors
 )
 
 val LightExtendedColors = ExtendedColors(
@@ -52,7 +54,8 @@ val LightExtendedColors = ExtendedColors(
     statusSubmitted = StatusColors(StatusSubmittedBg, StatusSubmittedText),
     statusInProgress = StatusColors(StatusInProgressBg, StatusInProgressText),
     statusFixed = StatusColors(StatusFixedBg, StatusFixedText),
-    statusNew = StatusColors(StatusNewBg, StatusNewText)
+    statusNew = StatusColors(StatusNewBg, StatusNewText),
+    statusAppointment = StatusColors(StatusAppointmentBg, StatusAppointmentText)
 )
 
 val DarkExtendedColors = ExtendedColors(
@@ -68,7 +71,8 @@ val DarkExtendedColors = ExtendedColors(
     statusSubmitted = StatusColors(StatusSubmittedBgDark, StatusSubmittedTextDark),
     statusInProgress = StatusColors(StatusInProgressBgDark, StatusInProgressTextDark),
     statusFixed = StatusColors(StatusFixedBgDark, StatusFixedTextDark),
-    statusNew = StatusColors(StatusNewBgDark, StatusNewTextDark)
+    statusNew = StatusColors(StatusNewBgDark, StatusNewTextDark),
+    statusAppointment = StatusColors(StatusAppointmentBgDark, StatusAppointmentTextDark)
 )
 
 val LocalExtendedColors = staticCompositionLocalOf { LightExtendedColors }
