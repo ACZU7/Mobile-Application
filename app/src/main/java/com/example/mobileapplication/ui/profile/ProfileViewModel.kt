@@ -9,15 +9,20 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mobileapplication.data.model.Session
 import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.data.repository.AuthRepository
+import com.example.mobileapplication.data.repository.DataStorePermitStore
 import com.example.mobileapplication.data.repository.DataStoreProfileRepository
+import com.example.mobileapplication.data.repository.DataStoreRentReminderSettings
 import com.example.mobileapplication.data.repository.ProfileRepository
 import com.example.mobileapplication.data.repository.SessionManager
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -27,12 +32,16 @@ import kotlinx.coroutines.launch
  *
  * @property profile The saved profile, or null while it is still loading.
  * @property session Who is signed in (a guest, resident or admin), or null if nobody is.
- * @property showClearDialog True while the "Clear my data" confirmation is open.
+ * @property rentReminderOn True when the rent reminder is on.
+ * @property permitReminderOn True when the parking permit reminder is on.
+ * @property showClearDialog True while the "Clear my details" confirmation is open.
  * @property message A one-off message to show in a snackbar, or null.
  */
 data class ProfileUiState(
     val profile: UserProfile? = null,
     val session: Session? = null,
+    val rentReminderOn: Boolean = false,
+    val permitReminderOn: Boolean = false,
     val showClearDialog: Boolean = false,
     val message: ProfileMessage? = null
 )
@@ -40,45 +49,56 @@ data class ProfileUiState(
 /** One-off messages the Profile screen shows after an action. */
 enum class ProfileMessage {
     SAVED,
+
+    /** The form was empty and nothing had been saved before. */
+    NOTHING_TO_SAVE,
     CLEARED,
     SAVE_FAILED,
     CLEAR_FAILED
 }
 
 /**
- * The ViewModel for the Profile and Edit profile screens (the "VM" in MVVM).
+ * The ViewModel for the Profile and Edit details screens (the "VM" in MVVM).
  *
  * It reads the saved demo profile from the [ProfileRepository], holds what the
  * user types on the edit form, validates it with [ProfileFormValidator], saves
  * it, and clears it after the user confirms.
  *
  * It also shows who is signed in and signs out through the [SessionManager].
- * Signing out keeps the demo profile; "Clear my data" is separate.
+ * Signing out also clears the saved profile.
  *
  * Both screens share one instance (scoped to the profile navigation graph).
  */
 class ProfileViewModel(
     private val repository: ProfileRepository,
-    private val sessions: SessionManager
+    private val sessions: SessionManager,
+    rentReminderOn: Flow<Boolean> = flowOf(false),
+    permitReminderOn: Flow<Boolean> = flowOf(false)
 ) : ViewModel() {
 
     private val dialogAndMessage = MutableStateFlow(ProfileUiState())
 
     /** The state of the Profile screen. */
     val uiState: StateFlow<ProfileUiState> =
-        combine(repository.profile, sessions.session, dialogAndMessage) { profile, session, extra ->
-            extra.copy(profile = profile, session = session)
+        combine(
+            repository.profile, sessions.session, rentReminderOn, permitReminderOn, dialogAndMessage
+        ) { profile, session, rent, permit, extra ->
+            extra.copy(profile = profile, session = session, rentReminderOn = rent, permitReminderOn = permit)
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ProfileUiState())
 
     private val _form = MutableStateFlow(ProfileFormState())
 
-    /** The state of the Edit profile form. */
+    /** The state of the Edit details form. */
     val form: StateFlow<ProfileFormState> = _form.asStateFlow()
 
-    /** Called when the user opens the Edit screen: fills the form with the saved values. */
+    /**
+     * Called when the user opens the Edit screen: fills the form with the saved values.
+     * With no saved email, it uses the one the resident signed in with.
+     */
     fun startEditing() {
-        _form.value = ProfileFormState.from(uiState.value.profile ?: UserProfile())
+        val profile = uiState.value.profile ?: UserProfile()
+        _form.value = ProfileFormState.from(profile.copy(email = profile.email ?: uiState.value.session?.email))
     }
 
     /** Called when the name text changes. Also clears its error. */
@@ -112,8 +132,13 @@ class ProfileViewModel(
         val profile = ProfileFormValidator.toProfile(checked)
         viewModelScope.launch {
             val message = try {
+                val hadDetails = !repository.profile.first().isEmpty
                 repository.save(profile)
-                ProfileMessage.SAVED
+                when {
+                    !profile.isEmpty -> ProfileMessage.SAVED
+                    hadDetails -> ProfileMessage.CLEARED
+                    else -> ProfileMessage.NOTHING_TO_SAVE
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -124,7 +149,7 @@ class ProfileViewModel(
         return true
     }
 
-    /** Called when the user taps "Clear my data": asks for confirmation first. */
+    /** Called when the user taps "Clear my details": asks for confirmation first. */
     fun onClearRequested() = dialogAndMessage.update { it.copy(showClearDialog = true) }
 
     /** Called when the user cancels the confirmation. Nothing is deleted. */
@@ -148,8 +173,8 @@ class ProfileViewModel(
     }
 
     /**
-     * Called when the user taps "Sign out". Ends the session only: the profile
-     * stays on the phone. The app shell then returns to Login.
+     * Called when the user taps "Sign out" (or "Sign in" as a guest). Ends the session
+     * and clears the profile. The app shell then returns to Login.
      */
     fun signOut() {
         viewModelScope.launch { sessions.signOut() }
@@ -166,7 +191,12 @@ class ProfileViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY]!!
-                ProfileViewModel(DataStoreProfileRepository(app), AuthRepository.getInstance(app))
+                ProfileViewModel(
+                    repository = DataStoreProfileRepository(app),
+                    sessions = AuthRepository.getInstance(app),
+                    rentReminderOn = DataStoreRentReminderSettings(app).reminderEnabled,
+                    permitReminderOn = DataStorePermitStore(app).reminderEnabled
+                )
             }
         }
     }

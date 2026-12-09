@@ -7,7 +7,7 @@ import com.example.mobileapplication.domain.cleanairzone.RegistrationValidation
 import com.example.mobileapplication.domain.cleanairzone.RegistrationValidator
 
 /**
- * Checks the Edit profile form. Every field is optional: an empty field is
+ * Checks the Edit details form. Every field is optional: an empty field is
  * valid and is saved as "not set".
  *
  * - Email must look like `name@example.com`.

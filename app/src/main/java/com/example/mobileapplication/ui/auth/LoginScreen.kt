@@ -1,6 +1,5 @@
 package com.example.mobileapplication.ui.auth
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
@@ -33,12 +31,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mobileapplication.R
+import com.example.mobileapplication.ui.shared.DemoNotice
 import com.example.mobileapplication.ui.shared.FieldError
 import com.example.mobileapplication.ui.shared.SecondaryButton
 import com.example.mobileapplication.ui.shared.TealButton
@@ -78,12 +77,24 @@ fun LoginScreen(
     onContinueAsGuest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Close the keyboard before leaving, so it doesn't stay open on Home.
+    val focusManager = LocalFocusManager.current
+    val signIn = {
+        focusManager.clearFocus()
+        onSignIn()
+    }
+    val continueAsGuest = {
+        focusManager.clearFocus()
+        onContinueAsGuest()
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.extendedColors.surfaceTint)
             .imePadding()
+            // A gap that doesn't scroll, so text never touches the clock and battery icons.
+            .padding(top = Dimens.GroupSpacing)
             .verticalScroll(rememberScrollState())
     ) {
         Column(
@@ -97,17 +108,17 @@ fun LoginScreen(
             LoginHeader()
             Spacer(Modifier.height(Dimens.GroupSpacing))
             EmailField(state, onEmailChanged)
-            PasswordField(state, onPasswordChanged, onTogglePasswordVisibility, onSignIn)
+            PasswordField(state, onPasswordChanged, onTogglePasswordVisibility, signIn)
             state.error?.let { GeneralError(it) }
             TealButton(
                 text = stringResource(if (state.isSigningIn) R.string.login_signing_in else R.string.login_sign_in),
-                onClick = onSignIn,
+                onClick = signIn,
                 enabled = !state.isSigningIn
             )
             OrDivider()
             SecondaryButton(
                 text = stringResource(R.string.login_continue_as_guest),
-                onClick = onContinueAsGuest,
+                onClick = continueAsGuest,
                 enabled = !state.isSigningIn,
                 icon = Icons.Filled.Person
             )
@@ -218,7 +229,10 @@ private fun loginFieldColors() = OutlinedTextFieldDefaults.colors(
     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
 )
 
-/** One message for the whole attempt. Announced by screen readers when it appears. */
+/**
+ * One message for the whole attempt. Announced by screen readers when it appears; the
+ * lock countdown is announced every 10 seconds, not every second.
+ */
 @Composable
 private fun GeneralError(error: LoginError) {
     val text = when (error) {
@@ -229,7 +243,9 @@ private fun GeneralError(error: LoginError) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite }
+            .semantics {
+                if (error !is LoginError.LockedOut || error.secondsLeft % 10 == 0) liveRegion = LiveRegionMode.Polite
+            }
     ) {
         Icon(
             Icons.Filled.ErrorOutline,
@@ -259,33 +275,16 @@ private fun OrDivider() {
 
 /** The prototype's sample accounts, clearly labelled as such. */
 @Composable
-private fun DemoAccountsNote() {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(modifier = Modifier.padding(Dimens.CardSpacing)) {
-            Icon(
-                Icons.Filled.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.width(Dimens.GroupSpacing))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.login_demo_title), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    stringResource(R.string.login_demo_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(stringResource(R.string.login_demo_resident), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.login_demo_admin), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+private fun DemoAccountsNote() = DemoNotice {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.login_demo_title), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.login_demo_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(stringResource(R.string.login_demo_resident), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.login_demo_admin), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

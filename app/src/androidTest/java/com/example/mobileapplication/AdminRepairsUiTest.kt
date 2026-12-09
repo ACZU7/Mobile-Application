@@ -28,7 +28,7 @@ import org.junit.rules.RuleChain
 /**
  * The admin section end to end: admins see only the admin tabs, can change a
  * housing repair's status on the Repairs tab, and the tenant's "My repairs"
- * shows the new status after signing out and continuing as a guest.
+ * shows the new status after signing out and signing in as the resident.
  */
 class AdminRepairsUiTest {
     val ui = createAndroidComposeRule<MainActivity>()
@@ -68,7 +68,13 @@ class AdminRepairsUiTest {
 
             tab("Repairs")
             waitFor("All rooms")
-            // The newest request is the first card; its dropdown shows its current status.
+            // Cards have no status change: that is on the detail screen.
+            ui.onAllNodesWithText("Update").assertCountEquals(0)
+            ui.onNode(hasText(request.reference) and hasClickAction()).performClick()
+            waitFor("Repair details")
+            ui.onNode(hasText("Repairs") and isSelectable()).assertIsSelected()
+            waitFor(request.description)
+            ui.onNodeWithText("Update").performScrollTo()
             ui.onAllNodes(hasText(context.getString(original.labelRes)) and hasClickAction()).onFirst().performClick()
             ui.onNode(hasText(desiredLabel) and hasAnyAncestor(isPopup())).performClick()
             ui.onAllNodes(hasText("Update") and isEnabled()).onFirst().performClick()
@@ -82,7 +88,8 @@ class AdminRepairsUiTest {
             waitFor("Signed in as admin@example.com (Admin)")
             tap("Sign out")
             waitFor("Continue as guest")
-            tap("Continue as guest")
+            com.example.mobileapplication.data.repository.AuthRepository.getInstance(context)
+                .signIn("resident@example.com", "Resident-Demo-2026")
             ui.waitUntil(10_000) { ui.onAllNodes(hasText("Housing") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
             tab("Housing")
             tap("My repairs")

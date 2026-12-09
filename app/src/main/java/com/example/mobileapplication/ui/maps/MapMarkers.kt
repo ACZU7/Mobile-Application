@@ -98,6 +98,18 @@ fun MapView.addMarker(point: GeoPoint, icon: BitmapDrawable, anchorY: Float = Ma
         setOnMarkerClickListener { _, _ -> onClick?.invoke(); onClick != null }
     }.also { overlays.add(it) }
 
+/** Moves overlapping bottom-anchored [markers] apart on screen. Call after [frame], as it depends on the zoom. */
+fun MapView.separate(markers: List<Marker>, width: Int, height: Int) {
+    val apply = {
+        val pixels = markers.map { marker -> projection.toPixels(marker.position, null).let { it.x to it.y } }
+        MapFraming.separate(pixels, width, height).zip(markers).forEach { (offset, marker) ->
+            marker.setAnchor(Marker.ANCHOR_CENTER - offset.first.toFloat() / width, Marker.ANCHOR_BOTTOM - offset.second.toFloat() / height)
+        }
+        invalidate()
+    }
+    if (this.width > 0 && this.height > 0) apply() else addOnFirstLayoutListener { _, _, _, _, _ -> apply() }
+}
+
 /** Moves the camera to show every point, with a margin; one point is shown at street level. */
 fun MapView.frame(points: List<GeoPoint>, singlePointZoom: Double = 15.0, topOverlayFraction: Double = 0.0) {
     if (points.isEmpty()) return

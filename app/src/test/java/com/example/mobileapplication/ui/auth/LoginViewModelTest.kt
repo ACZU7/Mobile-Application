@@ -13,12 +13,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 
 /**
  * Unit tests for [LoginViewModel]: field validation, wrong passwords, the
  * lockout, and signing in as each role. The real [AuthRepository] runs on an
  * in-memory store, so the hashing and lockout logic are tested too.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class LoginViewModelTest {
 
     @get:Rule
@@ -104,6 +108,22 @@ class LoginViewModelTest {
         nowMillis += 18_000
         attempt("admin@example.com", "Admin-Demo-2026")
         assertEquals(Session("admin@example.com", Role.ADMIN), store.current.session)
+    }
+
+    @Test
+    fun lockMessage_countsDownAndThenDisappears() = runTest(mainDispatcherRule.dispatcher) {
+        repeat(5) { attempt("admin@example.com", "wrong") }
+        assertEquals(LoginError.LockedOut(30), viewModel.state.value.error)
+
+        advanceTimeBy(10_001)
+        assertEquals(LoginError.LockedOut(20), viewModel.state.value.error)
+
+        // Typing doesn't hide it while sign-in is still blocked.
+        viewModel.onPasswordChanged("a")
+        assertEquals(LoginError.LockedOut(20), viewModel.state.value.error)
+
+        advanceTimeBy(20_000)
+        assertNull(viewModel.state.value.error)
     }
 
     @Test

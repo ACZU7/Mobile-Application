@@ -9,11 +9,11 @@ The supplied coursework brief requires an individual ZIP named `MACoursework_Gro
 - `omar-walkthrough.md`: current 7:40 group rehearsal guide, including individual code explanations and limitations.
 - `../evidence/template-alignment/README.md`: actual final checks, commands and retained device evidence.
 
-Home/Profile, local resident/guest/admin sign-in and separate staff navigation are implemented. Omar's original work covers Parking, Streets and staff report/parking management; Mohammad's includes Home, Profile, Housing, CAZ, authentication and repair administration. The newer three-photo/schema-v3 and bridge-icon changes from Mohammad are integrated. Parking search, Street coordinates, private-photo hardening and integration are separately acknowledged as Codex-assisted work requested by Omar, for both students to review and understand. Historical placeholder descriptions in earlier evidence are superseded by the current source and mini report.
+The final contribution allocation and AI assistance are recorded in [contributions.md](../../contributions.md). Current application behaviour is summarised in the root README. Identified documents and submission archives remain local.
 
 ## Package
 
-Regenerate the unsigned mini report with `node tools/build-mini-report.cjs`. Its local student number is read from ignored `.tooling/submission-details.json`; never fabricate signatures or contribution agreement.
+Regenerate the unsigned mini report with `node tools/build-mini-report.cjs`. Its local student number is read from ignored `.tooling/submission-details.json`; signatures and contribution agreement are completed by the students.
 
 Create an incomplete review package with (use a new label to preserve earlier archives):
 

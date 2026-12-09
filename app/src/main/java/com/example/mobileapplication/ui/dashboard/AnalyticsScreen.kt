@@ -51,7 +51,6 @@ fun AnalyticsContent(
     Scaffold(topBar = { TopBar(title = stringResource(R.string.staff_analytics), onBack = null) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
-            item { Text(stringResource(R.string.staff_demo), style = MaterialTheme.typography.bodySmall) }
             staffStatusItems(busy, error, saved, onRetry)
             staffFilterItems(filters, filtered.size)
             item { Text(stringResource(R.string.staff_summary), style = MaterialTheme.typography.titleMedium) }

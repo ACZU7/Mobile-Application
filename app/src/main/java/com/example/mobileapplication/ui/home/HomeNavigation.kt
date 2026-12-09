@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.mobileapplication.data.model.RepairRequest
+import com.example.mobileapplication.data.model.StreetReport
 
 /** Route of the Home dashboard, the app's start destination. */
 const val HOME_ROUTE = "home"
@@ -16,7 +17,9 @@ const val HOME_ROUTE = "home"
  */
 fun NavGraphBuilder.homeScreen(
     onServiceSelected: (HomeService) -> Unit,
-    onLatestRepairSelected: (RepairRequest) -> Unit
+    onSignIn: () -> Unit,
+    onLatestRepairSelected: (RepairRequest) -> Unit,
+    onStreetReportSelected: (StreetReport) -> Unit
 ) {
     composable(HOME_ROUTE) {
         val viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
@@ -27,8 +30,11 @@ fun NavGraphBuilder.homeScreen(
             query = query,
             onQueryChanged = viewModel::onQueryChanged,
             onClearQuery = viewModel::onClearQuery,
+            onDemoNoticeDismissed = viewModel::onDemoNoticeDismissed,
             onServiceSelected = onServiceSelected,
-            onLatestRepairSelected = onLatestRepairSelected
+            onSignIn = onSignIn,
+            onLatestRepairSelected = onLatestRepairSelected,
+            onStreetReportSelected = onStreetReportSelected
         )
     }
 }

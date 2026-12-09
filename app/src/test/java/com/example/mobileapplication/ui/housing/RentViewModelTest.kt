@@ -89,8 +89,8 @@ class RentViewModelTest {
     }
 
     @Test
-    fun formatLongDate_writesMonthInFull() {
-        assertEquals("1 December 2026", formatLongDate(LocalDate.of(2026, 12, 1)))
+    fun dueDate_usesTheSameStyleAsEveryOtherDate() {
+        assertEquals("1 Dec 2026", formatDate(LocalDate.of(2026, 12, 1)))
     }
 
     @Test

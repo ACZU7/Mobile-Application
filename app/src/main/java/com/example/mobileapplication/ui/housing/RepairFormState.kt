@@ -48,6 +48,10 @@ data class RepairFormState(
         get() = roomError == null && issueTypeError == null &&
             descriptionError == null && appointmentError == null
 
+    /** True for problems that can be dangerous, so the form asks "Is this an emergency?". */
+    val mayBeEmergency: Boolean
+        get() = issueType == IssueType.LEAK || issueType == IssueType.ELECTRICAL
+
     /** True while the user may add another photo. */
     val canAddPhoto: Boolean
         get() = photos.size < MAX_REPAIR_PHOTOS

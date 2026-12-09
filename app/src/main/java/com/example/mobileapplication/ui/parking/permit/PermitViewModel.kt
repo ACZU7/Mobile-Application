@@ -22,6 +22,7 @@ data class PermitUiState(
     val permit: ResidentPermit? = null,
     val reminderEnabled: Boolean = false,
     val dialog: PermitDialog? = null,
+    val isLoading: Boolean = true,
     val liveZones: Boolean = false,
     val zones: List<com.example.mobileapplication.data.model.CouncilPermitZone> = emptyList(),
     val zoneStatus: com.example.mobileapplication.data.repository.FeedStatus = com.example.mobileapplication.data.repository.FeedStatus.LOADING,
@@ -32,13 +33,13 @@ data class PermitUiState(
     val locationFailed: Boolean = false,
     val selectedZoneId: String? = null
 ) {
-    val isLoading: Boolean get() = permit == null
     val matchingZones get() = point?.let { p -> zones.filter { it.active && it.contains(p) } }.orEmpty()
     val selectedZone get() = zones.find { it.id == selectedZoneId } ?: matchingZones.firstOrNull() ?: zones.firstOrNull()
 }
 
+
 /**
- * Screen 4: sample zone result, the stored resident's permit and the expiry-reminder switch.
+ * Screen 4: zone result, the stored resident's permit and the expiry-reminder switch.
  * Notification permission is handled by the screen; this only acts on the outcome.
  */
 class PermitViewModel(
@@ -107,7 +108,7 @@ class PermitViewModel(
         }
         viewModelScope.launch {
             combine(store.permit, store.reminderEnabled, ::Pair).collect { (permit, enabled) ->
-                _uiState.update { it.copy(permit = permit, reminderEnabled = enabled) }
+                _uiState.update { it.copy(permit = permit, reminderEnabled = enabled, isLoading = false) }
             }
         }
     }
@@ -121,6 +122,17 @@ class PermitViewModel(
             } else {
                 store.setReminderEnabled(false)
                 _uiState.update { it.copy(dialog = PermitDialog.PERMIT_EXPIRED) }
+            }
+        }
+    }
+
+    /** Saves the permit. If the reminder is already on, it is moved to the new expiry date. */
+    fun savePermit(permit: ResidentPermit) {
+        viewModelScope.launch {
+            store.savePermit(permit)
+            if (_uiState.value.reminderEnabled && !scheduler.schedule(permit)) {
+                scheduler.cancel()
+                store.setReminderEnabled(false)
             }
         }
     }

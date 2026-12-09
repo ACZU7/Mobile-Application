@@ -35,6 +35,7 @@ import com.example.mobileapplication.data.model.IssueType
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
+import com.example.mobileapplication.ui.shared.ListRowCard
 import com.example.mobileapplication.ui.shared.PrimaryButton
 import com.example.mobileapplication.ui.shared.StatusChip
 import com.example.mobileapplication.ui.shared.TopBar
@@ -80,7 +81,7 @@ fun MyRepairsScreen(
     }
 }
 
-/** The scrolling list of request rows, with the demonstration notice at the top. */
+/** The scrolling list of request rows. */
 @Composable
 private fun RepairList(requests: List<RepairRequest>, onRequestClick: (RepairRequest) -> Unit) {
     LazyColumn(
@@ -90,23 +91,16 @@ private fun RepairList(requests: List<RepairRequest>, onRequestClick: (RepairReq
             .widthIn(max = Dimens.MaxContentWidth)
             .fillMaxWidth()
     ) {
-        item {
-            Text(
-                text = stringResource(R.string.housing_demo_notice),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
         items(requests, key = { it.reference }) { request ->
             RepairRow(request = request, onClick = { onRequestClick(request) })
         }
     }
 }
 
-/** One request: problem type, reference and room, date, a "Sample" label if needed, and its status. */
+/** One request: problem type, reference and room, date and status. */
 @Composable
 private fun RepairRow(request: RepairRequest, onClick: () -> Unit) {
-    HousingListRow(
+    ListRowCard(
         icon = request.issueType.icon,
         title = stringResource(request.issueType.labelRes),
         supportingText = stringResource(
@@ -121,14 +115,6 @@ private fun RepairRow(request: RepairRequest, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (request.isSample) {
-                Text(
-                    text = stringResource(R.string.housing_my_repairs_sample_label),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            }
         },
         trailing = {
             StatusChip(text = stringResource(request.status.labelRes), type = request.status.chipType)

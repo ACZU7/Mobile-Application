@@ -2,6 +2,11 @@ package com.example.mobileapplication.ui.parking
 
 import kotlinx.coroutines.flow.map
 import com.example.mobileapplication.data.repository.DataStoreProfileRepository
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.LocalParking
+import androidx.compose.runtime.Composable
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -14,25 +19,52 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavBackStackEntry
+import com.example.mobileapplication.R
 import com.example.mobileapplication.data.repository.DataStorePermitStore
 import com.example.mobileapplication.data.repository.ParkingRepository
+import com.example.mobileapplication.ui.auth.canSeePersonalData
+import com.example.mobileapplication.ui.auth.sharedSessionViewModel
+import com.example.mobileapplication.ui.parking.permit.PermitFormScreen
 import com.example.mobileapplication.ui.parking.permit.PermitViewModel
 import com.example.mobileapplication.ui.parking.permit.PermitZoneScreen
 import com.example.mobileapplication.ui.parking.permit.WorkManagerPermitReminderScheduler
 import com.example.mobileapplication.ui.parking.permit.openNotificationSettings
 import com.example.mobileapplication.ui.parking.permit.rememberNotificationPermissionRequest
+import com.example.mobileapplication.ui.shared.MenuItem
+import com.example.mobileapplication.ui.shared.MenuScreen
 
 const val PARKING_GRAPH_ROUTE = "parking"
 
 object ParkingRoutes {
+    /** The Parking tab's first screen. */
+    const val MENU = "parking/menu"
     const val LIST = "parking/list"
     const val DETAILS = "parking/details"
     const val PERMIT = "parking/permit"
+    /** "Add my permit", always opened from [PERMIT]. */
+    const val PERMIT_FORM = "parking/permit/form"
 }
 
 /** Graph-scoped state keeps the selected location and filters across the finder and details screens. */
 fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
-    navigation(startDestination = ParkingRoutes.LIST, route = PARKING_GRAPH_ROUTE) {
+    navigation(startDestination = ParkingRoutes.MENU, route = PARKING_GRAPH_ROUTE) {
+        composable(ParkingRoutes.MENU) {
+            MenuScreen(
+                title = stringResource(R.string.nav_parking),
+                intro = stringResource(R.string.menu_intro),
+                items = listOf(
+                    MenuItem(
+                        Icons.Filled.DirectionsCar, stringResource(R.string.parking_title),
+                        stringResource(R.string.parking_menu_find)
+                    ) { navController.navigate(ParkingRoutes.LIST) { launchSingleTop = true } },
+                    MenuItem(
+                        Icons.Filled.LocalParking, stringResource(R.string.permit_entry),
+                        stringResource(R.string.parking_menu_permit)
+                    ) { navController.navigate(ParkingRoutes.PERMIT) { launchSingleTop = true } }
+                )
+            )
+        }
         composable(ParkingRoutes.LIST) { entry ->
             val graphEntry = remember(entry) { navController.getBackStackEntry(PARKING_GRAPH_ROUTE) }
             val appContext = LocalContext.current.applicationContext
@@ -41,7 +73,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                     ParkingViewModel(ParkingRepository.getLiveInstance(appContext),
                         savedPostcode = DataStoreProfileRepository(appContext).profile.map { it.postcode }) { park ->
                         listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
-                            appContext.getString(park.area.labelRes), appContext.getString(park.type.labelRes)).joinToString(" ")
+                            appContext.getString(park.area.labelRes), appContext.getString(park.typeLabelRes)).joinToString(" ")
                     }
                 }
             })
@@ -54,9 +86,10 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             )
             ParkingListScreen(
                 state = state,
+                onBack = { navController.popBackStack() },
                 onSearchChanged = viewModel::onSearchChanged,
                 onRefresh = viewModel::refresh,
-                onTypeSelected = viewModel::onTypeSelected,
+
                 onAreaSelected = viewModel::onAreaSelected,
                 onClearFilters = viewModel::clearFilters,
                 onFinderFilterSelected = viewModel::onFinderFilterSelected,
@@ -83,7 +116,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                     ParkingViewModel(ParkingRepository.getLiveInstance(appContext),
                         savedPostcode = DataStoreProfileRepository(appContext).profile.map { it.postcode }) { park ->
                         listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
-                            appContext.getString(park.area.labelRes), appContext.getString(park.type.labelRes)).joinToString(" ")
+                            appContext.getString(park.area.labelRes), appContext.getString(park.typeLabelRes)).joinToString(" ")
                     }
                 }
             })
@@ -105,20 +138,11 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                 onDismissDirectionsUnavailable = viewModel::dismissDirectionsUnavailable
             )
         }
-        composable(ParkingRoutes.PERMIT) {
+        composable(ParkingRoutes.PERMIT) { entry ->
             val context = LocalContext.current
-            val viewModel: PermitViewModel = viewModel(
-                factory = viewModelFactory {
-                    initializer {
-                        PermitViewModel(
-                            DataStorePermitStore(context.applicationContext),
-                            WorkManagerPermitReminderScheduler(context.applicationContext),
-                            loadZones = com.example.mobileapplication.data.remote.CouncilPermitZoneApi(context.applicationContext)::load,
-                            savedPostcode = DataStoreProfileRepository(context.applicationContext).profile.map { it.postcode }
-                        )
-                    }
-                }
-            )
+            val viewModel = permitViewModel(entry)
+            val session = sharedSessionViewModel()
+
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val enableReminder = rememberNotificationPermissionRequest(
                 onAllowed = viewModel::enableReminder,
@@ -141,8 +165,41 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                     val uri = state.selectedZone?.officialUrl ?: "https://www.bristol.gov.uk/residents/parking/residents-parking-schemes-rps/residents-parking-scheme-areas"
                     try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(uri))) }
                     catch (_: android.content.ActivityNotFoundException) { android.widget.Toast.makeText(context, uri, android.widget.Toast.LENGTH_LONG).show() }
-                }
+                },
+                onEditPermit = { navController.navigate(ParkingRoutes.PERMIT_FORM) { launchSingleTop = true } },
+                showPermit = canSeePersonalData(session),
+                onSignIn = session::onGuestSignIn
+
             )
         }
+        composable(ParkingRoutes.PERMIT_FORM) { entry ->
+            val permitEntry = remember(entry) { navController.getBackStackEntry(ParkingRoutes.PERMIT) }
+            val viewModel = permitViewModel(permitEntry)
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            // Wait for the saved permit, so the form starts with its values.
+            if (!state.isLoading) {
+                // The permit when the form opened: saving must not change the form's title on the way out.
+                val permit = remember { state.permit }
+                PermitFormScreen(
+                    permit = permit,
+                    onSave = {
+                        viewModel.savePermit(it)
+                        navController.popBackStack(ParkingRoutes.PERMIT, inclusive = false)
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
     }
+}
+
+/** The permit screen's ViewModel, which the "Add my permit" form shares. */
+@Composable
+private fun permitViewModel(owner: NavBackStackEntry): PermitViewModel {
+    val context = LocalContext.current.applicationContext
+    return viewModel(viewModelStoreOwner = owner, factory = viewModelFactory {
+        initializer { PermitViewModel(DataStorePermitStore(context), WorkManagerPermitReminderScheduler(context),
+            loadZones = com.example.mobileapplication.data.remote.CouncilPermitZoneApi(context)::load,
+            savedPostcode = DataStoreProfileRepository(context).profile.map { it.postcode }) }
+    })
 }

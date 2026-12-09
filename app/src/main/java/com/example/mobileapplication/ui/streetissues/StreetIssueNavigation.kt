@@ -8,36 +8,81 @@ import androidx.navigation.*
 import androidx.navigation.compose.composable
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewModelScope
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.repository.StreetReportRepository
+import com.example.mobileapplication.ui.auth.canSeePersonalData
+import com.example.mobileapplication.ui.auth.sharedSessionViewModel
+import com.example.mobileapplication.ui.cleanairzone.CLEAN_AIR_ZONE_GRAPH_ROUTE
+import com.example.mobileapplication.ui.shared.MenuItem
+import com.example.mobileapplication.ui.shared.MenuScreen
+import com.example.mobileapplication.ui.shared.SignInRequiredScreen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 
 const val STREET_GRAPH_ROUTE = "streets"
-private const val FORM = "streets/form"
-private const val CONFIRMATION = "streets/confirmation"
-private const val REPORTS = "streets/reports"
-private const val STATUS = "streets/status/{reference}"
+
+object StreetRoutes {
+    /** The Streets tab's first screen. */
+    const val MENU = "streets/menu"
+    const val FORM = "streets/form"
+    const val CONFIRMATION = "streets/confirmation"
+    const val REPORTS = "streets/reports"
+    const val STATUS = "streets/status/{reference}"
+    fun statusFor(reference: String) = "streets/status/$reference"
+}
 /** Full-screen camera; the app hides the bottom bar on this route. */
 const val STREET_CAMERA_ROUTE = "streets/camera"
 
 fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
-    navigation(startDestination = FORM, route = STREET_GRAPH_ROUTE) {
-        composable(FORM) { entry ->
+    navigation(startDestination = StreetRoutes.MENU, route = STREET_GRAPH_ROUTE) {
+        composable(StreetRoutes.MENU) {
+            val signedIn = canSeePersonalData(sharedSessionViewModel())
+            MenuScreen(
+                title = stringResource(R.string.nav_streets),
+                intro = stringResource(R.string.menu_intro),
+                items = listOf(
+                    MenuItem(Icons.Filled.Warning, stringResource(R.string.street_title), stringResource(R.string.street_menu_report)) {
+                        navController.navigate(StreetRoutes.FORM) { launchSingleTop = true }
+                    },
+                    MenuItem(Icons.AutoMirrored.Filled.ListAlt, stringResource(R.string.street_reports),
+                        stringResource(if (signedIn) R.string.street_menu_reports else R.string.guest_my_reports)) {
+                        navController.navigate(StreetRoutes.REPORTS) { launchSingleTop = true }
+                    },
+                    MenuItem(Icons.Filled.Eco, stringResource(R.string.caz_title), stringResource(R.string.street_menu_caz)) {
+                        navController.navigate(CLEAN_AIR_ZONE_GRAPH_ROUTE) { launchSingleTop = true }
+                    }
+                )
+            )
+        }
+        composable(StreetRoutes.FORM) { entry ->
             val vm = streetViewModel(navController, entry)
             val form by vm.formState.collectAsStateWithLifecycle()
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
             val saving by vm.saving.collectAsStateWithLifecycle()
-            StreetFormScreen(form, vm::category, vm::description, vm::location,
+            StreetFormScreen(form, vm::category, vm::description,
+                // Not the screen's own scope: the pin must still move if the user leaves before the address is found.
+                onLocation = { vm.viewModelScope.launch { vm.address(it) } },
                 onAddPhoto = { navController.navigate(STREET_CAMERA_ROUTE) { launchSingleTop = true } },
                 onRemovePhoto = { vm.removePhoto(it); StreetPhotoStorage.delete(context, it) },
                 onSubmit = { scope.launch(Dispatchers.Main.immediate) {
-                    if (vm.submit()) navController.navigate(CONFIRMATION) { popUpTo(FORM) }
+                    if (vm.submit()) navController.navigate(StreetRoutes.CONFIRMATION) {
+                        popUpTo(StreetRoutes.FORM) { inclusive = true }
+                    }
                 } },
-                onReports = { navController.navigate(REPORTS) }, onBack = { navController.popBackStack() }, saving = saving, onCoordinates = vm::coordinates, onFindAddress = vm::findAddress)
+                onBack = { navController.popBackStack() },
+                onDiscard = {
+                    form.photos.forEach { StreetPhotoStorage.delete(context, it) }
+                    vm.discard()
+                    navController.popBackStack()
+                }, saving = saving, onCoordinates = vm::coordinates, onMovePin = vm::movePin)
         }
         composable(STREET_CAMERA_ROUTE) { entry ->
             val vm = streetViewModel(navController, entry)
@@ -46,26 +91,34 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
                 onPhoto = { vm.addPhoto(it); navController.popBackStack() },
                 onClose = { navController.popBackStack() })
         }
-        composable(CONFIRMATION) { entry ->
+        composable(StreetRoutes.CONFIRMATION) { entry ->
             val vm = streetViewModel(navController, entry)
             val report by vm.selectedReport.collectAsStateWithLifecycle()
             StreetConfirmationScreen(report,
-                onStatus = { report?.let { navController.navigate("streets/status/${it.reference}") } },
-                onAnother = { navController.popBackStack(FORM, false) }, onBack = { navController.popBackStack() })
+                onStatus = { report?.let { navController.navigate(StreetRoutes.statusFor(it.reference)) } },
+                onAnother = {
+                    navController.navigate(StreetRoutes.FORM) { popUpTo(StreetRoutes.CONFIRMATION) { inclusive = true } }
+                }, onBack = { navController.popBackStack() })
         }
-        composable(REPORTS) { entry ->
+        composable(StreetRoutes.REPORTS) { entry ->
+            val session = sharedSessionViewModel()
+            if (!canSeePersonalData(session)) {
+                SignInRequiredScreen(stringResource(R.string.street_reports), session::onGuestSignIn,
+                    onBack = { navController.popBackStack() }, message = stringResource(R.string.guest_my_reports))
+                return@composable
+            }
             val vm = streetViewModel(navController, entry)
             val reports by vm.reports.collectAsStateWithLifecycle()
             val filter by vm.filter.collectAsStateWithLifecycle()
             StreetReportsScreen(reports, filter, vm::filter,
-                onReport = { navController.navigate("streets/status/$it") }, onBack = { navController.popBackStack() })
+                onReport = { navController.navigate(StreetRoutes.statusFor(it)) }, onBack = { navController.popBackStack() })
         }
-        composable(STATUS, arguments = listOf(navArgument("reference") { type = NavType.StringType })) { entry ->
+        composable(StreetRoutes.STATUS, arguments = listOf(navArgument("reference") { type = NavType.StringType })) { entry ->
             val vm = streetViewModel(navController, entry)
             val reports by vm.reports.collectAsStateWithLifecycle()
             val report = reports.find { it.reference == entry.arguments?.getString("reference") }
             StreetStatusScreen(report, onReports = {
-                navController.navigate(REPORTS) { popUpTo(FORM); launchSingleTop = true }
+                navController.navigate(StreetRoutes.REPORTS) { popUpTo(StreetRoutes.MENU); launchSingleTop = true }
             }, onBack = { navController.popBackStack() })
         }
     }
@@ -76,15 +129,7 @@ private fun streetViewModel(navController: NavHostController, entry: NavBackStac
     val graph = remember(entry) { navController.getBackStackEntry(STREET_GRAPH_ROUTE) }
     val context = LocalContext.current.applicationContext
     val vm: StreetIssuesViewModel = viewModel(viewModelStoreOwner = graph, factory = viewModelFactory {
-        initializer { StreetIssuesViewModel(StreetReportRepository.getInstance(context)) { query ->
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                check(android.location.Geocoder.isPresent())
-                @Suppress("DEPRECATION")
-                val matches = android.location.Geocoder(context, java.util.Locale.UK)
-                    .getFromLocationName(query, 5, 51.38, -2.75, 51.55, -2.45).orEmpty()
-                matches.firstOrNull { it.hasLatitude() && it.hasLongitude() && it.latitude in 51.38..51.55 && it.longitude in -2.75..-2.45 }
-            }
-        } }
+        initializer { StreetIssuesViewModel(StreetReportRepository.getInstance(context), BristolAddressFinder(context)) }
     })
     val failed by vm.storageError.collectAsStateWithLifecycle()
     if (failed) AlertDialog(onDismissRequest = vm::dismissStorageError,

@@ -3,6 +3,7 @@ package com.example.mobileapplication.ui.streetissues
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.*
 import com.example.mobileapplication.data.repository.StreetReportRepository
+import com.example.mobileapplication.ui.parking.GeoPoint
 import org.junit.Assert.*
 import org.junit.Test
 import kotlinx.coroutines.test.runTest
@@ -72,5 +73,51 @@ class StreetIssuesTest {
         vm.filter(StreetStatus.IN_PROGRESS); assertEquals(StreetStatus.IN_PROGRESS, vm.filter.value)
         vm.filter(null); assertNull(vm.filter.value)
         vm.select("SR-2026-0003"); assertEquals(repo.get("SR-2026-0003"), vm.selectedReport.value)
+    }
+    @Test fun changingTheAddressMovesThePinAndIsSavedWithTheReport() = runTest {
+        val repo = repository(); val vm = StreetIssuesViewModel(repo) { GeoPoint(51.4770, -2.5890) }
+        vm.address(" Gloucester Road ")
+        assertEquals("Gloucester Road", vm.formState.value.locationLabel)
+        assertEquals(51.4770, vm.formState.value.latitude, 0.0)
+        vm.category(StreetCategory.POTHOLE); vm.description("A pothole at the crossing")
+        assertTrue(vm.submit())
+        assertEquals(51.4770, vm.selectedReport.value!!.latitude, 0.0)
+        assertEquals(-2.5890, vm.selectedReport.value!!.longitude, 0.0)
+    }
+    @Test fun unknownAddressNeedsThePinToBePlacedByHand() = runTest {
+        val vm = StreetIssuesViewModel(repository()) { null }
+        vm.category(StreetCategory.POTHOLE); vm.description("A pothole at the crossing")
+        vm.address("Nowhere Lane")
+        assertTrue(vm.formState.value.addressNotFound)
+        assertFalse(vm.submit())
+        assertEquals(R.string.street_error_pin, vm.formState.value.locationError)
+        vm.movePin(51.46, -2.60)
+        assertTrue(vm.submit())
+        assertEquals(51.46, vm.selectedReport.value!!.latitude, 0.0)
+    }
+    @Test fun currentLocationAfterAnUnknownAddressIsAccepted() = runTest {
+        val vm = StreetIssuesViewModel(repository()) { null }
+        vm.address("Nowhere Lane"); vm.coordinates(51.46, -2.60, "Current location")
+        assertFalse(vm.formState.value.addressNotFound)
+        assertTrue(vm.formState.value.pinPlaced)
+    }
+    @Test fun mainStreetsAreFoundWithoutTheInternet() {
+        assertNotNull(BristolStreets.find("12 Gloucester Road, Bristol"))
+        assertNull(BristolStreets.find("Nowhere Lane"))
+    }
+    @Test fun discardEmptiesAHalfFilledForm() = runTest {
+        val vm = StreetIssuesViewModel(repository())
+        assertFalse(vm.formState.value.hasChanges)
+        vm.description("Half"); assertTrue(vm.formState.value.hasChanges)
+        vm.discard(); assertEquals(StreetFormState(), vm.formState.value)
+    }
+    @Test fun everyFailedSubmitIsCountedSoTheScreenScrollsAgain() = runTest {
+        val vm = StreetIssuesViewModel(repository())
+        vm.submit(); vm.submit()
+        assertEquals(2, vm.formState.value.failedSubmits)
+    }
+    @Test fun sampleReportsAreInDifferentPlaces() {
+        val samples = repository().reports.value
+        assertEquals(samples.size, samples.map { it.latitude to it.longitude }.distinct().size)
     }
 }

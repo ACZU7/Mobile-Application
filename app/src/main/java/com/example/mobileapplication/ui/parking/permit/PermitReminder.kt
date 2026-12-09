@@ -20,11 +20,10 @@ import androidx.work.workDataOf
 import com.example.mobileapplication.MainActivity
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.ResidentPermit
+import com.example.mobileapplication.ui.housing.formatDate
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.concurrent.TimeUnit
 
 /** When the expiry reminder fires. Free of Android types so it can be unit tested. */
@@ -99,7 +98,7 @@ class PermitReminderWorker(context: Context, params: WorkerParameters) : Worker(
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val expiryText = expiry.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+        val expiryText = formatDate(expiry)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.permit_notification_title))

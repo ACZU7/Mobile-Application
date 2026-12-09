@@ -22,3 +22,8 @@ local.properties
 /docs/submission/*.pdf
 __pycache__/
 *.pyc
+
+# Local assistant instructions, template and publication artifacts
+/AGENTS.md
+/CLAUDE.md
+/Design Report Template.docx

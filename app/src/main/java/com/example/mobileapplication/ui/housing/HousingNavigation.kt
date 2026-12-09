@@ -6,10 +6,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.example.mobileapplication.R
 import com.example.mobileapplication.ui.streetissues.StreetCameraScreen
 import com.example.mobileapplication.ui.streetissues.StreetPhotoStorage
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
@@ -18,6 +20,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.example.mobileapplication.ui.auth.canSeePersonalData
+import com.example.mobileapplication.ui.auth.sharedSessionViewModel
+import com.example.mobileapplication.ui.shared.SignInRequiredScreen
 
 /** Route of the whole Housing section. The main navigation navigates here to open it. */
 const val HOUSING_GRAPH_ROUTE = "housing"
@@ -74,6 +79,7 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
             val requests by viewModel.requests.collectAsStateWithLifecycle()
             HousingHomeScreen(
                 repairCount = requests?.size,
+                showPersonalData = canSeePersonalData(sharedSessionViewModel()),
                 onReportRepair = { navController.navigate(HousingRoutes.FORM) },
                 onMyRepairs = { navController.navigate(HousingRoutes.MY_REPAIRS) },
                 onRentAccount = { navController.navigate(HousingRoutes.RENT_ACCOUNT) }
@@ -81,6 +87,15 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
         }
 
         composable(HousingRoutes.RENT_ACCOUNT) {
+            val session = sharedSessionViewModel()
+            if (!canSeePersonalData(session)) {
+                SignInRequiredScreen(
+                    title = stringResource(R.string.rent_title),
+                    onSignIn = session::onGuestSignIn,
+                    onBack = { navController.popBackStack() }
+                )
+                return@composable
+            }
             // The rent screen has its own ViewModel; it doesn't need the repair state.
             val viewModel: RentViewModel = viewModel(factory = RentViewModel.Factory)
             val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -99,6 +114,15 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
         }
 
         composable(HousingRoutes.MY_REPAIRS) { entry ->
+            val session = sharedSessionViewModel()
+            if (!canSeePersonalData(session)) {
+                SignInRequiredScreen(
+                    title = stringResource(R.string.housing_my_repairs_title),
+                    onSignIn = session::onGuestSignIn,
+                    onBack = { navController.popBackStack() }
+                )
+                return@composable
+            }
             val viewModel = housingViewModel(navController, entry)
             val requests by viewModel.requests.collectAsStateWithLifecycle()
             MyRepairsScreen(
@@ -117,6 +141,16 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
         }
 
         composable(HousingRoutes.FORM) { entry ->
+            val session = sharedSessionViewModel()
+            if (!canSeePersonalData(session)) {
+                SignInRequiredScreen(
+                    title = stringResource(R.string.housing_form_title),
+                    onSignIn = session::onGuestSignIn,
+                    onBack = { navController.popBackStack() },
+                    message = stringResource(R.string.guest_report_repair)
+                )
+                return@composable
+            }
             val viewModel = housingViewModel(navController, entry)
             val state by viewModel.formState.collectAsStateWithLifecycle()
             // Only offer a back arrow on the first step if there is a screen to go back to.
@@ -171,7 +205,9 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
                 request = request,
                 saveStatus = saveStatus,
                 onViewProgress = { navController.navigate(HousingRoutes.PROGRESS) },
-                onDone = {
+                // The form has left the back stack, so this returns to where the report was started.
+                onDone = dropUnlessResumed { navController.popBackStack() },
+                onReportAnother = {
                     navController.navigate(HousingRoutes.FORM) {
                         popUpTo(HousingRoutes.CONFIRMATION) { inclusive = true }
                     }

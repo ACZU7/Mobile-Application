@@ -1,21 +1,14 @@
 package com.example.mobileapplication.ui.housing
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,13 +21,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.AppointmentPreference
 import com.example.mobileapplication.data.model.IssueType
 import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.RepairStatus
 import com.example.mobileapplication.data.model.Room
+import com.example.mobileapplication.ui.shared.AppCard
 import com.example.mobileapplication.ui.shared.StatusChip
 import com.example.mobileapplication.ui.shared.Stepper
 import com.example.mobileapplication.ui.shared.StepperItem
@@ -42,15 +35,11 @@ import com.example.mobileapplication.ui.shared.StepperState
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
-import com.example.mobileapplication.ui.theme.extendedColors
 import java.time.LocalDate
 
 /**
- * Shows a saved repair request and its (demonstration) progress, styled like the
+ * Shows a saved repair request and its progress, styled like the
  * top card of the "My reports" mockup: reference, status chip and a stage timeline.
- *
- * The status is clearly labelled "Demonstration status – not a real council
- * record" so nobody mistakes it for real council data.
  *
  * @param request The request to show, or null if none is selected.
  * @param onBack Called when the user taps the back arrow.
@@ -101,8 +90,7 @@ fun RepairProgressScreen(
 }
 
 /**
- * The status card: the reference and status chip, the stage timeline, and the
- * demonstration label.
+ * The status card: the reference and status chip and the stage timeline.
  */
 @Composable
 private fun StatusCard(request: RepairRequest) {
@@ -139,33 +127,7 @@ private fun StatusCard(request: RepairRequest) {
                     StepperItem(label = stringResource(step.stage.labelRes), state = step.state.stepperState)
                 }
             )
-
-            DemonstrationLabel()
         }
-    }
-}
-
-/** The "not a real council record" label, on a highlighted background so it is noticed. */
-@Composable
-private fun DemonstrationLabel() {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.extendedColors.surfaceTint, MaterialTheme.shapes.medium)
-            .padding(Dimens.CardSpacing)
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Info,
-            contentDescription = null, // the text says what this is
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(Modifier.width(Dimens.GroupSpacing))
-        Text(
-            text = stringResource(R.string.housing_progress_demo_label),
-            style = MaterialTheme.typography.bodySmall
-        )
     }
 }
 

@@ -3,6 +3,8 @@ package com.example.mobileapplication
 import com.example.mobileapplication.data.model.Role
 import org.junit.rules.RuleChain
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
@@ -21,7 +23,7 @@ class PhaseFourSharedServicesTest {
     }
 
     @Test fun housingRepairSubmissionAndProgress() {
-        ui.onNodeWithText("Housing").performClick()
+        ui.onNode(hasText("Housing") and isSelectable()).performClick()
         node(R.string.housing_form_title).reveal().performClick()
         node(R.string.housing_form_next).performClick()
         node(R.string.housing_error_room).assertExists()
@@ -38,10 +40,9 @@ class PhaseFourSharedServicesTest {
         node(R.string.housing_confirmation_view_progress).reveal().performClick()
         node(R.string.housing_progress_title).assertIsDisplayed()
         ui.onNodeWithText("Fictional Phase 4 kitchen leak for regression testing.").reveal().assertIsDisplayed()
-        node(R.string.housing_progress_demo_label).assertExists()
     }
 
-    @Test fun cazValidationAndLiveFailureNeverInventChargeDecision() {
+    @Test fun cazValidationAndEveryOutcomeOffersTheOfficialChecker() {
         node(R.string.home_service_clean_air_zone).reveal().performClick()
         node(R.string.caz_check_button).reveal().performClick()
         node(R.string.caz_error_empty).assertExists()
@@ -52,7 +53,6 @@ class PhaseFourSharedServicesTest {
         ui.waitUntil(30_000) { ui.onAllNodesWithText(text(expected)).fetchSemanticsNodes().isNotEmpty() }
         node(expected).reveal().assertIsDisplayed()
         node(R.string.caz_official_checker_button).reveal().assertIsDisplayed()
-        node(R.string.caz_result_no_charge_title).assertDoesNotExist()
         node(R.string.caz_result_charge_title).assertDoesNotExist()
     }
 }

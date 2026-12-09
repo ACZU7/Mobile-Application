@@ -26,7 +26,12 @@ data class CarPark(
     val capacity: Int? = null,
     val fee: String? = null,
     val isReal: Boolean = false
-)
+) {
+    /** The type name shown everywhere: "Park & Ride", or the kind of car park. The same names as the filters. */
+    val typeLabelRes: Int
+        @StringRes get() = if (type == ParkingType.PARK_AND_RIDE) R.string.parking_type_park_and_ride else category.labelRes
+}
+
 
 enum class ParkingCategory(@param:StringRes val labelRes: Int) {
     UNKNOWN(R.string.parking_category_unknown),
@@ -34,10 +39,7 @@ enum class ParkingCategory(@param:StringRes val labelRes: Int) {
     SURFACE(R.string.parking_surface)
 }
 
-enum class ParkingType(@param:StringRes val labelRes: Int) {
-    CAR_PARK(R.string.parking_type_car_park),
-    PARK_AND_RIDE(R.string.parking_type_park_and_ride)
-}
+enum class ParkingType { CAR_PARK, PARK_AND_RIDE }
 
 enum class ParkingArea(@param:StringRes val labelRes: Int) {
     CENTRE(R.string.parking_area_centre),

@@ -37,10 +37,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -97,6 +99,15 @@ fun CleanAirZoneScreen(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
+    // Close the keyboard once there is a result, so it doesn't cover it.
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(state.result) { if (state.result != null) focusManager.clearFocus() }
+    val check = {
+        // Checking the same plate again doesn't change the result, so the effect above doesn't run.
+        if (state.result != null) focusManager.clearFocus()
+        onCheck()
+    }
+
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -135,7 +146,7 @@ fun CleanAirZoneScreen(
                 NumberPlateField(
                     value = state.registration,
                     onValueChange = onRegistrationChanged,
-                    onDone = onCheck
+                    onDone = check
                 )
                 Spacer(Modifier.height(Dimens.GroupSpacing))
                 state.savedRegistration?.let { saved ->
@@ -195,6 +206,7 @@ fun CleanAirZoneScreen(
                     SecondaryButton(stringResource(R.string.caz_official_checker_button), onOpenOfficialChecker)
                     state.officialCheckerFallbackUrl?.let { LinkFallbackMessage(it) }
                 }
+
                 state.result?.let {
                     Spacer(Modifier.height(Dimens.ScreenPadding))
                     CazResult(it)

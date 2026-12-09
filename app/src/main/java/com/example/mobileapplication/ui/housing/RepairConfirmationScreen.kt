@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,12 +62,14 @@ import java.time.LocalDate
  * @param saveStatus Whether the request is still being saved or failed to save.
  * While saving, a progress indicator is shown; on failure, a message and a way back to the form.
  * @param onViewProgress Called when the user taps "View progress".
- * @param onDone Called when the user wants to go back to a new, empty form.
+ * @param onReportAnother Called when the user wants to go back to a new, empty form.
+ * @param onDone Called when the user has finished.
  */
 @Composable
 fun RepairConfirmationScreen(
     request: RepairRequest?,
     onViewProgress: () -> Unit,
+    onReportAnother: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
     saveStatus: SaveStatus = SaveStatus.IDLE
@@ -108,12 +112,12 @@ fun RepairConfirmationScreen(
                         color = MaterialTheme.colorScheme.error,
                         textAlign = TextAlign.Center
                     )
-                    SecondaryButton(text = stringResource(R.string.housing_confirmation_try_again), onClick = onDone)
+                    SecondaryButton(text = stringResource(R.string.housing_confirmation_try_again), onClick = onReportAnother)
                     return@Column
                 }
                 if (request == null) {
                     Text(stringResource(R.string.housing_no_request), style = MaterialTheme.typography.bodyMedium)
-                    SecondaryButton(text = stringResource(R.string.housing_confirmation_done), onClick = onDone)
+                    SecondaryButton(text = stringResource(R.string.housing_confirmation_another), onClick = onReportAnother)
                     return@Column
                 }
 
@@ -133,19 +137,15 @@ fun RepairConfirmationScreen(
 
                 ReferenceCard(request)
                 RepairDetailsCard(request = request)
-
-                Text(
-                    text = stringResource(R.string.housing_demo_notice),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
+                TextButton(onClick = onReportAnother, modifier = Modifier.heightIn(min = Dimens.ButtonHeight)) {
+                    Text(stringResource(R.string.housing_confirmation_another), style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
     }
 }
 
-/** The "View progress" and "Report another repair" buttons at the bottom of the screen. */
+/** The "Done" and "View progress" buttons at the bottom of the screen. */
 @Composable
 private fun ConfirmationActions(onViewProgress: () -> Unit, onDone: () -> Unit) {
     Box(
@@ -159,15 +159,15 @@ private fun ConfirmationActions(onViewProgress: () -> Unit, onDone: () -> Unit) 
             verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing),
             modifier = Modifier.widthIn(max = Dimens.MaxContentWidth)
         ) {
-            PrimaryButton(text = stringResource(R.string.housing_confirmation_view_progress), onClick = onViewProgress)
-            SecondaryButton(text = stringResource(R.string.housing_confirmation_done), onClick = onDone)
+            PrimaryButton(text = stringResource(R.string.housing_confirmation_done), onClick = onDone)
+            SecondaryButton(text = stringResource(R.string.housing_confirmation_view_progress), onClick = onViewProgress)
         }
     }
 }
 
 /** The green success tick circle used on success screens. */
 @Composable
-private fun SuccessTick() {
+internal fun SuccessTick() {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -233,6 +233,7 @@ private fun RepairConfirmationScreenPreview() {
                 status = RepairStatus.SUBMITTED
             ),
             onViewProgress = {},
+            onReportAnother = {},
             onDone = {}
         )
     }
@@ -243,7 +244,7 @@ private fun RepairConfirmationScreenPreview() {
 @Composable
 private fun RepairConfirmationScreenSavingPreview() {
     MobileApplicationTheme {
-        RepairConfirmationScreen(request = null, onViewProgress = {}, onDone = {}, saveStatus = SaveStatus.SAVING)
+        RepairConfirmationScreen(request = null, onViewProgress = {}, onReportAnother = {}, onDone = {}, saveStatus = SaveStatus.SAVING)
     }
 }
 
@@ -252,6 +253,6 @@ private fun RepairConfirmationScreenSavingPreview() {
 @Composable
 private fun RepairConfirmationScreenFailedPreview() {
     MobileApplicationTheme {
-        RepairConfirmationScreen(request = null, onViewProgress = {}, onDone = {}, saveStatus = SaveStatus.FAILED)
+        RepairConfirmationScreen(request = null, onViewProgress = {}, onReportAnother = {}, onDone = {}, saveStatus = SaveStatus.FAILED)
     }
 }

@@ -51,6 +51,8 @@ class RepairPhotosUiTest {
         ui.onNodeWithText("Add photos – coming soon").assertDoesNotExist()
 
         ui.onNodeWithText(text(R.string.street_photo_add)).performClick()
+        // Once a photo is added, "continue without them" is hidden.
+        ui.onNodeWithText(text(R.string.housing_photos_skip_hint)).assertDoesNotExist()
         ui.onNodeWithText(text(R.string.street_photo_add_another)).performClick()
         ui.onNodeWithText(text(R.string.street_photo_add_another)).performClick()
         assertEquals(3, state.photos.size)
@@ -70,7 +72,7 @@ class RepairPhotosUiTest {
             createdDate = LocalDate.of(2026, 12, 2), status = RepairStatus.SUBMITTED,
             photoUris = listOf("file:///photos/a.jpg", "file:///photos/b.jpg")
         )
-        ui.setContent { MobileApplicationTheme { RepairConfirmationScreen(request, onViewProgress = {}, onDone = {}) } }
+        ui.setContent { MobileApplicationTheme { RepairConfirmationScreen(request, onViewProgress = {}, onReportAnother = {}, onDone = {}) } }
 
         ui.onNodeWithText(text(R.string.housing_detail_photos)).assertExists()
         ui.onNodeWithContentDescription(text(R.string.housing_photo_description, 1)).assertExists()

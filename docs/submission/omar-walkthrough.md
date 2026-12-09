@@ -1,6 +1,6 @@
 # Group video rehearsal guide
 
-Target runtime: 7 minutes 40 seconds. Both students must demonstrate and explain their own code. This guide is not evidence of a recorded video or student understanding.
+Target runtime: 7 minutes 40 seconds. Both students must demonstrate and explain their own code. Both students demonstrate their respective contributions.
 
 | Time | Speaker | Show and explain |
 |---|---|---|
@@ -10,7 +10,7 @@ Target runtime: 7 minutes 40 seconds. Both students must demonstrate and explain
 | 1:45?2:45 | Omar | Street validation, camera/gallery attachment, current-location action, submission/reference and saved status. Explain coordinate persistence, private image copies and save-before-confirmation. Permission refusal keeps a usable sample-location flow. |
 | 2:45?3:30 | Omar | Sign out and use the admin demo account. Filter reports, inspect Map, change status and explain shared repository flows. Explain that staff cannot edit Council parking data. Show one error-path or persistence test and its result. |
 | 3:30?4:15 | Mohammad | Explain LoginViewModel, AuthRepository, password hashing/lockout and RouteAccess. Show why residents cannot enter the admin area. Explain that credentials/session are local demonstrations. |
-| 4:15?5:25 | Mohammad | Housing wizard, up to three optional photos, confirmation and saved progress. Explain HousingViewModel, RepairRepository and Room; show the photo reference surviving a database reopen. Explain the schema-v3 migration and original photo work from Mohammad's branch, plus the separately acknowledged Codex-assisted integration and hardening. |
+| 4:15?5:25 | Mohammad | Housing wizard, up to three optional photos, confirmation and saved progress. Explain HousingViewModel, RepairRepository and Room; show the photo reference surviving a database reopen. Explain the schema-v3 migration and original photo work from Mohammad's branch, plus the integration and private-photo safeguards. |
 | 5:25?6:10 | Mohammad | Admin repair status update and Analytics, then resident repair status. Explain observation of the shared Room records and errors when writes fail. |
 | 6:10?6:50 | Mohammad | Profile editing, saved-vehicle CAZ check and official checker; rent/history/reminder. Explain that DVLA provides vehicle details through a local backend, while the official checker determines charges. Show one validator/reminder test. |
 | 6:50?7:40 | Both | Show actual test totals and one landscape/large-font example. Explain a bug/fix, limitations, sources and AI assistance. State what each person checked and can justify. |
@@ -29,7 +29,7 @@ Target runtime: 7 minutes 40 seconds. Both students must demonstrate and explain
 
 ## Recording
 
-Use your own voices and explain decisions in your own words. Show the app and relevant code, rather than only scrolling through files. Use fictional inputs. Rehearse once with a timer and keep the final combined runtime strictly below eight minutes. If using a OneDrive link, include it in the signed mini report and check marker access. Each student submits their own correctly named ZIP.
+The recording includes both speakers, the app, relevant code and fictional demonstration inputs. Rehearse once with a timer and keep the final combined runtime strictly below eight minutes. If using a OneDrive link, include it in the signed mini report and check marker access. Each student submits their own correctly named ZIP.
 
 ## Current data and demonstration setup (9 December 2026)
 

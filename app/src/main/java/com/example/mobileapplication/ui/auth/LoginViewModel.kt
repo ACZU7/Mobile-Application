@@ -11,6 +11,8 @@ import com.example.mobileapplication.R
 import com.example.mobileapplication.data.repository.AuthRepository
 import com.example.mobileapplication.data.repository.SignInResult
 import com.example.mobileapplication.ui.profile.ProfileFormValidator
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,14 +54,19 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginUiState())
 
+    /** Updates the lock message every second while sign-in is blocked. */
+    private var countdown: Job? = null
+
     /** The state of the Login screen. */
     val state: StateFlow<LoginUiState> = _state.asStateFlow()
 
-    /** Called when the email text changes. Clears its error and the general message. */
-    fun onEmailChanged(text: String) = _state.update { it.copy(email = text, emailError = null, error = null) }
+    /** Called when the email text changes. Clears its error and the general message (except a lock, which stays until it ends). */
+    fun onEmailChanged(text: String) =
+        _state.update { it.copy(email = text, emailError = null, error = it.lockOrNull) }
 
-    /** Called when the password text changes. Clears its error and the general message. */
-    fun onPasswordChanged(text: String) = _state.update { it.copy(password = text, passwordError = null, error = null) }
+    /** Called when the password text changes. Clears the same messages as [onEmailChanged]. */
+    fun onPasswordChanged(text: String) =
+        _state.update { it.copy(password = text, passwordError = null, error = it.lockOrNull) }
 
     /** Called when the eye button is tapped: shows or hides the password. */
     fun onTogglePasswordVisibility() = _state.update { it.copy(passwordVisible = !it.passwordVisible) }
@@ -75,10 +82,11 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
         }
         val passwordError = if (current.password.isEmpty()) R.string.login_error_password_empty else null
         if (emailError != null || passwordError != null) {
-            _state.update { it.copy(emailError = emailError, passwordError = passwordError, error = null) }
+            _state.update { it.copy(emailError = emailError, passwordError = passwordError, error = it.lockOrNull) }
             return
         }
 
+        countdown?.cancel()
         _state.update { it.copy(isSigningIn = true, error = null) }
         viewModelScope.launch {
             when (val result = repository.signIn(current.email, current.password)) {
@@ -87,12 +95,30 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
                 SignInResult.InvalidCredentials -> _state.update {
                     it.copy(isSigningIn = false, password = "", error = LoginError.InvalidCredentials)
                 }
-                is SignInResult.LockedOut -> _state.update {
-                    it.copy(isSigningIn = false, password = "", error = LoginError.LockedOut(result.secondsLeft))
+                is SignInResult.LockedOut -> {
+                    _state.update {
+                        it.copy(isSigningIn = false, password = "", error = LoginError.LockedOut(result.secondsLeft))
+                    }
+                    startCountdown(result.secondsLeft)
                 }
             }
         }
     }
+
+    /** Counts the lock message down once a second, then removes it. */
+    private fun startCountdown(seconds: Int) {
+        countdown?.cancel()
+        countdown = viewModelScope.launch {
+            for (left in seconds - 1 downTo 0) {
+                delay(1_000)
+                _state.update { it.copy(error = if (left > 0) LoginError.LockedOut(left) else null) }
+            }
+        }
+    }
+
+    /** The lock message if one is showing, otherwise null. */
+    private val LoginUiState.lockOrNull: LoginError?
+        get() = error as? LoginError.LockedOut
 
     /** Called when the user taps "Continue as guest". */
     fun onContinueAsGuest() {

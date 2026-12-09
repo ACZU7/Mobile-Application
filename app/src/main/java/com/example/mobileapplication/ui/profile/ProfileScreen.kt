@@ -1,5 +1,6 @@
 package com.example.mobileapplication.ui.profile
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +23,8 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
@@ -35,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mobileapplication.R
@@ -56,8 +58,10 @@ import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.model.Session
 import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.domain.cleanairzone.RegistrationValidator
+import com.example.mobileapplication.ui.shared.ListRowCard
 import com.example.mobileapplication.ui.shared.SecondaryButton
 import com.example.mobileapplication.ui.shared.PrimaryButton
+import com.example.mobileapplication.ui.shared.TealButton
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
@@ -65,9 +69,9 @@ import com.example.mobileapplication.ui.theme.extendedColors
 
 /**
  * The Profile tab (the profile part of mockup screen 12): an avatar with
- * initials, who is signed in with a "Sign out" button, the saved details, an
- * Edit button, the demo notice and "Clear my data". Admins use the separate
- * admin section, so they never see this screen.
+ * initials, then three sections: Account (who is signed in, and "Sign out"), Your
+ * details (with Edit and Clear) and Reminders. Admins use the separate admin
+ * section, so they never see this screen.
  *
  * Stateless: it draws [state] and reports taps through the callbacks.
  */
@@ -80,6 +84,8 @@ fun ProfileScreen(
     onClearConfirmed: () -> Unit,
     onMessageShown: () -> Unit,
     onSignOut: () -> Unit,
+    onRentReminder: () -> Unit,
+    onPermitReminder: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -105,6 +111,8 @@ fun ProfileScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             val profile = state.profile ?: return@Column
+            // Until another email is saved, show the one the resident signed in with.
+            val shown = profile.copy(email = profile.email ?: state.session?.email)
             Column(
                 verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing),
                 modifier = Modifier
@@ -112,20 +120,14 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .padding(Dimens.ScreenPadding)
             ) {
-                ProfileHeader(profile)
+                ProfileHeader(shown)
+                SectionHeading(R.string.profile_account_heading)
                 AccountCard(session = state.session, onSignOut = onSignOut)
-                DemoProfileNotice()
-                Text(
-                    text = stringResource(R.string.profile_details_heading),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier
-                        .padding(top = Dimens.GroupSpacing)
-                        .semantics { heading() }
-                )
-                ProfileDetailsCard(profile)
-                Spacer(Modifier.heightIn(min = Dimens.GroupSpacing))
+
+                SectionHeading(R.string.profile_details_heading)
+                ProfileDetailsCard(shown)
                 PrimaryButton(
-                    text = stringResource(if (profile.isEmpty) R.string.profile_set_up else R.string.profile_edit),
+                    text = stringResource(R.string.profile_edit),
                     onClick = onEdit
                 )
                 TextButton(
@@ -140,6 +142,16 @@ fun ProfileScreen(
                     Spacer(Modifier.width(Dimens.GroupSpacing))
                     Text(stringResource(R.string.profile_clear), style = MaterialTheme.typography.labelLarge)
                 }
+                Text(
+                    text = stringResource(R.string.profile_clear_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                SectionHeading(R.string.profile_reminders_heading)
+                Reminders(state, onRentReminder, onPermitReminder)
             }
         }
     }
@@ -149,9 +161,43 @@ fun ProfileScreen(
     }
 }
 
+/** The heading of one of the three sections. */
+@Composable
+private fun SectionHeading(@StringRes textRes: Int) = Text(
+    text = stringResource(textRes),
+    style = MaterialTheme.typography.titleMedium,
+    modifier = Modifier
+        .padding(top = Dimens.ScreenPadding)
+        .semantics { heading() }
+)
+
+/** Whether each reminder is on. Tapping one opens the screen where it is changed. */
+@Composable
+private fun Reminders(state: ProfileUiState, onRentReminder: () -> Unit, onPermitReminder: () -> Unit) {
+    @Composable
+    fun onOrOff(on: Boolean) = stringResource(if (on) R.string.profile_reminder_on else R.string.profile_reminder_off)
+    ListRowCard(
+        icon = Icons.Filled.Home,
+        title = stringResource(R.string.profile_reminder_rent),
+        // A guest has no rent account, so they don't see whether a resident's reminder is on.
+        supportingText = if (state.session?.role == Role.RESIDENT) {
+            stringResource(R.string.profile_reminder_rent_detail, onOrOff(state.rentReminderOn))
+        } else {
+            stringResource(R.string.guest_rent_subtitle)
+        },
+        onClick = onRentReminder
+    )
+    ListRowCard(
+        icon = Icons.Filled.LocalParking,
+        title = stringResource(R.string.profile_reminder_permit),
+        supportingText = stringResource(R.string.profile_reminder_permit_detail, onOrOff(state.permitReminderOn)),
+        onClick = onPermitReminder
+    )
+}
+
 /**
  * Who is using the app: "Signed in as resident@example.com (Resident)" or
- * "Guest", with a "Sign out" button. Signing out keeps the profile.
+ * "Guest", with a "Sign out" button (or "Sign in" for a guest). Both clear the profile.
  */
 @Composable
 private fun AccountCard(session: Session?, onSignOut: () -> Unit) {
@@ -168,17 +214,17 @@ private fun AccountCard(session: Session?, onSignOut: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing),
             modifier = Modifier.padding(Dimens.ScreenPadding)
         ) {
-            Text(
-                text = stringResource(R.string.profile_account_heading),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
             Text(text = accountText(session), style = MaterialTheme.typography.bodyLarge)
-            SecondaryButton(
-                text = stringResource(R.string.profile_sign_out),
-                onClick = onSignOut,
-                icon = Icons.AutoMirrored.Filled.Logout
-            )
+            if (session?.role == Role.GUEST) {
+                // Ending the guest session is what opens Login, so it is the same action.
+                TealButton(text = stringResource(R.string.login_sign_in), onClick = onSignOut)
+            } else {
+                SecondaryButton(
+                    text = stringResource(R.string.profile_sign_out),
+                    onClick = onSignOut,
+                    icon = Icons.AutoMirrored.Filled.Logout
+                )
+            }
         }
     }
 }
@@ -242,32 +288,6 @@ fun ProfileAvatar(initials: String?, modifier: Modifier = Modifier) {
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(40.dp)
             )
-        }
-    }
-}
-
-/** "Demo profile, stored only on this phone. Not a council account." */
-@Composable
-fun DemoProfileNotice(modifier: Modifier = Modifier) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.extendedColors.surfaceTint,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(Dimens.CardSpacing)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.width(Dimens.GroupSpacing))
-            Text(text = stringResource(R.string.profile_demo_notice), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -346,6 +366,7 @@ private fun ClearDataDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 private val ProfileMessage.textRes: Int
     get() = when (this) {
         ProfileMessage.SAVED -> R.string.profile_message_saved
+        ProfileMessage.NOTHING_TO_SAVE -> R.string.profile_message_nothing_to_save
         ProfileMessage.CLEARED -> R.string.profile_message_cleared
         ProfileMessage.SAVE_FAILED -> R.string.profile_message_save_failed
         ProfileMessage.CLEAR_FAILED -> R.string.profile_message_clear_failed
@@ -368,7 +389,9 @@ private fun ProfilePreview(state: ProfileUiState, darkTheme: Boolean = false) {
             onClearDismissed = {},
             onClearConfirmed = {},
             onMessageShown = {},
-            onSignOut = {}
+            onSignOut = {},
+            onRentReminder = {},
+            onPermitReminder = {}
         )
     }
 }
@@ -380,7 +403,7 @@ private val residentSession = Session(email = "resident@example.com", role = Rol
 private fun ProfileFilledPreview() = ProfilePreview(ProfileUiState(profile = previewProfile, session = residentSession))
 
 
-/** A guest with nothing saved yet: person icon, "Guest", "Not set" rows and "Set up profile". */
+/** A guest with nothing saved yet: person icon, "Guest", "Not set" rows. */
 @Preview(showBackground = true, heightDp = 900)
 @Composable
 private fun ProfileEmptyPreview() = ProfilePreview(ProfileUiState(profile = UserProfile(), session = Session.Guest))
@@ -391,7 +414,7 @@ private fun ProfileEmptyPreview() = ProfilePreview(ProfileUiState(profile = User
 private fun ProfilePartialDarkPreview() =
     ProfilePreview(ProfileUiState(profile = UserProfile(name = "Sam"), session = residentSession), darkTheme = true)
 
-/** The "Clear my data" confirmation. */
+/** The "Clear my details" confirmation. */
 @Preview(showBackground = true, heightDp = 900)
 @Composable
 private fun ProfileClearDialogPreview() =

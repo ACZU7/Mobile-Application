@@ -39,4 +39,15 @@ class MapFramingTest {
         assertTrue(zone.minOf { it.latitude } < address.latitude && zone.maxOf { it.latitude } > address.latitude)
         assertTrue(zone.minOf { it.longitude } < address.longitude && zone.maxOf { it.longitude } > address.longitude)
     }
+
+    @Test fun overlappingPins_areSeparatedAndOthersStayPut() {
+        val pins = listOf(100 to 100, 100 to 100, 105 to 98, 100 to 100, 400 to 400)
+        val offsets = MapFraming.separate(pins, 30, 40)
+        assertEquals(0 to 0, offsets.first())
+        assertEquals(0 to 0, offsets.last())
+        val moved = pins.zip(offsets) { (x, y), (dx, dy) -> x + dx to y + dy }
+        for (a in moved.indices) for (b in 0 until a) {
+            assertTrue(kotlin.math.abs(moved[a].first - moved[b].first) >= 30 || kotlin.math.abs(moved[a].second - moved[b].second) >= 40)
+        }
+    }
 }

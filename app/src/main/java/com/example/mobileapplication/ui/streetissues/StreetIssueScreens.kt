@@ -1,6 +1,15 @@
 package com.example.mobileapplication.ui.streetissues
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import com.example.mobileapplication.ui.housing.SuccessTick
+import com.example.mobileapplication.ui.housing.formatDate
+import org.osmdroid.views.MapView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
@@ -24,7 +33,6 @@ import androidx.compose.ui.semantics.*
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.model.*
 import com.example.mobileapplication.ui.shared.*
-import com.example.mobileapplication.data.repository.StreetReportRepository
 import com.example.mobileapplication.ui.maps.MapMarkers
 import com.example.mobileapplication.ui.maps.OsmMap
 import com.example.mobileapplication.ui.maps.addMarker
@@ -43,21 +51,38 @@ private fun StreetPage(title: Int, onBack: () -> Unit, content: @Composable Colu
             Column(Modifier.widthIn(max = Dimens.MaxContentWidth).fillMaxWidth()
                 .verticalScroll(rememberScrollState()).padding(Dimens.ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
-                Text(stringResource(R.string.street_demo), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 content()
             }
         }
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Unit,
     onDescription: (String) -> Unit, onLocation: (String) -> Unit,
     onAddPhoto: () -> Unit, onRemovePhoto: (String) -> Unit,
-    onSubmit: () -> Unit, onReports: () -> Unit, onBack: () -> Unit, saving: Boolean = false,
+    onSubmit: () -> Unit, onBack: () -> Unit, saving: Boolean = false,
     onCoordinates: (Double, Double, String) -> Unit = { _, _, _ -> },
-    onFindAddress: (String) -> Unit = {}) {
+    onMovePin: (Double, Double) -> Unit = { _, _ -> }, onDiscard: () -> Unit = {}) {
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    val leave = { if (state.hasChanges) confirmDiscard = true else onBack() }
+    BackHandler(enabled = state.hasChanges && !saving) { confirmDiscard = true }
+    val categoryRequester = remember { BringIntoViewRequester() }
+    val locationRequester = remember { BringIntoViewRequester() }
+    val descriptionRequester = remember { BringIntoViewRequester() }
+    var shownFailures by rememberSaveable { mutableIntStateOf(state.failedSubmits) }
+    LaunchedEffect(state.failedSubmits) {
+        if (state.failedSubmits > shownFailures) {
+            withFrameNanos {} // Let the error text be laid out first.
+            when {
+                state.categoryError != null -> categoryRequester
+                state.locationError != null -> locationRequester
+                else -> descriptionRequester
+            }.bringIntoView()
+        }
+        shownFailures = state.failedSubmits
+    }
     var locationMessage by rememberSaveable { mutableStateOf<Int?>(null) }
     val coordinateLabel = stringResource(R.string.street_current_location)
     val requestLocation = com.example.mobileapplication.ui.parking.rememberLocationRequest(
@@ -72,8 +97,8 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
     )
     var editing by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
-    StreetPage(R.string.street_title, onBack) {
-        SecondaryButton(stringResource(R.string.street_reports), onReports)
+    StreetPage(R.string.street_title, leave) {
+        Column(Modifier.bringIntoViewRequester(categoryRequester), verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
         Text(stringResource(R.string.street_category), style = MaterialTheme.typography.titleSmall)
         StreetCategory.entries.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
@@ -88,28 +113,31 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
             }
         }
         state.categoryError?.let { StreetError(it) }
+        }
         Text(stringResource(R.string.street_photos_heading), style = MaterialTheme.typography.titleSmall)
         StreetPhotoRow(state.photos, state.canAddPhoto, onAddPhoto, onRemovePhoto)
-        Text(stringResource(if (state.latitude == StreetReportRepository.SAMPLE_LATITUDE && state.longitude == StreetReportRepository.SAMPLE_LONGITUDE) R.string.street_location else R.string.street_report_location), style = MaterialTheme.typography.titleSmall)
+        Column(Modifier.bringIntoViewRequester(locationRequester), verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
+        Text(stringResource(R.string.street_report_location), style = MaterialTheme.typography.titleSmall)
         OutlinedCard {
-            SampleStreetMap(state.latitude, state.longitude)
+            StreetMap(state.latitude, state.longitude, onTap = if (state.addressNotFound) onMovePin else null)
             Text(state.locationLabel, Modifier.padding(Dimens.CardSpacing), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = { draft = state.locationLabel; editing = true }) {
                 Icon(Icons.Default.Edit, null)
                 Text(stringResource(R.string.street_edit_location))
             }
         }
-        SecondaryButton(stringResource(R.string.street_use_location), requestLocation)
-        var addressQuery by rememberSaveable { mutableStateOf("") }
-        OutlinedTextField(value = addressQuery, onValueChange = { addressQuery = it },
-            label = { Text(stringResource(R.string.street_address_query)) },
-            supportingText = { Text(stringResource(R.string.street_address_privacy)) },
-            modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small)
-        SecondaryButton(stringResource(if (state.lookingUpAddress) R.string.street_address_searching else R.string.street_find_address),
-            { onFindAddress(addressQuery) }, enabled = addressQuery.isNotBlank() && !state.lookingUpAddress)
-        state.addressLookupMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
-        locationMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+        val addressMessage = when {
+            state.findingAddress -> R.string.street_finding_address
+            state.addressNotFound -> R.string.street_address_not_found
+            else -> null
+        }
+        (addressMessage ?: locationMessage)?.let {
+            Text(stringResource(it), style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
         state.locationError?.let { StreetError(it) }
+        SecondaryButton(stringResource(R.string.street_use_location), requestLocation)
+        }
         OutlinedTextField(value = state.description, onValueChange = onDescription,
             label = { Text(stringResource(R.string.street_description)) },
             isError = state.descriptionError != null, minLines = 3,
@@ -118,9 +146,8 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
                     state.descriptionError?.let { StreetError(it) }
                     Text(stringResource(R.string.street_counter, state.description.length))
                 }
-            }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small)
-        Text(stringResource(R.string.street_disclaimer), style = MaterialTheme.typography.bodySmall)
-        PrimaryButton(stringResource(if (saving) R.string.street_saving else R.string.street_submit), onSubmit, enabled = !saving)
+            }, modifier = Modifier.fillMaxWidth().bringIntoViewRequester(descriptionRequester), shape = MaterialTheme.shapes.small)
+        PrimaryButton(stringResource(if (saving) R.string.street_saving else R.string.street_submit), onSubmit, enabled = !saving && !state.findingAddress)
     }
     if (editing) AlertDialog(onDismissRequest = { editing = false },
         title = { Text(stringResource(R.string.street_edit_location)) },
@@ -129,9 +156,17 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
             isError = draft.isBlank(), supportingText = {
                 if (draft.isBlank()) StreetError(R.string.street_error_location)
             }) },
-        confirmButton = { TextButton(enabled = draft.isNotBlank(), onClick = { onLocation(draft); editing = false }) {
+        confirmButton = { TextButton(enabled = draft.isNotBlank(), onClick = {
+            if (draft.trim() != state.locationLabel || state.addressNotFound) { locationMessage = null; onLocation(draft) }
+            editing = false
+        }) {
             Text(stringResource(R.string.street_save_location))
         } }, dismissButton = { TextButton(onClick = { editing = false }) { Text(stringResource(R.string.street_cancel)) } })
+    if (confirmDiscard) AlertDialog(onDismissRequest = { confirmDiscard = false },
+        title = { Text(stringResource(R.string.street_discard_title)) },
+        text = { Text(stringResource(R.string.street_discard_text)) },
+        confirmButton = { TextButton(onClick = { confirmDiscard = false; onDiscard() }) { Text(stringResource(R.string.street_discard)) } },
+        dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.street_keep)) } })
 }
 
 @Composable
@@ -141,21 +176,37 @@ private fun StreetError(message: Int) {
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
-/** Preview of the coordinates held by the form; non-interactive so scrolling remains predictable. */
+/**
+ * The report's pin. The map doesn't scroll, so scrolling the page remains predictable.
+ *
+ * @param onTap Moves the pin to a tapped place, or null if the pin can't be moved by hand.
+ */
 @Composable
-private fun SampleStreetMap(latitude: Double, longitude: Double) {
+private fun StreetMap(latitude: Double, longitude: Double, onTap: ((Double, Double) -> Unit)?) {
     val context = LocalContext.current
     val colours = MaterialTheme.colorScheme
     val pin = colours.secondary.toArgb()
     val ring = colours.surface.toArgb()
     val point = OsmPoint(latitude, longitude)
-    OsmMap(stringResource(R.string.street_map_description), Modifier.fillMaxWidth().height(Dimens.ButtonHeight * 3), interactive = false) { map ->
-        val marker = map.overlays.filterIsInstance<Marker>().firstOrNull()
-        if (marker == null || marker.position.latitude != latitude || marker.position.longitude != longitude) {
-            map.overlays.removeAll { it is Marker }
-            val icon = MapMarkers.pin(context, pin, ring, null, ring)
-            map.addMarker(point, icon, MapMarkers.pinAnchorY(icon, context))
-            map.frame(listOf(point), singlePointZoom = 16.0)
+    var mapView by remember { mutableStateOf<MapView?>(null) }
+    Box {
+        OsmMap(stringResource(R.string.street_map_description), Modifier.fillMaxWidth().height(Dimens.ButtonHeight * 3), interactive = false) { map ->
+            mapView = map
+            val marker = map.overlays.filterIsInstance<Marker>().firstOrNull()
+            if (marker == null || marker.position.latitude != latitude || marker.position.longitude != longitude) {
+                map.overlays.removeAll { it is Marker }
+                val icon = MapMarkers.pin(context, pin, ring, null, ring)
+                map.addMarker(point, icon, MapMarkers.pinAnchorY(icon, context))
+                map.frame(listOf(point), singlePointZoom = 16.0)
+            }
+        }
+        if (onTap != null) {
+            val currentOnTap by rememberUpdatedState(onTap)
+            Box(Modifier.matchParentSize().testTag("street-map-tap").pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    mapView?.projection?.fromPixels(offset.x.toInt(), offset.y.toInt())?.let { currentOnTap(it.latitude, it.longitude) }
+                }
+            })
         }
     }
 }
@@ -173,7 +224,7 @@ private fun ReportSummary(report: StreetReport) {
     }
     Text(stringResource(report.category.labelRes), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.street_reference, report.reference), style = MaterialTheme.typography.bodyMedium)
-    Text(stringResource(R.string.street_date, report.createdDate.toString()), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(R.string.street_date, formatDate(report.createdDate)), style = MaterialTheme.typography.bodySmall)
     Text(report.description, style = MaterialTheme.typography.bodyMedium)
     Text(report.locationLabel, style = MaterialTheme.typography.bodyMedium)
     StatusChip(stringResource(report.status.labelRes), when (report.status) {
@@ -197,12 +248,20 @@ private fun ReportTimeline(report: StreetReport) {
 @Composable
 fun StreetConfirmationScreen(report: StreetReport?, onStatus: () -> Unit, onAnother: () -> Unit, onBack: () -> Unit) {
     StreetPage(R.string.street_saved, onBack) {
-        Text(stringResource(R.string.street_disclaimer), style = MaterialTheme.typography.titleSmall)
         if (report != null) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
+                SuccessTick()
+                Text(stringResource(R.string.street_received), style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+                Text(stringResource(R.string.street_received_reference), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
             ReportSummary(report)
-            PrimaryButton(stringResource(R.string.street_view_status), onStatus)
+            PrimaryButton(stringResource(R.string.street_done), onBack)
+            SecondaryButton(stringResource(R.string.street_view_status), onStatus)
         } else Text(stringResource(R.string.street_missing))
-        SecondaryButton(stringResource(R.string.street_another), onAnother)
+        TextButton(onClick = onAnother, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.street_another)) }
     }
 }
 
@@ -243,7 +302,6 @@ fun StreetReportsScreen(reports: List<StreetReport>, filter: StreetStatus?, onFi
 @Composable
 fun StreetStatusScreen(report: StreetReport?, onReports: () -> Unit, onBack: () -> Unit) {
     StreetPage(R.string.street_status_title, onBack) {
-        Text(stringResource(R.string.street_disclaimer), style = MaterialTheme.typography.titleSmall)
         if (report != null) {
             ReportSummary(report)
             ReportTimeline(report)

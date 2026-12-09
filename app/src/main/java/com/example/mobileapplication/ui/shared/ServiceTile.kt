@@ -67,7 +67,6 @@ fun ServiceTile(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
                 textAlign = TextAlign.Center,
-                minLines = 2,
                 modifier = Modifier.fillMaxWidth()
             )
         }

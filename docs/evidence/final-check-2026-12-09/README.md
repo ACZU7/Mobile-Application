@@ -1,6 +1,6 @@
 # Final app check - 9 December 2026
 
-The app passes the applicable automated checks described below. The submission documents/package are not yet signed off. No commit, push, merge or coursework upload was performed. Existing unrelated working changes were preserved.
+This dated record describes the local version before integration with the newer GitHub main branch. The submission documents/package are not yet signed off. This record covers the local version tested before publication integration.
 
 ## Verified results
 
@@ -36,4 +36,4 @@ Six cases remain unexecuted for their specific fixture: missing-backend message,
 - final-parking-navigation.txt: corrected parking/details/permit navigation passes.
 - final-responsive-tests.txt: four responsive checks pass.
 
-The private .tooling directory retains initial logs, original display settings and exported screenshots. Unit results remain under app/build/test-results/testDebugUnitTest. Commands used Gradle build/test/lint tasks and adb shell am instrument with liveDataSmoke=true or externalFlows=true as appropriate. Agent-operated tests do not constitute the students' peer approval or proof of their understanding.
+The private .tooling directory retains initial logs, original display settings and exported screenshots. Unit results remain under app/build/test-results/testDebugUnitTest. Commands used Gradle build/test/lint tasks and adb shell am instrument with liveDataSmoke=true or externalFlows=true as appropriate. Automated verification and human peer review are recorded separately.

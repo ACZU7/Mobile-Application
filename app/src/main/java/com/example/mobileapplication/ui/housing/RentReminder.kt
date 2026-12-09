@@ -4,7 +4,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.ExistingWorkPolicy
@@ -15,11 +14,15 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.example.mobileapplication.MainActivity
 import com.example.mobileapplication.R
+import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.model.UpcomingRentPayment
+import com.example.mobileapplication.data.repository.AuthRepository
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 /** Schedules or cancels the rent reminder. An interface so the ViewModel can be tested with a fake. */
 interface RentReminderScheduler {
@@ -79,27 +82,29 @@ class RentReminderWorker(context: Context, params: WorkerParameters) : Worker(co
         val context = applicationContext
         // Permission may have been withdrawn since the reminder was set; then there is nothing to show.
         if (!canPostNotifications(context)) return Result.success()
+        // Rent is personal: don't show a resident's reminder to a guest using the same phone.
+        val session = runBlocking { AuthRepository.getInstance(context).session.first() }
+        if (session?.role == Role.GUEST) return Result.success()
         val dueDate = inputData.getString(WorkManagerRentReminderScheduler.KEY_DUE_DATE)
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return Result.success()
         val amountPence = inputData.getLong(WorkManagerRentReminderScheduler.KEY_AMOUNT_PENCE, -1L)
         if (amountPence < 0) return Result.success()
 
         createChannel(context)
-        val openApp = PendingIntent.getActivity(
+        val openRentAccount = PendingIntent.getActivity(
             context, 0,
-            Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            MainActivity.rentAccountIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val text = context.getString(
-            R.string.rent_notification_text, formatPence(amountPence), formatLongDate(dueDate)
+            R.string.rent_notification_text, formatPence(amountPence), formatDate(dueDate)
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.rent_notification_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(openApp)
+            .setContentIntent(openRentAccount)
             .setAutoCancel(true)
             .build()
         try {
