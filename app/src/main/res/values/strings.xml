@@ -346,6 +346,10 @@
     <string name="profile_role_admin">Admin</string>
     <string name="profile_guest">Guest</string>
     <string name="profile_sign_out">Sign out</string>
+    <string name="sign_out_dialog_title">Sign out?</string>
+    <string name="sign_out_dialog_body">Your saved details stay on this phone for the next time you sign in.</string>
+    <string name="sign_out_dialog_confirm">Yes, sign out</string>
+    <string name="sign_out_dialog_cancel">Cancel</string>
 
     <!-- Admin route guard -->
     <string name="admin_only_message">Admins only</string>

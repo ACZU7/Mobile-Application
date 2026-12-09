@@ -87,6 +87,7 @@ class AdminRepairsUiTest {
             tab("Account")
             waitFor("Signed in as admin@example.com (Admin)")
             tap("Sign out")
+            tap("Yes, sign out")
             waitFor("Continue as guest")
             com.example.mobileapplication.data.repository.AuthRepository.getInstance(context)
                 .signIn("resident@example.com", "Resident-Demo-2026")

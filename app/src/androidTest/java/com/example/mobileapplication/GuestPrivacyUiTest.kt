@@ -49,6 +49,7 @@ class GuestPrivacyUiTest {
         tab("Profile")
         waitFor("Signed in as resident@example.com (Resident)")
         ui.onNodeWithText("Sign out").performScrollTo().performClick()
+        ui.onNodeWithText("Yes, sign out").performClick()
         waitFor("Continue as guest")
         ui.onNodeWithText("Continue as guest").performScrollTo().performClick()
         // A guest sees no saved profile.

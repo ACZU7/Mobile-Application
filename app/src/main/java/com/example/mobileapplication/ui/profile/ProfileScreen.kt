@@ -60,6 +60,7 @@ import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.domain.cleanairzone.RegistrationValidator
 import com.example.mobileapplication.ui.shared.ListRowCard
 import com.example.mobileapplication.ui.shared.SecondaryButton
+import com.example.mobileapplication.ui.shared.SignOutButton
 import com.example.mobileapplication.ui.shared.PrimaryButton
 import com.example.mobileapplication.ui.shared.TealButton
 import com.example.mobileapplication.ui.shared.TopBar
@@ -197,7 +198,7 @@ private fun Reminders(state: ProfileUiState, onRentReminder: () -> Unit, onPermi
 
 /**
  * Who is using the app: "Signed in as resident@example.com (Resident)" or
- * "Guest", with a "Sign out" button (or "Sign in" for a guest). Both clear the profile.
+ * "Guest", with a "Sign out" button that asks first (or "Sign in" for a guest).
  */
 @Composable
 private fun AccountCard(session: Session?, onSignOut: () -> Unit) {
@@ -219,11 +220,7 @@ private fun AccountCard(session: Session?, onSignOut: () -> Unit) {
                 // Ending the guest session is what opens Login, so it is the same action.
                 TealButton(text = stringResource(R.string.login_sign_in), onClick = onSignOut)
             } else {
-                SecondaryButton(
-                    text = stringResource(R.string.profile_sign_out),
-                    onClick = onSignOut,
-                    icon = Icons.AutoMirrored.Filled.Logout
-                )
+                SignOutButton(onSignOut)
             }
         }
     }
