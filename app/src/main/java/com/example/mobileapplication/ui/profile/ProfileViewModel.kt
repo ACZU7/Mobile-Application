@@ -123,13 +123,15 @@ class ProfileViewModel(
      * Called when the user taps Save. Shows an error next to every wrong field;
      * if there are none, saves the profile in the background.
      *
-     * @return True when the form was valid, so the screen can close.
+     * @return True when validation accepted the save. Navigation waits for [onSaved].
      */
-    fun save(): Boolean {
+    fun save(onSaved: () -> Unit = {}): Boolean {
+        if (_form.value.saving) return false
         val checked = ProfileFormValidator.validate(_form.value)
         _form.value = checked
         if (!checked.isValid) return false
         val profile = ProfileFormValidator.toProfile(checked)
+        _form.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
             val message = try {
                 val hadDetails = !repository.profile.first().isEmpty
@@ -145,6 +147,8 @@ class ProfileViewModel(
                 ProfileMessage.SAVE_FAILED
             }
             dialogAndMessage.update { it.copy(message = message) }
+            _form.update { it.copy(saving = false, saveFailed = message == ProfileMessage.SAVE_FAILED) }
+            if (message != ProfileMessage.SAVE_FAILED) onSaved()
         }
         return true
     }

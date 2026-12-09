@@ -258,7 +258,7 @@
     <string name="profile_placeholder_name">For example: Sam Wilson</string>
     <string name="profile_placeholder_email">name@example.com</string>
     <string name="profile_placeholder_postcode">BS1 5TR</string>
-    <string name="profile_vehicle_hint">Used to fill in Clean Air Zone</string>
+    <string name="profile_vehicle_hint">Shared with Clean Air Zone and your locally saved resident permit. Changes in either form update this vehicle.</string>
     <string name="profile_save">Save</string>
     <string name="profile_cancel">Cancel</string>
     <string name="profile_error_name_too_long">Use 50 characters or fewer.</string>
@@ -426,5 +426,5 @@
 <string name="caz_live_mot">MOT status</string>
 <string name="caz_live_detail_row">%1$s: %2$s</string>
 <string name="caz_live_charge_unknown">Vehicle details do not confirm a Clean Air Zone charge or exemption. Use the official checker for the charge decision.</string>
-<string name="profile_postcode_hint">Used to show parking nearest to your postcode. Your postcode is sent to Postcodes.io when you open Parking; distances are approximate.</string>
+<string name="profile_postcode_hint">Used for nearby parking and permit-zone checks. Your postcode is sent to Postcodes.io when these screens open; locations are approximate.</string>
 </resources>

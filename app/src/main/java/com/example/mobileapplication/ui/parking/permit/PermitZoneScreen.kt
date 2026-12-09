@@ -219,6 +219,7 @@ private fun PermitCard(permit: ResidentPermit, onClick: () -> Unit) {
             }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.permit_card_title, permit.zoneCode), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(permit.vehicleRegistration.ifBlank { stringResource(R.string.profile_not_set) }, style = MaterialTheme.typography.bodyMedium)
                 Text(
                     stringResource(R.string.permit_expires, formatDate(permit.expiryDate)), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -291,7 +292,7 @@ private fun PermitDialogs(state: PermitUiState, onDismiss: () -> Unit, onOpenSet
         )
         PermitDialog.PERMIT_DETAILS -> if (permit != null) InfoDialog(
             Icons.Default.DirectionsCar, stringResource(R.string.permit_your_permit),
-            stringResource(R.string.permit_details_body, permit.zoneCode, permit.vehicleRegistration, formatDate(permit.expiryDate)),
+            stringResource(R.string.permit_details_body, permit.zoneCode, permit.vehicleRegistration.ifBlank { stringResource(R.string.profile_not_set) }, formatDate(permit.expiryDate)),
             onDismiss
         )
         PermitDialog.PERMIT_EXPIRED -> InfoDialog(

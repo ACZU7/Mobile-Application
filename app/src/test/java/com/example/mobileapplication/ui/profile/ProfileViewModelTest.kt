@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -246,5 +247,25 @@ class ProfileViewModelTest {
         assertNull(authStore.current.session)
         assertNull(viewModel.uiState.value.session)
         assertTrue(repository.current.isEmpty)
+    }
+
+    @Test fun saveFailureKeepsTheFormAndNeverClosesIt_thenRetryClosesAfterPersistence() = runTest {
+        val repository = FakeProfileRepository(saved).apply { failWrites = true }
+        val vm = ProfileViewModel(repository, sessions)
+        observe(vm)
+        vm.startEditing()
+        vm.onVehicleChanged("ZZ99ZZZ")
+        var closed = false
+        assertTrue(vm.save { closed = true })
+        advanceUntilIdle()
+        assertFalse(closed)
+        assertTrue(vm.form.value.saveFailed)
+        assertEquals("ZZ99ZZZ", vm.form.value.vehicleRegistration)
+        assertEquals(saved, repository.current)
+        repository.failWrites = false
+        vm.save { closed = true }
+        advanceUntilIdle()
+        assertTrue(closed)
+        assertEquals("ZZ99ZZZ", repository.current.vehicleRegistration)
     }
 }

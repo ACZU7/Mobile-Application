@@ -36,9 +36,12 @@ import java.time.ZoneOffset
  * @param onSave Called with the permit once every field is valid.
  */
 @Composable
-fun PermitFormScreen(permit: ResidentPermit?, onSave: (ResidentPermit) -> Unit, onBack: () -> Unit, today: LocalDate = LocalDate.now()) {
+fun PermitFormScreen(permit: ResidentPermit?, onSave: (ResidentPermit) -> Unit, onBack: () -> Unit, today: LocalDate = LocalDate.now(),
+    savedVehicle: String = permit?.vehicleRegistration.orEmpty(), saving: Boolean = false, saveFailed: Boolean = false) {
     var zone by rememberSaveable { mutableStateOf(permit?.zoneCode.orEmpty()) }
-    var vehicle by rememberSaveable { mutableStateOf(permit?.vehicleRegistration.orEmpty()) }
+    var vehicle by rememberSaveable { mutableStateOf(savedVehicle) }
+    var vehicleEdited by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(savedVehicle) { if (!vehicleEdited) vehicle = savedVehicle }
     var expiryDay by rememberSaveable { mutableStateOf(permit?.expiryDate?.toEpochDay()) }
     var checked by rememberSaveable { mutableStateOf(false) }
     var choosingDate by rememberSaveable { mutableStateOf(false) }
@@ -55,15 +58,16 @@ fun PermitFormScreen(permit: ResidentPermit?, onSave: (ResidentPermit) -> Unit, 
                 verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)
             ) {
                 PermitField(zone, { zone = it }, R.string.permit_field_zone, errors.zone, ImeAction.Next, R.string.permit_field_zone_hint)
-                PermitField(vehicle, { vehicle = it }, R.string.permit_field_vehicle, errors.vehicle, ImeAction.Done)
+                PermitField(vehicle, { vehicle = it; vehicleEdited = true }, R.string.permit_field_vehicle, errors.vehicle, ImeAction.Done, R.string.permit_vehicle_profile_hint)
                 Text(stringResource(R.string.permit_field_expiry), style = MaterialTheme.typography.titleSmall)
                 form.expiry?.let { Text(formatDate(it), style = MaterialTheme.typography.bodyLarge) }
                 SecondaryButton(stringResource(R.string.permit_choose_date), { choosingDate = true }, icon = Icons.Default.CalendarMonth)
                 errors.expiry?.let { FieldError(stringResource(it)) }
+                if (saveFailed) FieldError(stringResource(R.string.permit_save_failed))
                 PrimaryButton(stringResource(R.string.permit_save), {
                     checked = true
                     form.toPermit(today)?.let(onSave)
-                })
+                }, enabled = !saving)
             }
         }
     }

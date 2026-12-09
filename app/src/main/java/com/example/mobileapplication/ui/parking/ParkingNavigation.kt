@@ -1,6 +1,7 @@
 package com.example.mobileapplication.ui.parking
 
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import com.example.mobileapplication.data.repository.DataStoreProfileRepository
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -183,9 +184,13 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                 PermitFormScreen(
                     permit = permit,
                     onSave = {
-                        viewModel.savePermit(it)
-                        navController.popBackStack(ParkingRoutes.PERMIT, inclusive = false)
+                        viewModel.savePermit(it) {
+                            navController.popBackStack(ParkingRoutes.PERMIT, inclusive = false)
+                        }
                     },
+                    savedVehicle = state.savedVehicle.orEmpty(),
+                    saving = state.savingPermit,
+                    saveFailed = state.permitSaveFailed,
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -198,8 +203,14 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
 private fun permitViewModel(owner: NavBackStackEntry): PermitViewModel {
     val context = LocalContext.current.applicationContext
     return viewModel(viewModelStoreOwner = owner, factory = viewModelFactory {
-        initializer { PermitViewModel(DataStorePermitStore(context), WorkManagerPermitReminderScheduler(context),
+        initializer { PermitViewModel(
+            com.example.mobileapplication.data.repository.ProfileLinkedPermitStore(
+                DataStorePermitStore(context), DataStoreProfileRepository(context),
+                com.example.mobileapplication.data.repository.residentProfile(context),
+                canSave = { com.example.mobileapplication.data.repository.AuthRepository.getInstance(context).session.first()?.role == com.example.mobileapplication.data.model.Role.RESIDENT }
+            ), WorkManagerPermitReminderScheduler(context),
             loadZones = com.example.mobileapplication.data.remote.CouncilPermitZoneApi(context)::load,
-            savedPostcode = com.example.mobileapplication.data.repository.residentProfile(context).map { it.postcode }) }
+            savedPostcode = com.example.mobileapplication.data.repository.residentProfile(context).map { it.postcode },
+            savedVehicle = com.example.mobileapplication.data.repository.residentProfile(context).map { it.vehicleRegistration }) }
     })
 }

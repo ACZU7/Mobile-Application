@@ -80,4 +80,6 @@
 <string name="permit_live_rules_notice">Boundaries do not determine eligibility, bay restrictions or hours. Check street signs and official zone rules.</string>
 <string name="permit_demo_heading">Sample resident permit and reminder</string>
 <string name="permit_live_account_notice">The boundaries above are real Council data. The permit below and its expiry reminder are demonstrations stored on this phone, not your Council permit account.</string>
+    <string name="permit_vehicle_profile_hint">Shared with Profile and Clean Air Zone. Saving updates your saved vehicle.</string>
+    <string name="permit_save_failed">Your permit could not be saved. Your form is still here; try again.</string>
 </resources>

@@ -22,6 +22,8 @@ Housing supports a repair wizard with up to three optional private photos, local
 
 Clean Air Zone offers vehicle details through a private DVLA backend and links to the official checker. Saved registration changes are reflected in lookup. The DVLA key is never embedded in Android code. The development backend is local; no hosted deployment exists. Vehicle details are separate from official charging decisions.
 
+Profile supplies the shared resident name, postcode and vehicle where relevant: Home greeting, Parking ordering, permit-zone location and CAZ lookup. Local permits display the shared vehicle; saving a permit registration updates Profile without replacing its other fields. Clearing Profile removes personalisation, while feature records such as report locations and permit expiry remain independent. Profile contact details do not change sign-in credentials or establish Council entitlement.
+
 ## Engineering conventions
 
 - UI follows the approved mockups and supported refinements in ui-spec.md, using shared components, theme tokens and string resources.

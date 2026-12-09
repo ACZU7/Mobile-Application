@@ -31,7 +31,10 @@ data class PermitUiState(
     val fromPostcode: Boolean = false,
     val locationLoading: Boolean = false,
     val locationFailed: Boolean = false,
-    val selectedZoneId: String? = null
+    val selectedZoneId: String? = null,
+    val savedVehicle: String? = null,
+    val savingPermit: Boolean = false,
+    val permitSaveFailed: Boolean = false
 ) {
     val matchingZones get() = point?.let { p -> zones.filter { it.active && it.contains(p) } }.orEmpty()
     val selectedZone get() = zones.find { it.id == selectedZoneId } ?: matchingZones.firstOrNull() ?: zones.firstOrNull()
@@ -47,9 +50,11 @@ class PermitViewModel(
     private val scheduler: PermitReminderScheduler,
     private val loadZones: (suspend () -> com.example.mobileapplication.data.remote.PermitZoneDataset)? = null,
     savedPostcode: kotlinx.coroutines.flow.Flow<String?> = kotlinx.coroutines.flow.flowOf(null),
-    private val postcodeLookup: suspend (String) -> com.example.mobileapplication.ui.parking.GeoPoint? = com.example.mobileapplication.data.remote.PostcodeLookupApi::find
+    private val postcodeLookup: suspend (String) -> com.example.mobileapplication.ui.parking.GeoPoint? = com.example.mobileapplication.data.remote.PostcodeLookupApi::find,
+    savedVehicle: kotlinx.coroutines.flow.Flow<String?> = kotlinx.coroutines.flow.flowOf(null)
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PermitUiState(liveZones = loadZones != null))
+    private var locationVersion = 0
     private var postcodeJob: kotlinx.coroutines.Job? = null
     private var refreshJob: kotlinx.coroutines.Job? = null
     val uiState = _uiState.asStateFlow()
@@ -77,31 +82,40 @@ class PermitViewModel(
         }
     }
     fun locating() {
+        locationVersion++
         postcodeJob?.cancel()
         _uiState.update { it.copy(locationLoading = true, locationFailed = false) }
     }
     fun located(point: com.example.mobileapplication.ui.parking.GeoPoint) {
+        locationVersion++
         postcodeJob?.cancel()
         _uiState.update { it.copy(point = point, fromPostcode = false, locationLoading = false, locationFailed = false, selectedZoneId = null) }
     }
     fun locationUnavailable() { _uiState.update { it.copy(locationLoading = false, locationFailed = true) } }
 
     init {
+        viewModelScope.launch {
+            savedVehicle.distinctUntilChanged().collect { registration ->
+                _uiState.update { it.copy(savedVehicle = registration?.let(com.example.mobileapplication.domain.cleanairzone.RegistrationValidator::format)) }
+            }
+        }
         if (loadZones != null) {
             refreshZones()
             viewModelScope.launch {
                 savedPostcode.distinctUntilChanged().catch { error ->
                     if (error is kotlinx.coroutines.CancellationException) throw error else emit(null)
                 }.collect { postcode ->
+                    val version = ++locationVersion
                     postcodeJob?.cancel()
                     _uiState.update { it.copy(postcode = postcode, point = null, fromPostcode = false,
                         selectedZoneId = null, locationFailed = false, locationLoading = !postcode.isNullOrBlank()) }
                     if (!postcode.isNullOrBlank()) postcodeJob = viewModelScope.launch {
                         try {
                             val point = postcodeLookup(postcode)
+                            if (version != locationVersion) return@launch
                             _uiState.update { it.copy(point = point, fromPostcode = point != null, locationLoading = false, locationFailed = point == null) }
                         } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                        catch (_: Exception) { locationUnavailable() }
+                        catch (_: Exception) { if (version == locationVersion) locationUnavailable() }
                     }
                 }
             }
@@ -127,12 +141,22 @@ class PermitViewModel(
     }
 
     /** Saves the permit. If the reminder is already on, it is moved to the new expiry date. */
-    fun savePermit(permit: ResidentPermit) {
+    fun savePermit(permit: ResidentPermit, onSaved: () -> Unit = {}) {
+        if (_uiState.value.savingPermit) return
+        _uiState.update { it.copy(savingPermit = true, permitSaveFailed = false) }
         viewModelScope.launch {
-            store.savePermit(permit)
-            if (_uiState.value.reminderEnabled && !scheduler.schedule(permit)) {
-                scheduler.cancel()
-                store.setReminderEnabled(false)
+            try {
+                store.savePermit(permit)
+                if (_uiState.value.reminderEnabled && !scheduler.schedule(permit)) {
+                    scheduler.cancel()
+                    store.setReminderEnabled(false)
+                }
+                _uiState.update { it.copy(savingPermit = false) }
+                onSaved()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _uiState.update { it.copy(savingPermit = false, permitSaveFailed = true) }
             }
         }
     }

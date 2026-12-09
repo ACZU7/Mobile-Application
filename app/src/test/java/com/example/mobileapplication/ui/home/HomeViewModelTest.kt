@@ -280,4 +280,12 @@ class HomeViewModelTest {
     fun everyGroup_hasTwoTiles() {
         HomeGroup.entries.forEach { group -> assertEquals(2, HomeService.entries.count { it.group == group }) }
     }
+
+    @Test fun guestGreetingCannotExposeAProfileLeftBehindByFailedClearing() = runTest {
+        val vm = viewModel(profile = UserProfile(name = "Private Resident"), session = flowOf(Session.Guest))
+        observe(vm)
+        assertNull(vm.uiState.value.firstName)
+        assertNull(vm.uiState.value.latestRepair)
+        assertNull(vm.uiState.value.nextRentPayment)
+    }
 }

@@ -140,12 +140,14 @@ fun EditProfileScreen(
                     ),
                     keyboardActions = KeyboardActions(onDone = { onSave() })
                 )
+                if (form.saveFailed) FieldError(stringResource(R.string.profile_message_save_failed))
                 PrimaryButton(
                     text = stringResource(R.string.profile_save),
                     onClick = onSave,
-                    modifier = Modifier.padding(top = Dimens.GroupSpacing)
+                    modifier = Modifier.padding(top = Dimens.GroupSpacing),
+                    enabled = !form.saving
                 )
-                SecondaryButton(text = stringResource(R.string.profile_cancel), onClick = onCancel)
+                SecondaryButton(text = stringResource(R.string.profile_cancel), onClick = onCancel, enabled = !form.saving)
             }
         }
     }

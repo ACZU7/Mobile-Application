@@ -79,7 +79,7 @@ private fun ProfileScreenEdit(form: ProfileFormState, viewModel: ProfileViewMode
         onEmailChanged = viewModel::onEmailChanged,
         onPostcodeChanged = viewModel::onPostcodeChanged,
         onVehicleChanged = viewModel::onVehicleChanged,
-        onSave = { if (viewModel.save()) onClose() },
+        onSave = { viewModel.save(onClose) },
         onCancel = onClose
     )
 }
