@@ -400,6 +400,8 @@
     <string name="street_report_location">Location</string>
     <string name="photo_unavailable">Photo unavailable on this device.</string>
     <string name="photo_attachment_description">Attached photo</string>
+    <string name="photo_close">Close photo</string>
+    <string name="photo_open_full_screen">Open full screen</string>
 
 <string name="housing_demo_notice">Demonstration only. Requests are stored on this phone and are not sent to Bristol City Council.</string>
 <string name="housing_photos_subtitle">Photos help the repair team bring the right tools.</string>

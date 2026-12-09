@@ -40,6 +40,8 @@ import com.example.mobileapplication.ui.housing.RepairDetailsCard
 import com.example.mobileapplication.ui.housing.chipType
 import com.example.mobileapplication.ui.shared.AppCard
 import com.example.mobileapplication.ui.shared.PhotoPreview
+import com.example.mobileapplication.ui.shared.FullScreenPhoto
+import androidx.compose.foundation.clickable
 import com.example.mobileapplication.ui.shared.StatusChip
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
@@ -109,6 +111,8 @@ private fun RepairContent(request: RepairRequest, state: RepairAdminUiState, onU
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+    // The photo open full screen, by its index; null when none is.
+    var opened by rememberSaveable { mutableStateOf<Int?>(null) }
     request.photoUris.forEachIndexed { index, uri ->
         PhotoPreview(
             uri = uri,
@@ -118,7 +122,13 @@ private fun RepairContent(request: RepairRequest, state: RepairAdminUiState, onU
                 .fillMaxWidth()
                 .height(220.dp)
                 .clip(MaterialTheme.shapes.medium)
+                .clickable(onClickLabel = stringResource(R.string.photo_open_full_screen)) { opened = index }
         )
+    }
+    opened?.let { index ->
+        request.photoUris.getOrNull(index)?.let { uri ->
+            FullScreenPhoto(uri, stringResource(R.string.housing_photo_description, index + 1)) { opened = null }
+        }
     }
     RepairDetailsCard(request, showPhotos = false)
     StatusCard(
