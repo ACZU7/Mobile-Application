@@ -25,7 +25,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PriorityHigh
-import androidx.compose.material.icons.outlined.ReportProblem
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -166,7 +166,7 @@ fun RentAccountScreen(
                 )
                 PaymentHistory(state.account.paymentHistory)
                 ListRowCard(
-                    icon = Icons.Outlined.ReportProblem,
+                    icon = Icons.Filled.Build,
                     title = stringResource(R.string.housing_home_report_repair),
                     supportingText = null,
                     onClick = onReportIssue,
