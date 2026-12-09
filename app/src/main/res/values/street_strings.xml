@@ -63,4 +63,11 @@
     <string name="street_map_description">OpenStreetMap map showing the report location. Use current location to move the pin, or edit its address label.</string>
     <string name="street_date">Created: %1$s</string>
     <string name="street_reference">Reference: %1$s</string>
+    <string name="street_address_query">Bristol street address or postcode</string>
+    <string name="street_find_address">Find address on map</string>
+    <string name="street_address_searching">Looking up address...</string>
+    <string name="street_address_privacy">Search uses your device geocoding service and may send this address to its provider. A postcode gives an approximate location. Check the pin before saving.</string>
+    <string name="street_address_not_found">No Bristol address found. Try a fuller address or use your current location.</string>
+    <string name="street_address_found">Map pin updated. Check the address and position before submitting.</string>
+    <string name="street_address_failed">Address lookup unavailable. Use your current location or keep the existing pin.</string>
 </resources>

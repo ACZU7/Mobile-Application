@@ -37,7 +37,7 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
                 onSubmit = { scope.launch(Dispatchers.Main.immediate) {
                     if (vm.submit()) navController.navigate(CONFIRMATION) { popUpTo(FORM) }
                 } },
-                onReports = { navController.navigate(REPORTS) }, onBack = { navController.popBackStack() }, saving = saving, onCoordinates = vm::coordinates)
+                onReports = { navController.navigate(REPORTS) }, onBack = { navController.popBackStack() }, saving = saving, onCoordinates = vm::coordinates, onFindAddress = vm::findAddress)
         }
         composable(STREET_CAMERA_ROUTE) { entry ->
             val vm = streetViewModel(navController, entry)
@@ -76,7 +76,15 @@ private fun streetViewModel(navController: NavHostController, entry: NavBackStac
     val graph = remember(entry) { navController.getBackStackEntry(STREET_GRAPH_ROUTE) }
     val context = LocalContext.current.applicationContext
     val vm: StreetIssuesViewModel = viewModel(viewModelStoreOwner = graph, factory = viewModelFactory {
-        initializer { StreetIssuesViewModel(StreetReportRepository.getInstance(context)) }
+        initializer { StreetIssuesViewModel(StreetReportRepository.getInstance(context)) { query ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                check(android.location.Geocoder.isPresent())
+                @Suppress("DEPRECATION")
+                val matches = android.location.Geocoder(context, java.util.Locale.UK)
+                    .getFromLocationName(query, 5, 51.38, -2.75, 51.55, -2.45).orEmpty()
+                matches.firstOrNull { it.hasLatitude() && it.hasLongitude() && it.latitude in 51.38..51.55 && it.longitude in -2.75..-2.45 }
+            }
+        } }
     })
     val failed by vm.storageError.collectAsStateWithLifecycle()
     if (failed) AlertDialog(onDismissRequest = vm::dismissStorageError,

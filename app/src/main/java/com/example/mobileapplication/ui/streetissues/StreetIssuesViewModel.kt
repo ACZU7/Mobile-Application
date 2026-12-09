@@ -24,7 +24,9 @@ data class StreetFormState(
     val descriptionError: Int? = null,
     val locationError: Int? = null,
     val latitude: Double = StreetReportRepository.SAMPLE_LATITUDE,
-    val longitude: Double = StreetReportRepository.SAMPLE_LONGITUDE
+    val longitude: Double = StreetReportRepository.SAMPLE_LONGITUDE,
+    val lookingUpAddress: Boolean = false,
+    val addressLookupMessage: Int? = null
 ) {
     val isValid get() = categoryError == null && descriptionError == null && locationError == null
     val canAddPhoto get() = photos.size < STREET_MAX_PHOTOS
@@ -41,7 +43,8 @@ object StreetReportValidator {
         locationError = if (form.locationLabel.isBlank()) R.string.street_error_location else null
     )
 }
-class StreetIssuesViewModel(private val repository: StreetReportRepository) : ViewModel() {
+class StreetIssuesViewModel(private val repository: StreetReportRepository,
+    private val addressLookup: suspend (String) -> android.location.Address? = { null }) : ViewModel() {
     private val storageFailure = MutableStateFlow(false)
     val storageError = storageFailure.asStateFlow()
     private val busy = MutableStateFlow(false)
@@ -69,6 +72,26 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository) : Vi
         require(longitude.isFinite() && longitude in -180.0..180.0)
         form.update { it.copy(latitude = latitude, longitude = longitude, locationLabel = label, locationError = null) }
     }
+    private var addressJob: kotlinx.coroutines.Job? = null
+    fun findAddress(query: String) {
+        if (query.isBlank()) return
+        addressJob?.cancel()
+        addressJob = viewModelScope.launch {
+            form.update { it.copy(lookingUpAddress = true, addressLookupMessage = null) }
+            val previous = form.value
+            try {
+                val result = addressLookup(query.trim())
+                if (form.value.latitude != previous.latitude || form.value.longitude != previous.longitude || form.value.locationLabel != previous.locationLabel) return@launch
+                if (result == null) form.update { it.copy(addressLookupMessage = R.string.street_address_not_found) }
+                else {
+                    coordinates(result.latitude, result.longitude, result.getAddressLine(0) ?: query.trim())
+                    form.update { it.copy(addressLookupMessage = R.string.street_address_found) }
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { form.update { it.copy(addressLookupMessage = R.string.street_address_failed) } }
+            finally { form.update { it.copy(lookingUpAddress = false) } }
+        }
+    }
     fun location(value: String) { form.update { it.copy(locationLabel = value, locationError = null) } }
     fun filter(value: StreetStatus?) { statusFilter.value = value }
     fun addPhoto(uri: String) { form.update { if (it.canAddPhoto && uri !in it.photos) it.copy(photos = it.photos + uri) else it } }
@@ -76,6 +99,7 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository) : Vi
     fun select(reference: String) { selected.value = repository.get(reference) }
     suspend fun submit(): Boolean {
         if (busy.value) return false
+        addressJob?.cancel()
         val checked = StreetReportValidator.validate(form.value)
         form.value = checked
         if (!checked.isValid) return false

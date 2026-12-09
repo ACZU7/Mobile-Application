@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="parking_category_unknown">Type not provided</string>
     <string name="parking_search_area">Bristol city centre</string>
     <string name="parking_filter_settings">Parking filters</string>
     <string name="parking_apply_filters">Done</string>
@@ -14,13 +15,13 @@
     <string name="parking_row_price">£%1$.2f/hr</string>
     <string name="parking_map_spaces">%1$d spaces</string>
     <string name="parking_pin_letter">P</string>
-    <string name="parking_map_description">OpenStreetMap map of Bristol with pins at the sample car-park positions. The car parks are fictional sample data; use the list below to choose one.</string>
+    <string name="parking_map_description">Map of Bristol with pins for the parking locations listed below.</string>
     <string name="parking_location_action">Find my location</string>
     <string name="parking_location_finding">Finding your location</string>
     <string name="parking_location_denied_title">Location not allowed</string>
-    <string name="parking_location_denied">Car parks are shown in the default sample order instead of by distance. You can still search, filter and open any car park. To sort by distance later, tap Find my location again or allow location for this app in Settings.</string>
+    <string name="parking_location_denied">Car parks are shown in the default order instead of by distance. You can still search, filter and open any car park. To sort by distance later, tap Find my location again or allow location for this app in Settings.</string>
     <string name="parking_location_unavailable_title">Location unavailable</string>
-    <string name="parking_location_unavailable">Your location could not be found, so car parks are shown in the default sample order. Check that location is turned on, then tap Find my location again.</string>
+    <string name="parking_location_unavailable">Your location could not be found, so car parks are shown in the default order. Check that location is turned on, then tap Find my location again.</string>
     <string name="parking_sheet_sorted_notice">Sorted by straight-line distance from you · fictional sample locations</string>
     <string name="parking_details_sample_spaces">Sample: %1$d spaces. Live availability is unavailable.</string>
     <string name="parking_details_sample_price">Sample: £%1$.2f per hour; not a real tariff.</string>
@@ -39,8 +40,8 @@
     <string name="parking_all_areas">All areas</string>
     <string name="parking_results">Sample parking locations (%1$d)</string>
     <string name="parking_type_area">%1$s · %2$s</string>
-    <string name="parking_empty_title">No sample locations match</string>
-    <string name="parking_empty_message">Try another search, parking type or area, or clear filters to see all sample locations.</string>
+    <string name="parking_empty_title">No locations match</string>
+    <string name="parking_empty_message">Try another search, parking type or area, or clear filters to see all locations.</string>
     <string name="parking_clear_filters">Clear filters</string>
     <string name="parking_address">Sample address</string>
     <string name="parking_opening">Sample opening information</string>
@@ -78,4 +79,30 @@
     <string name="parking_address_08">Fictional Plot 8, Example East Approach, Bristol</string>
     <string name="parking_search_hint">Search car parks or addresses</string>
     <string name="parking_clear_search">Clear parking search</string>
+
+    <string name="parking_live_unnamed">Car park</string>
+    <string name="parking_live_unknown">Not provided by the data source. Check signs on arrival.</string>
+    <string name="parking_live_tariff">Current tariff unavailable. Check the operator or signs on arrival.</string>
+    <string name="parking_live_tariff_short">Check tariff</string>
+    <string name="parking_live_availability">Live available spaces unavailable.</string>
+    <string name="parking_live_capacity">Council-listed total capacity: %1$d. This is not the number of available spaces.</string>
+    <string name="parking_live_notice">Bristol City Council parking data. Crown copyright and database rights 2026 OS 100023406. No live availability. Area filters are approximate.</string>
+    <string name="parking_live_loading">Fetching Bristol parking locations...</string>
+    <string name="parking_live_cached">Offline or service unavailable. Showing saved Council locations; details may be outdated.</string>
+    <string name="parking_live_error">Parking could not be loaded. Check your connection and tap Refresh.</string>
+    <string name="parking_live_refresh">Refresh parking</string>
+    <string name="parking_live_row">%1$.1f mi straight-line distance</string>
+    <string name="parking_live_distance_unknown">Use Find my location for distance</string>
+    <string name="parking_live_directions">Open directions to %1$s? Council details may be outdated; check access and signs on arrival.</string>
+    <string name="parking_address_label">Address</string>
+    <string name="parking_opening_label">Opening hours</string>
+    <string name="parking_price_label">Tariff</string>
+    <string name="parking_spaces_label">Capacity and availability</string>
+    <string name="parking_live_coverage">This Council feed does not currently provide Park and Ride records or EV charging information. These filters may return no results.</string>
+    <string name="parking_heading">Car parks</string>
+    <string name="parking_near_postcode">Nearest to saved postcode %1$s. Approximate postcode centre and straight-line distances.</string>
+    <string name="parking_postcode_loading">Finding your saved postcode...</string>
+    <string name="parking_postcode_unavailable">Saved postcode could not be located. Check it in Profile or use Find my location.</string>
+    <string name="parking_near_device">Nearest to your device location. Straight-line distances.</string>
+    <string name="parking_add_postcode">Save a postcode in Profile for nearby parking, or use Find my location.</string>
 </resources>

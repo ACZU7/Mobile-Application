@@ -42,7 +42,7 @@ internal fun ParkingMap(
     val outline = colours.surface.toArgb()
     val dotColour = MaterialTheme.extendedColors.statusSubmitted.content.toArgb()
     val letter = stringResource(R.string.parking_pin_letter)
-    val spacesLabels = carParks.associate { it.id to stringResource(R.string.parking_map_spaces, it.sampleSpaces) }
+    val spacesLabels = carParks.associate { it.id to if (it.isReal) letter else stringResource(R.string.parking_map_spaces, it.sampleSpaces) }
     // Re-frame only when the set of results or the user's position changes, not on every recomposition,
     // so the user's own panning and zooming is kept.
     val framing = remember { FramingKey() }

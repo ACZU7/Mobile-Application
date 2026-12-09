@@ -41,19 +41,18 @@ class PhaseFourSharedServicesTest {
         node(R.string.housing_progress_demo_label).assertExists()
     }
 
-    @Test fun cazValidationAndEveryOutcomeKeepsPrototypeNotice() {
+    @Test fun cazValidationAndLiveFailureNeverInventChargeDecision() {
         node(R.string.home_service_clean_air_zone).reveal().performClick()
         node(R.string.caz_check_button).reveal().performClick()
         node(R.string.caz_error_empty).assertExists()
         val field = ui.onNode(hasSetTextAction())
-        for ((plate, result) in listOf("IB15 PTL" to R.string.caz_result_no_charge_title,
-            "IC05 PTL" to R.string.caz_result_charge_title, "AB12 CDE" to R.string.caz_result_unknown_title)) {
-            field.reveal().performTextReplacement(plate)
-            node(R.string.caz_check_button).reveal().performClick()
-            node(result).reveal().assertIsDisplayed()
-            node(R.string.caz_prototype_notice_title).assertExists()
-            node(R.string.caz_prototype_notice_body).assertExists()
-            node(R.string.caz_official_checker_button).assertExists()
-        }
+        field.reveal().performTextReplacement("ZZ99ZZZ")
+        node(R.string.caz_check_button).reveal().performClick()
+        val expected = if (BuildConfig.VEHICLE_API_URL.isBlank()) R.string.caz_live_not_configured else R.string.caz_live_not_found
+        ui.waitUntil(30_000) { ui.onAllNodesWithText(text(expected)).fetchSemanticsNodes().isNotEmpty() }
+        node(expected).reveal().assertIsDisplayed()
+        node(R.string.caz_official_checker_button).reveal().assertIsDisplayed()
+        node(R.string.caz_result_no_charge_title).assertDoesNotExist()
+        node(R.string.caz_result_charge_title).assertDoesNotExist()
     }
 }

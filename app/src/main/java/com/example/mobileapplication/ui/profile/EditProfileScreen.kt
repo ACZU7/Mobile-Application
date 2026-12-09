@@ -116,6 +116,7 @@ fun EditProfileScreen(
                     placeholder = R.string.profile_placeholder_postcode,
                     icon = Icons.Filled.LocationOn,
                     error = form.postcodeError,
+                    supporting = R.string.profile_postcode_hint,
                     visualTransformation = UpperCaseVisualTransformation,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Characters,

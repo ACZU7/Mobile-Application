@@ -36,7 +36,7 @@ class HomeProfileIntegrationTest {
     @Test fun homeServicesAndProfileEditorStayInTheResidentTabs() {
         visible("Find parking")
         screenshot("01-home")
-        listOf("Find parking" to "Nearest car parks", "Permit zones" to "Your resident's permit",
+        listOf("Find parking" to "Search car parks or addresses", "Permit zones" to "Sample resident permit and reminder",
             "Report an issue" to "Submit report", "Clean Air Zone" to "Clean Air Zone checker",
             "Report a repair" to "Which room is the problem in?", "Rent account" to "Pay rent").forEach { (tile, destination) ->
             ui.onNodeWithText(tile).performScrollTo().performClick()

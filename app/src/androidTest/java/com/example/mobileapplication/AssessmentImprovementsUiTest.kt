@@ -83,9 +83,10 @@ class AssessmentImprovementsUiTest {
         ui.onNodeWithContentDescription(instrumentation.targetContext.getString(R.string.parking_clear_search)).assertExists()
         screenshot("05-parking-search-empty")
         ui.onNodeWithContentDescription(instrumentation.targetContext.getString(R.string.parking_clear_search)).performClick()
-        ui.onNodeWithText(label).performTextInput("Harbourside")
+        ui.onNodeWithText(label).performTextInput("Trenchard")
         ui.onNodeWithText(label).performImeAction()
-        ui.onNodeWithText(instrumentation.targetContext.getString(R.string.parking_name_01)).assertIsDisplayed()
+        ui.waitUntil(45_000) { ui.onAllNodesWithText("Trenchard Street").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Trenchard Street").assertIsDisplayed()
         screenshot("06-parking-search-result")
     }
 }

@@ -44,7 +44,12 @@ object SampleZoneGeometry {
  * address, with the sample position marked. The screen shows a prominent "sample zone" banner over it.
  */
 @Composable
-internal fun PermitZoneMap(zoneCode: String, modifier: Modifier = Modifier) {
+internal fun PermitZoneMap(zoneCode: String, modifier: Modifier = Modifier, state: PermitUiState? = null,
+    onSelect: (String) -> Unit = {}) {
+    if (state?.liveZones == true) {
+        CouncilZonesMap(state, modifier, onSelect)
+        return
+    }
     val context = LocalContext.current
     val colours = MaterialTheme.colorScheme
     val zoneColour = colours.secondary
@@ -70,6 +75,41 @@ internal fun PermitZoneMap(zoneCode: String, modifier: Modifier = Modifier) {
         if (!framed[0]) {
             framed[0] = true
             map.frame(SampleZoneGeometry.zoneOutline, topOverlayFraction = 0.3)
+        }
+        map.invalidate()
+    }
+}
+
+@Composable
+private fun CouncilZonesMap(state: PermitUiState, modifier: Modifier, onSelect: (String) -> Unit) {
+    val context = LocalContext.current
+    val colours = MaterialTheme.colorScheme
+    val density = LocalDensity.current.density
+    val dot = MaterialTheme.extendedColors.statusSubmitted.content.toArgb()
+    val framed = remember { arrayOf<Any?>(null) }
+    OsmMap(stringResource(R.string.permit_live_map_description), modifier, attributionBottomPadding = 24.dp) { map ->
+        map.overlays.removeAll { it is Marker || it is Polygon }
+        state.zones.forEach { zone ->
+            zone.polygons.forEach { part ->
+                map.overlays.add(Polygon(map).apply {
+                    points = part.outer.map { GeoPoint(it.latitude, it.longitude) }
+                    setHoles(part.holes.map { hole -> hole.map { GeoPoint(it.latitude, it.longitude) } })
+                    fillPaint.color = colours.secondary.copy(alpha = if (zone.id == state.selectedZone?.id) 0.28f else 0.08f).toArgb()
+                    outlinePaint.color = colours.secondary.toArgb()
+                    outlinePaint.strokeWidth = 2 * density
+                    infoWindow = null
+                    setOnClickListener { _, _, _ -> onSelect(zone.id); true }
+                })
+            }
+        }
+        state.point?.let { map.addMarker(GeoPoint(it.latitude, it.longitude), MapMarkers.locationDot(context, dot, colours.surface.toArgb())) }
+        val key = Triple(state.zones, state.selectedZoneId, state.point)
+        if (framed[0] != key) {
+            framed[0] = key
+            val zones = if (state.selectedZoneId != null || state.matchingZones.isNotEmpty()) listOfNotNull(state.selectedZone) else state.zones
+            val points = zones.flatMap { it.rings.flatten() }.map { GeoPoint(it.latitude, it.longitude) }
+            val point = state.point?.let { GeoPoint(it.latitude, it.longitude) }
+            map.frame(if (point != null && MapFraming.isNearby(point, points)) points + point else points, topOverlayFraction = 0.3)
         }
         map.invalidate()
     }

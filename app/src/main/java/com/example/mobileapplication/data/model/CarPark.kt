@@ -19,10 +19,17 @@ data class CarPark(
     val hasEvCharging: Boolean = false,
     val sampleDistanceMiles: Double = 0.4,
     val sampleSpaces: Int = 120,
-    val sampleHourlyPrice: Double = 2.5
+    val sampleHourlyPrice: Double = 2.5,
+    val realName: String? = null,
+    val realAddress: String? = null,
+    val realOpeningHours: String? = null,
+    val capacity: Int? = null,
+    val fee: String? = null,
+    val isReal: Boolean = false
 )
 
 enum class ParkingCategory(@param:StringRes val labelRes: Int) {
+    UNKNOWN(R.string.parking_category_unknown),
     MULTI_STOREY(R.string.parking_multi_storey),
     SURFACE(R.string.parking_surface)
 }

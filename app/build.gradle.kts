@@ -1,9 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.room)
 }
+
+val vehicleProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+fun vehicleConfig(name: String): String = vehicleProperties.getProperty(name, "")
+    .replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.example.mobileapplication"
@@ -17,6 +25,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "VEHICLE_API_URL", "\"${vehicleConfig("vehicle.api.url")}\"")
+        buildConfigField("String", "VEHICLE_API_TOKEN", "\"${vehicleConfig("vehicle.api.token")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -36,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

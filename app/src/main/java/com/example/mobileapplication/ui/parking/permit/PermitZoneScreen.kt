@@ -1,6 +1,7 @@
 package com.example.mobileapplication.ui.parking.permit
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -45,13 +46,17 @@ fun PermitZoneScreen(
     onZoneSelected: () -> Unit,
     onPermitSelected: () -> Unit,
     onDismissDialog: () -> Unit,
-    onOpenNotificationSettings: () -> Unit
+    onOpenNotificationSettings: () -> Unit,
+    onRefreshZones: () -> Unit = {},
+    onLocate: () -> Unit = {},
+    onSelectZone: (String) -> Unit = {},
+    onOpenZone: () -> Unit = {}
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         val compact = maxHeight < 480.dp
         val panelWidth = if (compact) 0.5f else 1f
         val sheetHeight = if (compact) maxHeight else maxHeight * 0.50f
-        PermitZoneMap(state.zone.code, Modifier.fillMaxWidth(panelWidth).height(if (compact) maxHeight else maxHeight - sheetHeight + 24.dp))
+        PermitZoneMap(state.zone.code, Modifier.fillMaxWidth(panelWidth).height(if (compact) maxHeight else maxHeight - sheetHeight + 24.dp), state, onSelectZone)
         Column(
             Modifier.align(if (compact) Alignment.TopStart else Alignment.TopCenter)
                 .fillMaxWidth(panelWidth).widthIn(max = Dimens.MaxContentWidth)
@@ -68,7 +73,7 @@ fun PermitZoneScreen(
                 }
             }
             OutlinedTextField(
-                value = stringResource(R.string.permit_sample_address), onValueChange = {},
+                value = if (state.liveZones) state.postcode?.let { stringResource(R.string.permit_live_postcode, it) } ?: stringResource(R.string.permit_live_title) else stringResource(R.string.permit_sample_address), onValueChange = {},
                 readOnly = true, singleLine = true, shape = CircleShape,
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 colors = OutlinedTextFieldDefaults.colors(
@@ -91,7 +96,7 @@ fun PermitZoneScreen(
             ) {
                 Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
                 Text(
-                    stringResource(R.string.permit_map_sample_banner, state.zone.code),
+                    if (state.liveZones) stringResource(R.string.permit_live_source) else stringResource(R.string.permit_map_sample_banner, state.zone.code),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -108,9 +113,29 @@ fun PermitZoneScreen(
                         .padding(Dimens.ScreenPadding),
                     verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)
                 ) {
-                    ZoneResultCard(state, onZoneSelected)
+                    if (state.liveZones) {
+                        LiveZoneResult(state)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
+                            TextButton(onClick = onRefreshZones, enabled = state.zoneStatus != com.example.mobileapplication.data.repository.FeedStatus.LOADING) { Text(stringResource(R.string.permit_live_refresh)) }
+                            TextButton(onClick = onLocate, enabled = !state.locationLoading) { Text(stringResource(R.string.parking_location_action)) }
+                        }
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
+                            state.zones.forEach { zone ->
+                                FilterChip(selected = state.selectedZone?.id == zone.id, onClick = { onSelectZone(zone.id) }, label = { Text(zone.code) })
+                            }
+                        }
+                        state.selectedZone?.let { zone ->
+                            OutlinedCard(onClick = onZoneSelected, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(Dimens.CardSpacing)) {
+                                    Text(stringResource(R.string.permit_live_selected, zone.name, zone.code, zone.status), style = MaterialTheme.typography.bodyMedium)
+                                    Text(stringResource(R.string.permit_live_details_action), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                        com.example.mobileapplication.ui.shared.SecondaryButton(stringResource(R.string.permit_live_official), onOpenZone)
+                    } else ZoneResultCard(state, onZoneSelected)
                     Text(
-                        stringResource(R.string.permit_your_permit), style = MaterialTheme.typography.titleMedium,
+                        stringResource(if (state.liveZones) R.string.permit_demo_heading else R.string.permit_your_permit), style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }
                     )
                     val permit = state.permit
@@ -121,14 +146,14 @@ fun PermitZoneScreen(
                         ReminderRow(permit, state.reminderEnabled, onReminderChanged)
                     }
                     Text(
-                        stringResource(R.string.permit_sample_notice), style = MaterialTheme.typography.bodySmall,
+                        stringResource(if (state.liveZones) R.string.permit_live_account_notice else R.string.permit_sample_notice), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
     }
-    PermitDialogs(state, onDismissDialog, onOpenNotificationSettings)
+    PermitDialogs(state, onDismissDialog, onOpenNotificationSettings, onOpenZone)
 }
 
 @Composable
@@ -204,8 +229,35 @@ private fun ReminderRow(permit: ResidentPermit, enabled: Boolean, onChanged: (Bo
 }
 
 @Composable
-private fun PermitDialogs(state: PermitUiState, onDismiss: () -> Unit, onOpenSettings: () -> Unit) {
+private fun PermitDialogs(state: PermitUiState, onDismiss: () -> Unit, onOpenSettings: () -> Unit, onOpenZone: () -> Unit) {
     val permit = state.permit
+    if (state.liveZones && state.dialog == PermitDialog.ZONE_INFO) {
+        state.selectedZone?.let { zone ->
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text(zone.name) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
+                        Text(stringResource(R.string.permit_live_code_detail, zone.code))
+                        Text(stringResource(R.string.permit_live_status_detail, zone.status))
+                        if (state.point != null) {
+                            Text(stringResource(if (zone.contains(state.point)) R.string.permit_live_point_inside else R.string.permit_live_point_outside))
+                        }
+                        Text(stringResource(R.string.permit_live_hours_unavailable))
+                        Text(stringResource(if (state.fromPostcode) R.string.permit_live_approximate else R.string.permit_live_rules_notice))
+                        Text(stringResource(R.string.permit_live_source), style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { onDismiss(); onOpenZone() }) { Text(stringResource(R.string.permit_live_official)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.permit_live_close)) }
+                }
+            )
+        }
+        return
+    }
     when (state.dialog) {
         PermitDialog.ZONE_INFO -> InfoDialog(
             Icons.Default.Info, stringResource(R.string.permit_zone_label, state.zone.code),
@@ -247,3 +299,25 @@ private fun InfoDialog(icon: ImageVector, title: String, body: String, onDismiss
 
 private fun formatDate(permit: ResidentPermit): String =
     permit.expiryDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+
+@Composable
+private fun LiveZoneResult(state: PermitUiState) {
+    val status = when (state.zoneStatus) {
+        com.example.mobileapplication.data.repository.FeedStatus.LOADING -> R.string.permit_live_loading
+        com.example.mobileapplication.data.repository.FeedStatus.CACHED -> R.string.permit_live_cached
+        com.example.mobileapplication.data.repository.FeedStatus.ERROR -> R.string.permit_live_error
+        else -> R.string.permit_live_loaded
+    }
+    Text(stringResource(status), style = MaterialTheme.typography.bodySmall)
+    val message = when {
+        state.locationLoading -> stringResource(R.string.permit_live_locating)
+        state.locationFailed -> stringResource(R.string.permit_live_location_error)
+        state.point == null -> stringResource(R.string.permit_live_choose_location)
+        state.zoneStatus == com.example.mobileapplication.data.repository.FeedStatus.LOADING -> stringResource(R.string.permit_live_loading)
+        state.zones.isEmpty() -> stringResource(R.string.permit_live_error)
+        state.matchingZones.isEmpty() -> stringResource(R.string.permit_live_outside)
+        else -> stringResource(R.string.permit_live_match, state.matchingZones.joinToString(", ") { it.code })
+    }
+    Text(message, style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(if (state.fromPostcode) R.string.permit_live_approximate else R.string.permit_live_rules_notice), style = MaterialTheme.typography.bodySmall)
+}

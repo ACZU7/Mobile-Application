@@ -56,7 +56,8 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
     onDescription: (String) -> Unit, onLocation: (String) -> Unit,
     onAddPhoto: () -> Unit, onRemovePhoto: (String) -> Unit,
     onSubmit: () -> Unit, onReports: () -> Unit, onBack: () -> Unit, saving: Boolean = false,
-    onCoordinates: (Double, Double, String) -> Unit = { _, _, _ -> }) {
+    onCoordinates: (Double, Double, String) -> Unit = { _, _, _ -> },
+    onFindAddress: (String) -> Unit = {}) {
     var locationMessage by rememberSaveable { mutableStateOf<Int?>(null) }
     val coordinateLabel = stringResource(R.string.street_current_location)
     val requestLocation = com.example.mobileapplication.ui.parking.rememberLocationRequest(
@@ -99,6 +100,14 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
             }
         }
         SecondaryButton(stringResource(R.string.street_use_location), requestLocation)
+        var addressQuery by rememberSaveable { mutableStateOf("") }
+        OutlinedTextField(value = addressQuery, onValueChange = { addressQuery = it },
+            label = { Text(stringResource(R.string.street_address_query)) },
+            supportingText = { Text(stringResource(R.string.street_address_privacy)) },
+            modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small)
+        SecondaryButton(stringResource(if (state.lookingUpAddress) R.string.street_address_searching else R.string.street_find_address),
+            { onFindAddress(addressQuery) }, enabled = addressQuery.isNotBlank() && !state.lookingUpAddress)
+        state.addressLookupMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
         locationMessage?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
         state.locationError?.let { StreetError(it) }
         OutlinedTextField(value = state.description, onValueChange = onDescription,

@@ -2,6 +2,14 @@
 
 This is the working roadmap for the Bristol City Companion implementation phase. The priority is a stable, testable native Android pilot using clearly labelled local/sample data. Complete the MVP before quality-core or stretch features.
 
+## 8 December 2026 - real public data requested by Omar
+
+The resident parking finder now uses Bristol City Council Pinpoint MapServer layer 180 (the earlier Overpass dependency was replaced after a provider ban response) instead of fictional parking records. Names, coordinates, mapped opening hours and total capacity come from the provider when available. Tariffs and live occupancy remain unknown; missing fields must never borrow sample values. Refresh, saved-data fallback and explicit service-error states are included. Staff parking edits remain a separate local demonstration dataset and do not change Council records.
+
+Street reports support address lookup through Android Geocoder, restricted to the Bristol area. The user explicitly submits a search and checks the resulting pin; the provider may receive the query. This adds real location lookup, not Council report submission. Reports, permits, housing, rent and CAZ decisions retain their existing demonstration boundaries. Permit-boundary API verification is now recorded in the later permit-zone integration section below.
+
+Build/unit-test verification and live-service limitations are recorded in contributions.md. Device testing and teammate review remain required.
+
 ## Current ownership
 
 Omar clarified this allocation on 25 November 2026. It supersedes earlier generic references to a shared dashboard.
@@ -250,3 +258,15 @@ Prepare final evidence and video walkthrough
 4. Open pull requests; the other person reviews before merging.
 5. Test completed work, add evidence and update `contributions.md`.
 6. At the end of the week, check this roadmap and move unfinished work forward explicitly rather than silently dropping it.
+
+## 8 December 2026 - profile personalisation and removal of Staff parking editing
+
+Omar requested that saved profile postcode/registration drive their service tabs, and clarified that Staff no longer need to edit parking because real data comes from an API. This supersedes earlier sample-parking administration requirements. Staff now have Reports, Repairs, Analytics and Account only; there is no parking-editor screen, route or DashboardViewModel write action. Resident parking remains sourced from the Council feed.
+
+Parking observes the saved postcode, resolves its centre through Postcodes.io without requesting GPS permission, and sorts real car parks by approximate straight-line distance. Explicit Find my location remains available and wins over a pending postcode lookup. Invalid/unavailable postcodes leave parking browsing usable. Saved postcode changes and clearing remove stale postcode positions. CAZ observes the saved registration, automatically fills the plate and starts a vehicle-details lookup; clearing the saved plate clears its previous result. Omar configured his issued DVLA key privately on 9 December 2026 for a local debug backend. He confirmed vehicle lookup works; no hosted backend is configured. Existing profile validation/persistence is reused and provider use is explained in Profile.
+
+## 8 December 2026 - real permit-zone boundaries
+
+At Omar's request, the permit checker now loads Bristol City Council Pinpoint layer 204. The live response contains 20 polygons, of which 19 have permit-zone codes. The unrelated Clean Air Zone feature has no permit code and is excluded. Validated examples include Cotham (CM), Clifton Village (CV) and Central Parking Zone (CPZ).
+
+The real map supports multipart boundaries and holes, zone selection, saved-postcode checks, optional current-location checks, refresh and a cached successful-response fallback. Postcode positions are approximate and may cross zone boundaries; checking a point against the dataset does not establish permit eligibility, operating hours or individual bay rules. The selected zone opens its official Council URL. Personal permit/account/expiry data is not provided by this public API, so existing local permit/reminder demonstrations remain clearly labelled and separate. No API key is required for this public boundary feed.
