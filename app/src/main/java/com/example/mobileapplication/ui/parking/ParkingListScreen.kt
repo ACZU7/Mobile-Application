@@ -202,7 +202,7 @@ fun ParkingListScreen(
                     if (message == LocationMessage.DENIED) R.string.parking_location_denied else R.string.parking_location_unavailable
                 ))
             },
-            dismissButton = { if (message == LocationMessage.DENIED) com.example.mobileapplication.ui.shared.AppSettingsButton() },
+            dismissButton = { if (message == LocationMessage.DENIED) com.example.mobileapplication.ui.shared.AppSettingsButton(onOpen = onDismissLocationMessage) },
             confirmButton = { TextButton(onClick = onDismissLocationMessage) { Text(stringResource(R.string.parking_understood)) } }
         )
     }
@@ -230,13 +230,11 @@ private fun ParkingResultsSheet(
             Spacer(Modifier.height(6.dp))
             Box(Modifier.size(width = 32.dp, height = 3.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape))
             Column(Modifier.widthIn(max = Dimens.MaxContentWidth).fillMaxWidth().padding(horizontal = Dimens.ScreenPadding)) {
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(if (state.userLocation == null) R.string.parking_heading else R.string.parking_nearest), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).semantics { heading() })
-                    TextButton(onClick = onOpenPermitZones, contentPadding = PaddingValues(horizontal = Dimens.GroupSpacing)) {
-                        Icon(Icons.Default.Badge, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.permit_entry), style = MaterialTheme.typography.labelLarge)
-                    }
+                val largeText = LocalDensity.current.fontScale > 1.3f
+                if (largeText) ParkingHeading(state, Modifier.fillMaxWidth().padding(top = 4.dp, bottom = Dimens.GroupSpacing))
+                else Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ParkingHeading(state, Modifier.weight(1f))
+                    PermitZonesLink(onOpenPermitZones)
                 }
                 val sheetNotice = if (state.locationStatus == LocationStatus.SORTED_BY_DISTANCE) {
                     R.string.parking_sheet_sorted_notice
@@ -254,6 +252,7 @@ private fun ParkingResultsSheet(
                     }
                 }
                 LazyColumn(modifier = Modifier.testTag("parking_results_list"), state = listState, contentPadding = PaddingValues(bottom = Dimens.GroupSpacing)) {
+                    if (largeText) item { PermitZonesLink(onOpenPermitZones, Modifier.fillMaxWidth()) }
                     if (state.isEmpty) {
                         item {
                             Text(stringResource(R.string.parking_empty_title), style = MaterialTheme.typography.titleSmall)
@@ -292,17 +291,37 @@ private fun ParkingResultsSheet(
 }
 
 @Composable
+private fun ParkingHeading(state: ParkingUiState, modifier: Modifier) {
+    Text(stringResource(if (state.userLocation == null) R.string.parking_heading else R.string.parking_nearest),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = modifier.testTag("parking_results_heading").semantics { heading() })
+}
+
+@Composable
+private fun PermitZonesLink(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    TextButton(onClick = onOpen, modifier = modifier, contentPadding = PaddingValues(horizontal = Dimens.GroupSpacing)) {
+        Icon(Icons.Default.Badge, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.permit_entry), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
 private fun ParkingResultRow(carPark: CarPark, distanceMiles: Double, hasLocation: Boolean, onClick: () -> Unit) {
+    val largeText = LocalDensity.current.fontScale > 1.3f
+    val stacked = largeText || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
+    val tariff = if (carPark.isReal) stringResource(R.string.parking_live_tariff_short) else stringResource(R.string.parking_row_price, carPark.sampleHourlyPrice)
     Surface(onClick = onClick, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(vertical = Dimens.GroupSpacing), horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.extendedColors.chipNeutral, modifier = Modifier.size(48.dp)) {
+            if (!largeText) Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.extendedColors.chipNeutral, modifier = Modifier.size(48.dp)) {
                 Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.LocalParking, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
             }
             Column(Modifier.weight(1f)) {
                 Text(carPark.realName ?: stringResource(carPark.nameRes), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(if (carPark.isReal && !hasLocation) stringResource(R.string.parking_live_distance_unknown) else if (carPark.isReal) if (distanceMiles < 0.1) stringResource(R.string.parking_distance_close) else stringResource(R.string.parking_live_row, distanceMiles) else stringResource(R.string.parking_row_summary, distanceMiles, carPark.sampleSpaces), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (stacked) Text(tariff, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(if (carPark.isReal) stringResource(R.string.parking_live_tariff_short) else stringResource(R.string.parking_row_price, carPark.sampleHourlyPrice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!stacked) Text(tariff, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }
     }

@@ -1,6 +1,8 @@
 package com.example.mobileapplication.ui.parking
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -34,6 +36,7 @@ internal fun ParkingMap(
     modifier: Modifier = Modifier,
     attributionBottomPadding: Dp = 0.dp
 ) {
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     val context = LocalContext.current
     val colours = MaterialTheme.colorScheme
     val pinColour = colours.primary.toArgb()
@@ -70,16 +73,16 @@ internal fun ParkingMap(
         if (framing.last != key) {
             framing.last = key
             // The search bar and filter chips cover roughly the top third of the map.
-            if (user != null) map.frame(listOf(user), singlePointZoom = 14.0, topOverlayFraction = 0.3)
+            if (user != null && (points.isEmpty() || MapFraming.isNearby(user, points))) map.frame(listOf(user), singlePointZoom = 14.0, topOverlayFraction = 0.3)
             else map.frame(points, topOverlayFraction = 0.3)
         }
         map.invalidate()
     }
-    if (highlightedId != null) androidx.compose.material3.Surface(
+    if (carParks.any { it.id == highlightedId }) androidx.compose.material3.Surface(
         color = colours.surface.copy(alpha = 0.9f),
-        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd)
-            .padding(bottom = attributionBottomPadding + 4.dp, end = 4.dp)
-    ) { androidx.compose.material3.Text(stringResource(R.string.parking_selected_pin), style = MaterialTheme.typography.labelSmall) }
+        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomStart)
+            .padding(bottom = attributionBottomPadding + 40.dp * fontScale, start = 4.dp).widthIn(max = 180.dp)
+    ) { androidx.compose.material3.Text(stringResource(R.string.parking_selected_pin), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(4.dp)) }
     }
 }
 

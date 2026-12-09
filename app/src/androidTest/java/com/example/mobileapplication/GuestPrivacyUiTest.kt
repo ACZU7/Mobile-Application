@@ -6,6 +6,9 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso.pressBack
@@ -48,6 +51,8 @@ class GuestPrivacyUiTest {
         ui.onNodeWithText("Sign out").performScrollTo().performClick()
         ui.onNodeWithText("Confirm sign out").performClick()
         waitFor("Continue as guest")
+        ui.waitForIdle()
+        Thread.sleep(1_500)
         assertTrue(runBlocking { profile.profile.first() }.name == "Aisha Khan")
         ui.onNodeWithText("Continue as guest").performScrollTo().performClick()
 
@@ -91,6 +96,14 @@ class GuestPrivacyUiTest {
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
         bitmap.recycle()
+        ui.onNodeWithText(context.getString(R.string.login_demo_admin)).performScrollTo().assertExists()
+        ui.waitForIdle()
+        Thread.sleep(1_500)
+        val footer = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        java.io.File(folder, "${InstrumentationRegistry.getArguments().getString("reviewSize") ?: "default"}-login-accounts.png").outputStream().use {
+            footer.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        footer.recycle()
         pressBack()
         waitFor("Find parking")
         ui.onAllNodesWithText("Continue as guest").assertCountEquals(0)

@@ -40,7 +40,7 @@ class BackAndReminderUiTest {
 
     @Test
     fun openedFromHome_backReturnsHome() {
-        listOf("Rent account" to "Pay rent", "Clean Air Zone" to "Check vehicle").forEach { (tile, screen) ->
+        listOf("Rent account" to "Pay rent", "Clean Air Zone" to vehicleCheckActionLabel()).forEach { (tile, screen) ->
             waitFor("Find parking")
             tap(tile)
             waitFor(screen)
@@ -78,7 +78,7 @@ class BackAndReminderUiTest {
         tab("Home")
         waitFor("Find parking")
         tap("Clean Air Zone")
-        waitFor("Check vehicle")
+        waitFor(vehicleCheckActionLabel())
         assertTab("Streets")
         tab("Streets")
         waitFor("My reports")

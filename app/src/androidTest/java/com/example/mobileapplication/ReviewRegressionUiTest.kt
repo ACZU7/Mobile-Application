@@ -93,7 +93,11 @@ class ReviewSmallScreenUiTest {
         screenshot("parking-before-assert")
         row.assertIsDisplayed()
         assertTrue(row.fetchSemanticsNode().boundsInRoot.width > 100f)
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        ui.onNodeWithText("Trenchard Street", useUnmergedTree = true).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertTrue("Car park name is fully readable", layouts.single().let { it.lineCount <= 2 && (0 until it.lineCount).none { line -> it.isLineEllipsized(line) } })
         screenshot("parking")
+        if (ui.activity.resources.configuration.fontScale > 1.3f) ui.onNodeWithTag("parking_results_list").performScrollToIndex(0)
         tap("Permit zones"); waitFor("Your resident's permit")
         if (ui.onAllNodesWithText("Show zone and permit details").fetchSemanticsNodes().isNotEmpty()) tap("Show zone and permit details")
         ui.onNodeWithText("Your resident's permit").performScrollTo().assertIsDisplayed()
@@ -121,10 +125,17 @@ class ReviewSmallScreenUiTest {
         streetsTab.performClick()
         tap("Clean Air Zone")
         ui.onNodeWithContentDescription(context.getString(R.string.caz_plate_label)).assertExists()
+        screenshot("caz-top")
+        ui.onNodeWithContentDescription(context.getString(R.string.caz_plate_label)).performScrollTo().assertIsDisplayed()
         screenshot("caz")
     }
     private fun screenshot(name: String) {
+        ui.mainClock.advanceTimeBy(500)
+        ui.waitForIdle()
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.waitForIdleSync()
+        Thread.sleep(1_500)
+        instrumentation.waitForIdleSync()
         val folder = java.io.File(instrumentation.targetContext.filesDir, "review-evidence").apply { mkdirs() }
         val bitmap = instrumentation.uiAutomation.takeScreenshot()
         java.io.File(folder, "${InstrumentationRegistry.getArguments().getString("reviewSize") ?: "default"}-$name.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }

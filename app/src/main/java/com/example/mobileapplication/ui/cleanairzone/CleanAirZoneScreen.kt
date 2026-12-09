@@ -126,6 +126,17 @@ fun CleanAirZoneScreen(
                     .fillMaxWidth()
                     .padding(Dimens.ScreenPadding)
             ) {
+                val stackedIntro = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360 ||
+                    androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+                if (stackedIntro) {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Image(painter = painterResource(R.drawable.illustration_bristol_bridge), contentDescription = null,
+                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary), modifier = Modifier.width(IllustrationWidth))
+                        Spacer(Modifier.height(Dimens.GroupSpacing))
+                        Text(stringResource(R.string.caz_intro), style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+                    }
+                } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Decorative, so screen readers skip it; the text next to it says what the screen is for.
                     Image(
@@ -141,6 +152,7 @@ fun CleanAirZoneScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     )
+                }
                 }
                 Spacer(Modifier.height(24.dp))
                 NumberPlateField(
@@ -330,7 +342,10 @@ private fun PlateTextField(
                 if (value.isEmpty()) {
                     Text(
                         text = stringResource(R.string.caz_plate_placeholder),
-                        style = textStyle.copy(color = plateText.copy(alpha = 0.35f))
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            color = plateText.copy(alpha = 0.75f), textAlign = TextAlign.Center
+                        ),
+                        maxLines = 2
                     )
                 }
                 innerTextField()

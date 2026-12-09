@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -180,6 +181,11 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                 val tabs: List<BottomTab> = if (role == Role.ADMIN) AdminDestination.entries else AppDestination.bottomNavigation
                 tabs.forEach { destination ->
                     NavigationRailItem(selected = destination.isSelected(currentDestination),
+                        colors = NavigationRailItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant),
                         onClick = { navController.onTabTapped(destination, currentDestination) },
                         icon = { Icon(destination.icon, contentDescription = null) },
                         label = { TabLabel(stringResource(destination.labelRes)) })
@@ -238,7 +244,8 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
 @Composable
 private fun TabLabel(text: String) {
     val density = LocalDensity.current
-    val capped = Density(density.density, density.fontScale.coerceAtMost(MAX_TAB_FONT_SCALE))
+    val maxScale = if (LocalConfiguration.current.screenWidthDp < 360) 1f else MAX_TAB_FONT_SCALE
+    val capped = Density(density.density, density.fontScale.coerceAtMost(maxScale))
     CompositionLocalProvider(LocalDensity provides capped) {
         Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Clip)
     }

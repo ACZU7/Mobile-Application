@@ -78,6 +78,18 @@ fun StreetCameraScreen(
     var hasPermission by remember { mutableStateOf(isCameraGranted(context)) }
     var asked by rememberSaveable { mutableStateOf(false) }
     var importFailed by remember { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, context) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                val granted = isCameraGranted(context)
+                hasPermission = granted
+                if (granted && blocked == CameraBlocked.PERMISSION_DENIED) blocked = null
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted

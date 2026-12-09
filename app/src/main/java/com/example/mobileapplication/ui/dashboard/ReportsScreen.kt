@@ -1,6 +1,8 @@
 package com.example.mobileapplication.ui.dashboard
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -133,7 +135,7 @@ private fun ReportMap(reports: List<StreetReport>) {
         map.overlays.removeAll { it is Marker }
         val points = reports.map { GeoPoint(it.latitude, it.longitude) }
         val icons = reports.map { MapMarkers.pin(map.context, fills.getValue(it.status), outline, null, outline) }
-        val markers = reports.zip(icons).map { (report, icon) -> map.addMarker(GeoPoint(report.latitude, report.longitude), icon, Marker.ANCHOR_BOTTOM) { selected = report.reference } }
+        val markers = reports.zip(icons).map { (report, icon) -> map.addMarker(GeoPoint(report.latitude, report.longitude), icon, Marker.ANCHOR_BOTTOM) { selected = report.reference }.apply { title = report.reference; snippet = report.locationLabel } }
         val icon = icons.first()
         map.frame(points)
         map.separate(markers, icon.bitmap.width, icon.bitmap.height)
@@ -142,7 +144,7 @@ private fun ReportMap(reports: List<StreetReport>) {
     reports.find { it.reference == selected }?.let { report ->
         AlertDialog(onDismissRequest = { selected = null },
             title = { Text(stringResource(report.category.labelRes)) },
-            text = { Column(verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
+            text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
                 Text(report.reference); Text(report.locationLabel)
                 StatusChip(stringResource(report.status.labelRes), StatusChipType.valueOf(report.status.name))
                 Text(report.description)

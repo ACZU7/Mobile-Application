@@ -141,7 +141,7 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         }
         state.locationError?.let { StreetError(it) }
         SecondaryButton(stringResource(R.string.street_use_location), requestLocation)
-        if (locationMessage == R.string.street_location_denied) AppSettingsButton()
+        if (locationMessage == R.string.street_location_denied) AppSettingsButton(onOpen = { locationMessage = null })
         }
         OutlinedTextField(value = state.description, onValueChange = onDescription,
             label = { Text(stringResource(R.string.street_description)) },

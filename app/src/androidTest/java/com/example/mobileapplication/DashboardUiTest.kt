@@ -47,11 +47,18 @@ class DashboardUiTest {
             .perform(androidx.test.espresso.action.GeneralClickAction(androidx.test.espresso.action.Tap.SINGLE, { view ->
                 val map = view as org.osmdroid.views.MapView
                 val marker = map.overlays.filterIsInstance<org.osmdroid.views.overlay.Marker>().first { kotlin.math.abs(it.position.latitude - fixture.latitude) < 0.000001 && kotlin.math.abs(it.position.longitude - fixture.longitude) < 0.000001 }
-                expectedReference = repo.reports.value.first { kotlin.math.abs(it.latitude - marker.position.latitude) < 0.000001 && kotlin.math.abs(it.longitude - marker.position.longitude) < 0.000001 }.reference
-                val pixel = map.projection.toPixels(marker.position, null)
+                expectedReference = marker.title
+                val markers = map.overlays.filterIsInstance<org.osmdroid.views.overlay.Marker>()
+                val pixels = markers.map { map.projection.toPixels(it.position, null).let { p -> p.x to p.y } }
+                val icon = marker.icon as android.graphics.drawable.BitmapDrawable
+                val index = markers.indexOf(marker)
+                val offset = com.example.mobileapplication.ui.maps.MapFraming.separate(pixels, icon.bitmap.width, icon.bitmap.height)[index]
+                val pixel = pixels[index]
                 val origin = IntArray(2).also { map.getLocationOnScreen(it) }
-                floatArrayOf(origin[0] + pixel.x.toFloat(), origin[1] + pixel.y - 18 * map.resources.displayMetrics.density)
+                floatArrayOf(origin[0] + pixel.first + offset.first.toFloat(), origin[1] + pixel.second + offset.second - icon.bitmap.height / 2f)
             }, androidx.test.espresso.action.Press.FINGER))
+        screenshot("staff-map-before-assert")
+        ui.waitUntil(10_000) { ui.onAllNodes(hasText(expectedReference) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
         ui.onNode(hasText(expectedReference) and hasAnyAncestor(isDialog())).assertIsDisplayed()
         screenshot("staff-map-selection")
         ui.onNodeWithText(context.getString(R.string.permit_live_close)).performClick()

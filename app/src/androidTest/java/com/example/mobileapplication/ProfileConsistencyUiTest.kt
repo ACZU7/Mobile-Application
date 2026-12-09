@@ -39,7 +39,7 @@ class ProfileConsistencyUiTest {
         tap("Save"); waitFor("Your details")
     }
     private fun openPermit() { tab("Home"); waitFor("Permit zones"); tap("Permit zones"); waitFor("Your resident's permit") }
-    private fun openCaz() { tab("Home"); waitFor("Clean Air Zone"); tap("Clean Air Zone"); waitFor("Check vehicle") }
+    private fun openCaz() { tab("Home"); waitFor("Clean Air Zone"); tap("Clean Air Zone"); waitFor(vehicleCheckActionLabel()) }
     private fun plateValue(): String = ui.onNodeWithContentDescription(context.getString(R.string.caz_plate_label))
         .fetchSemanticsNode().config[SemanticsProperties.EditableText].text
 

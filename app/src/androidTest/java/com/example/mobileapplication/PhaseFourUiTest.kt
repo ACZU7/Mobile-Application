@@ -116,7 +116,15 @@ class PhaseFourUiTest {
         ui.onNodeWithText("Add photo").reveal().performClick()
         ui.onNodeWithText("Camera not allowed").assertIsDisplayed()
         screenshot("12-camera-denied")
-        tap("Continue without photo")
+        tap("Open app settings")
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(
+            "pm grant ${instrumentation.targetContext.packageName} android.permission.CAMERA"
+        )).use { it.readBytes() }
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input keyevent 4")).use { it.readBytes() }
+        waitForShutter()
+        screenshot("12b-camera-settings-return")
+        ui.onNodeWithContentDescription(instrumentation.targetContext.getString(R.string.street_camera_close)).performClick()
         ui.onNodeWithText("Submit report").assertExists()
     }
 

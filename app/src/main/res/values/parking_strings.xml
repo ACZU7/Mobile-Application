@@ -16,9 +16,9 @@
     <string name="parking_location_action">Use my location</string>
     <string name="parking_location_finding">Finding your location</string>
     <string name="parking_location_denied_title">Location not allowed</string>
-    <string name="parking_location_denied">Car parks are not sorted by distance. You can still search, filter and open any car park. To sort by distance, tap Find my location again or allow location for this app in Settings.</string>
+    <string name="parking_location_denied">Car parks are not sorted by distance. You can still search, filter and open any car park. To sort by distance, tap Use my location again or allow location for this app in Settings.</string>
     <string name="parking_location_unavailable_title">Location unavailable</string>
-    <string name="parking_location_unavailable">Your location could not be found, so car parks are not sorted by distance. Check that location is turned on, then tap Find my location again.</string>
+    <string name="parking_location_unavailable">Your location could not be found, so car parks are not sorted by distance. Check that location is turned on, then tap Use my location again.</string>
     <string name="parking_sheet_sorted_notice">Nearest first · example prices and spaces, not live</string>
     <string name="parking_details_sample_spaces">%1$d spaces</string>
     <string name="parking_details_sample_price">£%1$.2f per hour</string>
@@ -104,9 +104,9 @@
 <string name="parking_heading">Car parks</string>
 <string name="parking_near_postcode">Nearest to saved postcode %1$s. Approximate postcode centre and straight-line distances.</string>
 <string name="parking_postcode_loading">Finding your saved postcode…</string>
-<string name="parking_postcode_unavailable">Saved postcode could not be located. Check it in Profile or use Find my location.</string>
+<string name="parking_postcode_unavailable">Saved postcode could not be located. Check it in Profile or tap Use my location.</string>
 <string name="parking_near_device">Nearest to your device location. Straight-line distances.</string>
-<string name="parking_add_postcode">Save a postcode in Profile for nearby parking, or use Find my location.</string>
+<string name="parking_add_postcode">Save a postcode in Profile for nearby parking, or tap Use my location.</string>
     <string name="parking_show_results">Show car parks</string>
     <string name="parking_distance_close">Less than 0.1 mi away</string>
     <string name="parking_selected_pin">Orange pin: selected car park</string>

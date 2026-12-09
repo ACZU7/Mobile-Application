@@ -65,7 +65,7 @@ class ParkingAndStreetsUiTest {
         waitFor("What would you like to do?")
 
         tab("Streets")
-        listOf("Report a street issue" to "Submit report", "My reports" to "All", "Clean Air Zone" to "Check vehicle").forEach { (row, screen) ->
+        listOf("Report a street issue" to "Submit report", "My reports" to "All", "Clean Air Zone" to vehicleCheckActionLabel()).forEach { (row, screen) ->
             waitFor("What would you like to do?")
             tap(row)
             waitFor(screen)

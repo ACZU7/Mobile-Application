@@ -43,7 +43,12 @@ class PhaseFourSharedServicesTest {
     }
 
     @Test fun cazValidationAndEveryOutcomeOffersTheOfficialChecker() {
-        node(R.string.home_service_clean_air_zone).reveal().performClick()
+        ui.onNodeWithText(text(R.string.home_service_clean_air_zone), useUnmergedTree = true).performScrollTo().performClick()
+        if (!vehicleLookupConfigured()) {
+            node(R.string.caz_live_not_configured).reveal().assertIsDisplayed()
+            node(R.string.caz_official_checker_button).reveal().assertIsDisplayed()
+            return
+        }
         node(R.string.caz_check_button).reveal().performClick()
         node(R.string.caz_error_empty).assertExists()
         val field = ui.onNode(hasSetTextAction())

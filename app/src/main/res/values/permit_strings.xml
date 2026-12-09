@@ -18,7 +18,7 @@
     <string name="permit_remind_me">Remind me before it expires</string>
     <string name="permit_reminder_on">Reminder on</string>
     <string name="permit_reminder_off">Reminder off</string>
-    <string name="permit_reminder_explainer">We\'ll send a notification on this device %1$d days before the permit expires. Notification permission is only asked for when you turn this on.</string>
+    <string name="permit_reminder_explainer">Plan a reminder for around 9am, %1$d days before expiry or the next morning before it expires. Permission is requested when you turn this on.</string>
     <string name="permit_reminder_scheduled">Reminder scheduled for %1$s around 9am on this device.</string>
     <string name="permit_sample_notice">Example zone only – check the street signs.</string>
     <string name="permit_map_description">Map with Zone %1$s shaded around College Road.</string>
@@ -74,8 +74,8 @@
 <string name="permit_live_cached">You\'re offline or the service is down. Showing saved data, which may be out of date.</string>
 <string name="permit_live_error">Permit zones could not be loaded. Check your connection and tap Refresh zones.</string>
 <string name="permit_live_locating">Finding your location…</string>
-<string name="permit_live_location_error">Location could not be checked. Check your saved postcode or use Find my location.</string>
-<string name="permit_live_choose_location">Save a postcode in Profile or use Find my location to check a zone.</string>
+<string name="permit_live_location_error">Location could not be checked. Check your saved postcode or tap Use my location.</string>
+<string name="permit_live_choose_location">Save a postcode in Profile or tap Use my location to check a zone.</string>
 <string name="permit_live_outside">No active zone found at this point in the council dataset.</string>
 <string name="permit_live_match">Mapped zone at this location: %1$s</string>
 <string name="permit_live_approximate">This uses an approximate postcode centre. A postcode can cross a boundary. Check your exact address, street signs and official zone rules.</string>
