@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +55,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -91,8 +93,9 @@ import com.example.mobileapplication.ui.theme.extendedColors
  * @param onAddPhoto Called when the user taps "Add photo" on step 3 (opens the camera).
  * @param onRemovePhoto Called with a photo's URI when the user removes it on step 3.
  * @param onNext Called when the user taps "Next" (or "Submit" on the last step).
- * @param onOpenCouncilWebsite Called when the user taps the link in the emergency box.
+ * @param onOpenCouncilWebsite Called when the user taps "Council repairs page" in the emergency box.
  * Returns false when no app on the phone can open web links; the address is then shown as text.
+ * @param onCallNumber Called with a phone number when the user taps one in the emergency box (opens the dialler).
  * @param onPreviousStep Called when the user goes back from any step after the first.
  * @param onExit Called when the user taps the back arrow on the first step. Pass
  * null when there is nowhere to go back to; the arrow is then hidden on that step.
@@ -110,7 +113,8 @@ fun RepairFormScreen(
     onPreviousStep: () -> Unit,
     onExit: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    onOpenCouncilWebsite: () -> Boolean = { false }
+    onOpenCouncilWebsite: () -> Boolean = { false },
+    onCallNumber: (String) -> Unit = {}
 ) {
     val isFirstStep = state.step.ordinal == 0
 
@@ -178,7 +182,7 @@ fun RepairFormScreen(
                     Spacer(Modifier.height(24.dp))
                     when (state.step) {
                         RepairStep.ROOM -> RoomStep(state, nextTaps, onRoomSelected)
-                        RepairStep.PROBLEM -> ProblemStep(state, nextTaps, onIssueTypeSelected, onDescriptionChanged, onOpenCouncilWebsite)
+                        RepairStep.PROBLEM -> ProblemStep(state, nextTaps, onIssueTypeSelected, onDescriptionChanged, onOpenCouncilWebsite, onCallNumber)
                         RepairStep.PHOTOS -> PhotosStep(state, onAddPhoto, onRemovePhoto)
                         RepairStep.APPOINTMENT -> AppointmentStep(state, nextTaps, onAppointmentSelected)
                     }
@@ -214,7 +218,8 @@ private fun ProblemStep(
     nextTaps: Int,
     onIssueTypeSelected: (IssueType) -> Unit,
     onDescriptionChanged: (String) -> Unit,
-    onOpenCouncilWebsite: () -> Boolean
+    onOpenCouncilWebsite: () -> Boolean,
+    onCallNumber: (String) -> Unit
 ) {
     StepHeader(R.string.housing_problem_title, R.string.housing_problem_subtitle)
     TileGrid(
@@ -227,7 +232,7 @@ private fun ProblemStep(
     state.issueTypeError?.let { FieldError(it, nextTaps, Modifier.padding(top = Dimens.GroupSpacing)) }
     if (state.mayBeEmergency) {
         Spacer(Modifier.height(Dimens.CardSpacing))
-        EmergencyNotice(onOpenCouncilWebsite)
+        EmergencyNotice(onOpenCouncilWebsite, onCallNumber)
     }
 
     Spacer(Modifier.height(Dimens.ScreenPadding))
@@ -250,12 +255,12 @@ private fun ProblemStep(
 }
 
 /**
- * "Is this an emergency?", for leaks and electrical faults. It gives no phone number
- * (we don't make one up); instead it links to the council website. Screen readers
- * announce it when it appears.
+ * "Is this an emergency?", for leaks and electrical faults: the council's two emergency
+ * repairs numbers (tapping one opens the dialler) and a link to its repairs page.
+ * Screen readers announce it when it appears.
  */
 @Composable
-private fun EmergencyNotice(onOpenCouncilWebsite: () -> Boolean) {
+private fun EmergencyNotice(onOpenCouncilWebsite: () -> Boolean, onCallNumber: (String) -> Unit) {
     var showAddress by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.extendedColors.statusInProgress
     Row(
@@ -288,22 +293,28 @@ private fun EmergencyNotice(onOpenCouncilWebsite: () -> Boolean) {
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.content
             )
-            TextButton(
-                onClick = { showAddress = !onOpenCouncilWebsite() },
-                contentPadding = PaddingValues(0.dp),
-                colors = ButtonDefaults.textButtonColors(contentColor = colors.content)
-            ) {
-                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(Dimens.GroupSpacing))
-                Text(
-                    text = stringResource(R.string.housing_emergency_link),
-                    textDecoration = TextDecoration.Underline
-                )
-            }
+            EmergencyAction(
+                icon = Icons.Filled.Call,
+                text = stringResource(R.string.housing_emergency_day, RepairContacts.DAY_NUMBER),
+                color = colors.content,
+                onClick = { onCallNumber(RepairContacts.DAY_NUMBER) }
+            )
+            EmergencyAction(
+                icon = Icons.Filled.Call,
+                text = stringResource(R.string.housing_emergency_night, RepairContacts.OUT_OF_HOURS_NUMBER),
+                color = colors.content,
+                onClick = { onCallNumber(RepairContacts.OUT_OF_HOURS_NUMBER) }
+            )
+            EmergencyAction(
+                icon = Icons.AutoMirrored.Filled.OpenInNew,
+                text = stringResource(R.string.housing_emergency_link),
+                color = colors.content,
+                onClick = { showAddress = !onOpenCouncilWebsite() }
+            )
             if (showAddress) {
                 SelectionContainer {
                     Text(
-                        text = stringResource(R.string.housing_emergency_link_fallback, COUNCIL_WEBSITE_URL),
+                        text = stringResource(R.string.housing_emergency_link_fallback, RepairContacts.REPAIRS_PAGE_URL),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.content
                     )
@@ -460,12 +471,19 @@ private fun FieldError(
 /** Screens shorter than this (in dp) scroll the Next button with the step. */
 private const val ShortScreenHeightDp = 700
 
-/**
- * The council website, opened from the emergency box.
- * TODO: replace with the council's emergency housing repairs page once its address is confirmed;
- * no such link exists in the app yet, so this is the council home page.
- */
-const val COUNCIL_WEBSITE_URL = "https://www.bristol.gov.uk"
+/** One tappable line in the emergency box: an icon and underlined text. */
+@Composable
+private fun EmergencyAction(icon: ImageVector, text: String, color: Color, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(0.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = color)
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(Dimens.GroupSpacing))
+        Text(text = text, textDecoration = TextDecoration.Underline)
+    }
+}
 
 /** Preview of step 1 with the kitchen selected, as in the mockup. */
 @Preview(showBackground = true, heightDp = 800)

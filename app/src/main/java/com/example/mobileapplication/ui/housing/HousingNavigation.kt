@@ -170,7 +170,8 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
                 },
                 onPreviousStep = { viewModel.onPreviousStep() },
                 onExit = if (canLeave) ({ navController.popBackStack() }) else null,
-                onOpenCouncilWebsite = { BrowserLinkOpener(context).open(COUNCIL_WEBSITE_URL) },
+                onOpenCouncilWebsite = { BrowserLinkOpener(context).open(RepairContacts.REPAIRS_PAGE_URL) },
+                onCallNumber = { RepairContacts.openDialler(context, it) },
                 onNext = {
                     if (viewModel.onNext()) {
                         // Remove the form from the back stack so pressing Back on the

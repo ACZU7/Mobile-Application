@@ -76,8 +76,10 @@
     <string name="housing_problem_subtitle">Choose the type of problem, then tell us more about it.</string>
     <string name="housing_emergency_title">Is this an emergency?</string>
     <string name="housing_emergency_body">Call the council\'s emergency repairs line. Don\'t wait for this form.</string>
-    <string name="housing_emergency_sample">Find the phone number on the council\'s website.</string>
-    <string name="housing_emergency_link">Open the council website</string>
+    <string name="housing_emergency_sample">Tap a number to open your phone\'s dialler.</string>
+    <string name="housing_emergency_day">%1$s (8.30am to 6pm)</string>
+    <string name="housing_emergency_night">%1$s (6pm to 8.30am)</string>
+    <string name="housing_emergency_link">Council repairs page</string>
     <string name="housing_emergency_link_fallback">No app on this phone can open web links. Go to %1$s</string>
     <string name="housing_photos_title">Add photos of the problem</string>
     <string name="housing_photos_skip_hint">Photos are optional. Tap Next to continue without them.</string>
