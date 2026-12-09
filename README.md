@@ -8,11 +8,19 @@ Built with Kotlin, Jetpack Compose, Material 3 and feature-based MVVM.
 
 ### 1. Run the app
 
-1. Open the repository root in **Android Studio Quail 4 (2026.1.4) or newer**. The project uses Android Gradle Plugin 9.4.1, which older versions cannot sync.
+1. Open the repository root in **Android Studio Otter 3 Feature Drop (2025.2.3), Panda 1 (2025.3.1), or another version supporting AGP 9.0**. This branch uses Android Gradle Plugin 9.0.1 and Gradle 9.1.0.
 2. Install Android SDK 36 if prompted, and let Gradle sync.
 3. Run the `app` configuration on an emulator (we used Medium Phone, API 36 and API 37).
 
 Minimum Android version: 8.0 (API 26). Target and compile SDK: 36.
+
+Build toolchain: Android Gradle Plugin 9.0.1 and Gradle 9.1.0, with built-in Kotlin and Compose compiler plugin 2.2.10. Use Android Studio Otter 3 Feature Drop (2025.2.3), Panda 1 (2025.3.1), or another release whose compatibility table includes AGP 9.0. The Gradle wrapper selects the project Gradle version; no global Gradle installation is required. JDK 17 is the AGP minimum; use a JDK supported by Gradle 9.1.0.
+
+The [compatibility verification](docs/evidence/toolchain-compatibility/README.md) records 345 passing unit tests, 47 passing emulator cases, eight skips and successful builds/lint with this toolchain. Sync in a separate older Android Studio installation still needs confirmation on that machine.
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+```
 
 ### 2. Sign in
 
