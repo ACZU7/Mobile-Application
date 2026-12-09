@@ -29,6 +29,8 @@ import com.example.mobileapplication.ui.shared.StatusChipType
 import com.example.mobileapplication.ui.theme.Dimens
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.temporal.ChronoField
 import java.util.Locale
 
 /**
@@ -124,8 +126,20 @@ val RepairStatus.chipType: StatusChipType
         RepairStatus.COMPLETED -> StatusChipType.FIXED
     }
 
-/** UK date style, for example "22 Oct 2026", whatever the phone's language. */
-private val ukDateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.UK)
+/** The month names, always three letters: "Sep", never "Sept" (which newer Java uses for the UK). */
+private val shortMonths: Map<Long, String> =
+    listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        .mapIndexed { index, name -> (index + 1).toLong() to name }
+        .toMap()
+
+/** One date pattern for the whole app, for example "14 Sep 2026", whatever the phone's language. */
+private val ukDateFormatter: DateTimeFormatter = DateTimeFormatterBuilder()
+    .appendValue(ChronoField.DAY_OF_MONTH)
+    .appendLiteral(' ')
+    .appendText(ChronoField.MONTH_OF_YEAR, shortMonths)
+    .appendLiteral(' ')
+    .appendValue(ChronoField.YEAR, 4)
+    .toFormatter(Locale.UK)
 
 /** Formats a date the UK way, for example "22 Oct 2026". */
 fun formatDate(date: LocalDate): String = date.format(ukDateFormatter)

@@ -13,6 +13,13 @@ class RepairDetailsTest {
     }
 
     @Test
+    fun formatDate_writesSeptemberAsSep_likeEveryOtherMonth() {
+        assertEquals("14 Sep 2026", formatDate(LocalDate.of(2026, 9, 14)))
+        val months = (1..12).map { formatDate(LocalDate.of(2026, it, 1)).split(" ")[1] }
+        assertEquals(listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), months)
+    }
+
+    @Test
     fun formatDate_doesNotPadSingleDigitDays() {
         assertEquals("1 Mar 2026", formatDate(LocalDate.of(2026, 3, 1)))
     }
