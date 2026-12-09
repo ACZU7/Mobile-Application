@@ -16,6 +16,7 @@ import com.example.mobileapplication.data.repository.AuthRepository
 import com.example.mobileapplication.data.repository.DataStoreProfileRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -82,11 +83,15 @@ class GuestPrivacyUiTest {
     }
 
     @Test
-    fun theSignInCardOnHome_opensLogin() {
+    fun theSignInCardOnHome_opensLogin_andBackReturnsAsAGuest() {
         runBlocking { AuthRepository.getInstance(context).continueAsGuest() }
         waitFor(signInTitle)
         ui.onNodeWithText("Sign in").performScrollTo().performClick()
         waitFor("Continue as guest")
+
+        pressBack()
+        waitFor(signInTitle)
+        assertEquals(Role.GUEST, runBlocking { AuthRepository.getInstance(context).session.first() }?.role)
     }
 
     @Test

@@ -45,4 +45,17 @@ object RouteAccess {
         Role.RESIDENT, Role.GUEST -> HOME_ROUTE
         null -> LOGIN_ROUTE
     }
+
+    /**
+     * True when the shell should move someone off the Login screen.
+     *
+     * Residents and admins leave as soon as they are signed in. A guest leaves Login only
+     * when it is the first screen (they just tapped "Continue as guest"); when a guest
+     * opened Login on top of another screen ([openedOnTop]) it stays, so Back returns there.
+     */
+    fun leavesLogin(role: Role?, openedOnTop: Boolean): Boolean = when (role) {
+        null -> false
+        Role.GUEST -> !openedOnTop
+        Role.RESIDENT, Role.ADMIN -> true
+    }
 }

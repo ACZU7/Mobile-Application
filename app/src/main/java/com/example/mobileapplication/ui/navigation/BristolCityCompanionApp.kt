@@ -118,6 +118,10 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
             }
         }
     }
+    // A guest tapped "Sign in": Login opens on top, so Back returns to where they were.
+    LaunchedEffect(sessionViewModel, navController) {
+        sessionViewModel.loginRequests.collect { navController.navigate(LOGIN_ROUTE) { launchSingleTop = true } }
+    }
     StatusBarIcons(onTealHeader = isHome)
 
     Scaffold(
@@ -168,7 +172,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                 // Every screen shrinks to fit above the keyboard, so its top bar and buttons stay visible.
                 .imePadding()
         ) {
-            loginScreen()
+            loginScreen(navController)
             homeScreen(
                 onServiceSelected = { navController.openService(it) },
                 onSignIn = sessionViewModel::onGuestSignIn,
@@ -221,7 +225,8 @@ private const val MAX_TAB_FONT_SCALE = 1.2f
  * Keeps the user in the part of the app their session allows ([RouteAccess]):
  *
  * - On Login once signed in: go to the role's first screen (Reports for admins,
- *   Home otherwise) and remove Login, so Back from there leaves the app.
+ *   Home otherwise) and remove Login, so Back from there leaves the app. A guest who
+ *   opened Login with "Sign in" stays on it until they sign in ([RouteAccess.leavesLogin]).
  * - Signed out anywhere else: go to Login and remove everything, including the
  *   tabs' saved back stacks, so the next person can't get back into the previous one's screens.
  * - In an area the role may not use (a resident in the admin section, or an
@@ -235,10 +240,14 @@ private fun NavHostController.enforceAccess(state: SessionState, destination: Na
     val role = (state as? SessionState.SignedIn)?.session?.role
     val area = RouteAccess.areaOf(destination.hierarchy.map { it.route }.toList())
     return when {
-        area == AppArea.LOGIN && role != null -> {
-            navigate(RouteAccess.startRouteFor(role)) { popUpTo(LOGIN_ROUTE) { inclusive = true } }
+        area == AppArea.LOGIN && RouteAccess.leavesLogin(role, openedOnTop = previousBackStackEntry != null) -> {
+            // Everything underneath goes too: a guest who opened Login and then signed in
+            // must not be able to go Back into the guest's screens.
+            navigate(RouteAccess.startRouteFor(role)) { popUpTo(graph.id) { inclusive = true } }
+            if (role != Role.GUEST) AppDestination.bottomNavigation.forEach { clearBackStack(it.route) }
             false
         }
+        area == AppArea.LOGIN -> false
         area != AppArea.LOGIN && role == null -> {
             navigate(LOGIN_ROUTE) { popUpTo(graph.id) { inclusive = true } }
             // Only the resident tabs save back stacks (see switchToTab); the admin tabs don't.

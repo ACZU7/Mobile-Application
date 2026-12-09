@@ -45,4 +45,23 @@ class RouteAccessTest {
         assertEquals("home", RouteAccess.startRouteFor(Role.GUEST))
         assertEquals("login", RouteAccess.startRouteFor(null))
     }
+
+    @Test
+    fun aGuestWhoOpenedLoginWithSignIn_staysOnIt_soBackReturns() {
+        assertFalse(RouteAccess.leavesLogin(Role.GUEST, openedOnTop = true))
+    }
+
+    @Test
+    fun continueAsGuestFromTheFirstScreen_leavesLogin() {
+        assertTrue(RouteAccess.leavesLogin(Role.GUEST, openedOnTop = false))
+    }
+
+    @Test
+    fun signedInAccountsAlwaysLeaveLogin_andNobodySignedInStays() {
+        listOf(true, false).forEach { onTop ->
+            assertTrue(RouteAccess.leavesLogin(Role.RESIDENT, onTop))
+            assertTrue(RouteAccess.leavesLogin(Role.ADMIN, onTop))
+            assertFalse(RouteAccess.leavesLogin(null, onTop))
+        }
+    }
 }
