@@ -237,11 +237,7 @@ class ProfileViewModelTest {
 
     @Test
     fun signOut_endsTheSessionAndKeepsTheProfile() = runTest {
-        val repository = FakeProfileRepository(saved, initialOwner = "resident@example.com")
-        val sessions = AuthRepository(
-            authStore, hashContext = EmptyCoroutineContext,
-            clearProfile = repository::clear, claimProfile = repository::claimFor
-        )
+        val repository = FakeProfileRepository(saved)
         val viewModel = ProfileViewModel(repository, sessions)
         observe(viewModel)
 
@@ -253,8 +249,8 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun clearMyDetails_stillDeletesTheProfileAndItsOwner() = runTest {
-        val repository = FakeProfileRepository(saved, initialOwner = "resident@example.com")
+    fun clearMyDetails_stillDeletesTheProfile() = runTest {
+        val repository = FakeProfileRepository(saved)
         val viewModel = ProfileViewModel(repository, sessions)
         observe(viewModel)
 
@@ -263,7 +259,6 @@ class ProfileViewModelTest {
         advanceUntilIdle()
 
         assertTrue(repository.current.isEmpty)
-        assertNull(repository.owner)
     }
 
     @Test fun saveFailureKeepsTheFormAndNeverClosesIt_thenRetryClosesAfterPersistence() = runTest {

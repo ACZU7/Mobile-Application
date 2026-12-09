@@ -2,14 +2,11 @@ package com.example.mobileapplication.data.repository
 
 import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.model.Session
-import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.testutil.FakeAuthStore
-import com.example.mobileapplication.testutil.FakeProfileRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.coroutines.EmptyCoroutineContext
 
@@ -73,69 +70,12 @@ class AuthRepositoryTest {
         assertNull(repository.session.first())
     }
 
-    private val residentProfile = UserProfile(name = "Sam Wilson", postcode = "BS1 5TR", vehicleRegistration = "IB15PTL")
-
-    /** A repository wired to [profiles], as the app wires it to DataStore. */
-    private fun withProfile(profiles: FakeProfileRepository) = AuthRepository(
-        store, now = { nowMillis }, hashContext = EmptyCoroutineContext,
-        clearProfile = profiles::clear, claimProfile = profiles::claimFor
-    )
-
     @Test
-    fun sameAccountSignsOutAndBackIn_keepsNamePostcodeAndVehicle() = runTest {
-        val profiles = FakeProfileRepository()
-        val auth = withProfile(profiles)
-        auth.signIn("resident@example.com", "Resident-Demo-2026")
-        profiles.save(residentProfile)
+    fun continueAsGuest_onlySavesAGuestSession() = runTest {
+        repository.signIn("resident@example.com", "Resident-Demo-2026")
+        repository.continueAsGuest()
 
-        auth.signOut()
-        assertEquals(residentProfile, profiles.current)
-        auth.signIn("Resident@Example.com", "Resident-Demo-2026")
-
-        assertEquals(residentProfile, profiles.current)
-        assertEquals("resident@example.com", profiles.owner)
-    }
-
-    @Test
-    fun differentAccountSignsIn_seesAnEmptyProfile() = runTest {
-        val profiles = FakeProfileRepository()
-        val auth = withProfile(profiles)
-        auth.signIn("resident@example.com", "Resident-Demo-2026")
-        profiles.save(residentProfile)
-        auth.signOut()
-
-        auth.signIn("admin@example.com", "Admin-Demo-2026")
-
-        assertTrue(profiles.current.isEmpty)
-        assertEquals("admin@example.com", profiles.owner)
-    }
-
-    @Test
-    fun profileWithNoOwner_isClearedAtSignIn() = runTest {
-        val profiles = FakeProfileRepository(residentProfile)
-
-        withProfile(profiles).signIn("resident@example.com", "Resident-Demo-2026")
-
-        assertTrue(profiles.current.isEmpty)
-    }
-
-    @Test
-    fun continueAsGuest_clearsTheProfile() = runTest {
-        val profiles = FakeProfileRepository(residentProfile, initialOwner = "resident@example.com")
-        val auth = withProfile(profiles)
-
-        auth.continueAsGuest()
-
-        assertTrue(profiles.current.isEmpty)
-        assertEquals(Session.Guest, auth.session.first())
-    }
-
-    @Test
-    fun wrongPassword_leavesTheProfileAlone() = runTest {
-        val profiles = FakeProfileRepository(residentProfile, initialOwner = "resident@example.com")
-
-        withProfile(profiles).signIn("admin@example.com", "wrong")
-
-        assertEquals(residentProfile, profiles.current)
+        assertEquals(Session.Guest, repository.session.first())
+        assertEquals(0, store.current.failedAttempts)
     }
 }

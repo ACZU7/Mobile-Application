@@ -1,15 +1,19 @@
 package com.example.mobileapplication.data.repository
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.model.UserProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
@@ -32,80 +36,111 @@ interface ProfileRepository {
         save(profile.first().copy(vehicleRegistration = registration))
     }
 
-    /** Deletes the whole profile from the phone, including who it belongs to. */
+    /** Deletes the current account's profile from the phone. Other accounts' profiles are kept. */
     suspend fun clear()
-
-    /**
-     * Makes the saved profile belong to the account [email]. If it belongs to a
-     * different account (or to nobody yet), it is deleted first, so one person never
-     * sees another person's details. Signing out and back in as the same account
-     * keeps the profile.
-     */
-    suspend fun claimFor(email: String)
 }
 
-private val Context.profileDataStore: DataStore<Preferences> by preferencesDataStore(name = "demo_profile")
+private val Context.profileDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "demo_profile",
+    produceMigrations = { listOf(DropUnownedProfile) }
+)
 
 /**
- * Keeps the demo profile in Preferences DataStore, so it is still there after
- * the app is closed and opened again. It is never sent anywhere.
+ * Profiles saved before each account had its own were kept under plain keys
+ * ("name", "postcode", …) with no owner. They are dropped once, as nobody can
+ * tell whose they were.
  */
-class DataStoreProfileRepository(context: Context) : ProfileRepository {
+internal object DropUnownedProfile : DataMigration<Preferences> {
+    private val legacyKeys = listOf("name", "email", "postcode", "vehicle_registration", "owner_email")
+        .map { stringPreferencesKey(it) }
 
-    private val store = context.applicationContext.profileDataStore
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+        legacyKeys.any { it in currentData }
 
-    override val profile: Flow<UserProfile> = store.data
-        // A damaged or unreadable file means "no profile" rather than a crash.
-        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
-        .map { prefs ->
-            UserProfile(
-                name = prefs[NAME],
-                email = prefs[EMAIL],
-                postcode = prefs[POSTCODE],
-                vehicleRegistration = prefs[VEHICLE]
-            )
+    override suspend fun migrate(currentData: Preferences): Preferences =
+        currentData.toMutablePreferences().apply { legacyKeys.forEach { remove(it) } }.toPreferences()
+
+    override suspend fun cleanUp() = Unit
+}
+
+/**
+ * Keeps one demo profile per signed-in account in Preferences DataStore, so it is
+ * still there after the app is closed, after signing out, and after someone else
+ * has used the phone. It is never sent anywhere.
+ *
+ * Every field is saved under a key that starts with the account's email
+ * ("resident@example.com/name"). [profile] shows the profile of the account in
+ * [account]; with no account (signed out, or a guest) it is empty and nothing can be saved.
+ *
+ * @param store Where the profiles are saved.
+ * @param account The email of the signed-in account, or null for a guest or nobody.
+ */
+class DataStoreProfileRepository(
+    private val store: DataStore<Preferences>,
+    private val account: Flow<String?>
+) : ProfileRepository {
+
+    /** The app's repository: profiles of the account signed in through [AuthRepository]. */
+    constructor(context: Context) : this(
+        context.applicationContext.profileDataStore,
+        AuthRepository.getInstance(context).session.map { session ->
+            session?.takeIf { it.role != Role.GUEST }?.email
         }
-        .distinctUntilChanged()
+    )
+
+    override val profile: Flow<UserProfile> = combine(
+        account.map { it?.let(::ownerOf) }.distinctUntilChanged(),
+        store.data
+            // A damaged or unreadable file means "no profile" rather than a crash.
+            .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
+    ) { owner, prefs ->
+        if (owner == null) UserProfile() else UserProfile(
+            name = prefs[keyFor(owner, NAME)],
+            email = prefs[keyFor(owner, EMAIL)],
+            postcode = prefs[keyFor(owner, POSTCODE)],
+            vehicleRegistration = prefs[keyFor(owner, VEHICLE)]
+        )
+    }.distinctUntilChanged()
 
     override suspend fun save(profile: UserProfile) {
+        val owner = currentOwner()
         store.edit { prefs ->
-            prefs.setOrRemove(NAME, profile.name)
-            prefs.setOrRemove(EMAIL, profile.email)
-            prefs.setOrRemove(POSTCODE, profile.postcode)
-            prefs.setOrRemove(VEHICLE, profile.vehicleRegistration)
+            prefs.setOrRemove(keyFor(owner, NAME), profile.name)
+            prefs.setOrRemove(keyFor(owner, EMAIL), profile.email)
+            prefs.setOrRemove(keyFor(owner, POSTCODE), profile.postcode)
+            prefs.setOrRemove(keyFor(owner, VEHICLE), profile.vehicleRegistration)
         }
     }
 
     override suspend fun clear() {
-        store.edit { it.clear() }
-    }
-
-    override suspend fun claimFor(email: String) {
-        val owner = email.trim().lowercase()
-        store.edit { prefs ->
-            if (prefs[OWNER] != owner) prefs.clear()
-            prefs[OWNER] = owner
-        }
+        val owner = currentOwner()
+        store.edit { prefs -> FIELDS.forEach { prefs.remove(keyFor(owner, it)) } }
     }
 
     override suspend fun updateVehicleRegistration(registration: String?) {
-        store.edit { it.setOrRemove(VEHICLE, registration) }
+        val owner = currentOwner()
+        store.edit { it.setOrRemove(keyFor(owner, VEHICLE), registration) }
     }
 
-    private fun androidx.datastore.preferences.core.MutablePreferences.setOrRemove(
-        key: Preferences.Key<String>,
-        value: String?
-    ) {
+    /** The account whose profile is changed. Guests and signed-out users have no profile to change. */
+    private suspend fun currentOwner(): String =
+        account.first()?.let(::ownerOf) ?: throw IllegalStateException("No signed-in account has a profile")
+
+    private fun MutablePreferences.setOrRemove(key: Preferences.Key<String>, value: String?) {
         if (value == null) remove(key) else this[key] = value
     }
 
-    private companion object {
-        val NAME = stringPreferencesKey("name")
-        val EMAIL = stringPreferencesKey("email")
-        val POSTCODE = stringPreferencesKey("postcode")
-        val VEHICLE = stringPreferencesKey("vehicle_registration")
+    internal companion object {
+        const val NAME = "name"
+        const val EMAIL = "email"
+        const val POSTCODE = "postcode"
+        const val VEHICLE = "vehicle_registration"
+        private val FIELDS = listOf(NAME, EMAIL, POSTCODE, VEHICLE)
 
-        /** Email of the signed-in account the profile belongs to. */
-        val OWNER = stringPreferencesKey("owner_email")
+        /** The same account however its email was typed. */
+        fun ownerOf(email: String): String = email.trim().lowercase()
+
+        /** The key of one [field] of [owner]'s profile, for example "resident@example.com/name". */
+        fun keyFor(owner: String, field: String): Preferences.Key<String> = stringPreferencesKey("$owner/$field")
     }
 }
