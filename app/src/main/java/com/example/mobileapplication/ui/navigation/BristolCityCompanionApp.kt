@@ -4,7 +4,14 @@ import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.NavigationRail
@@ -177,11 +184,21 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
             }
         }
     ) { innerPadding ->
+        // With the rail there is no bottom bar to cover the gap above the system navigation bar,
+        // so it is painted in the surface colour rather than showing the teal Home background.
+        val layoutDirection = LocalLayoutDirection.current
+        val contentPadding = if (showNavigation && useRail) PaddingValues(
+            start = innerPadding.calculateStartPadding(layoutDirection),
+            top = innerPadding.calculateTopPadding(),
+            end = innerPadding.calculateEndPadding(layoutDirection)
+        ) else innerPadding
+        Column(Modifier.fillMaxSize()) {
         Row(
             // consumeWindowInsets tells screens with their own Scaffold that the system bars
             // are already handled here, so they don't add the same space again.
             modifier = Modifier
-                .padding(innerPadding)
+                .weight(1f)
+                .padding(contentPadding)
                 .consumeWindowInsets(innerPadding)
         ) {
             // Phones on their side and tablets: the tabs go down the side, so the screens keep their height.
@@ -246,6 +263,13 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                 )
                 adminGraph(navController)
             }
+        }
+        if (contentPadding !== innerPadding) Spacer(
+            Modifier
+                .fillMaxWidth()
+                .height(innerPadding.calculateBottomPadding())
+                .background(MaterialTheme.colorScheme.surface)
+        )
         }
     }
 }
