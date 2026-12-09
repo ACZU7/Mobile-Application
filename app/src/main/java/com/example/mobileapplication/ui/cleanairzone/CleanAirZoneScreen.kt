@@ -63,6 +63,7 @@ import com.example.mobileapplication.R
 import com.example.mobileapplication.data.repository.SampleVehicleRepository
 import com.example.mobileapplication.domain.cleanairzone.CazRulesEngine
 import com.example.mobileapplication.domain.cleanairzone.RegistrationError
+import com.example.mobileapplication.ui.shared.DemoNotice
 import com.example.mobileapplication.ui.shared.PrimaryButton
 import com.example.mobileapplication.ui.shared.SecondaryButton
 import com.example.mobileapplication.ui.shared.TopBar
@@ -389,17 +390,9 @@ private fun SavedVehicleChip(registration: String, onClick: () -> Unit) {
  */
 @Composable
 private fun LookupNotSetUpNotice() {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(Modifier.padding(Dimens.CardSpacing), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Info, contentDescription = null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(Dimens.GroupSpacing))
-            Text(stringResource(R.string.caz_live_not_configured), style = MaterialTheme.typography.bodyMedium)
-        }
+    // The app's info box, as used for the demo notice.
+    DemoNotice {
+        Text(stringResource(R.string.caz_live_not_configured), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
