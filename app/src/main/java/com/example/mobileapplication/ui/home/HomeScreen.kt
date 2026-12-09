@@ -152,7 +152,8 @@ fun HomeScreen(
                 val services = state.services.filter { it.group == group }
                 if (services.isNotEmpty()) {
                     SectionHeading(stringResource(group.labelRes))
-                    ServiceRow(services, onServiceSelected)
+                    // Two tiles to a row, as in the rest of Home.
+                    services.chunked(2).forEach { row -> ServiceRow(row, onServiceSelected) }
                 }
             }
             if (state.isGuest && !searching) {

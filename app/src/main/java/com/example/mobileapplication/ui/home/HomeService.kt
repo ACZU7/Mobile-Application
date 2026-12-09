@@ -11,7 +11,8 @@ enum class HomeGroup(@StringRes val labelRes: Int) {
 }
 
 /**
- * The six service tiles on the Home dashboard, two for each [HomeGroup].
+ * The six service tiles on the Home dashboard: three under Parking (including the
+ * Clean Air Zone), one under Streets and two under Housing.
  *
  * @property group The heading the tile is under.
  * @property labelRes The tile label: the same name as the screen it opens.
@@ -21,8 +22,9 @@ enum class HomeGroup(@StringRes val labelRes: Int) {
 enum class HomeService(val group: HomeGroup, @StringRes val labelRes: Int, @StringRes val keywordsRes: Int) {
     FIND_PARKING(HomeGroup.PARKING, R.string.home_service_find_parking, R.string.home_service_find_parking_keywords),
     PERMIT_ZONES(HomeGroup.PARKING, R.string.home_service_permit_zones, R.string.home_service_permit_zones_keywords),
+    // With parking, as it is about driving in the city.
+    CLEAN_AIR_ZONE(HomeGroup.PARKING, R.string.home_service_clean_air_zone, R.string.home_service_clean_air_zone_keywords),
     REPORT_ISSUE(HomeGroup.STREETS, R.string.home_service_report_issue, R.string.home_service_report_issue_keywords),
-    CLEAN_AIR_ZONE(HomeGroup.STREETS, R.string.home_service_clean_air_zone, R.string.home_service_clean_air_zone_keywords),
     REPORT_REPAIR(HomeGroup.HOUSING, R.string.home_service_report_repair, R.string.home_service_report_repair_keywords),
     RENT_ACCOUNT(HomeGroup.HOUSING, R.string.home_service_rent_account, R.string.home_service_rent_account_keywords)
 }
