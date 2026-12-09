@@ -104,12 +104,13 @@ private fun DetailRow(@StringRes labelRes: Int, value: String) {
 val RepairStatus.chipType: StatusChipType
     get() = when (this) {
         RepairStatus.SUBMITTED -> StatusChipType.SUBMITTED
-        RepairStatus.APPOINTMENT_BOOKED, RepairStatus.IN_PROGRESS -> StatusChipType.IN_PROGRESS
+        RepairStatus.APPOINTMENT_BOOKED -> StatusChipType.NEW
+        RepairStatus.IN_PROGRESS -> StatusChipType.IN_PROGRESS
         RepairStatus.COMPLETED -> StatusChipType.FIXED
     }
 
 /** UK date style, for example "22 Oct 2026", whatever the phone's language. */
-private val ukDateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.UK)
+private val ukDateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
 
 /** Formats a date the UK way, for example "22 Oct 2026". */
 fun formatDate(date: LocalDate): String = date.format(ukDateFormatter)

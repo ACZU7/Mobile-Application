@@ -174,11 +174,12 @@ private fun ProfileField(
         placeholder = { Text(stringResource(placeholder)) },
         leadingIcon = { Icon(icon, contentDescription = null) },
         isError = error != null,
-        supportingText = when {
-            error != null -> ({ FieldError(stringResource(error)) })
-            supporting != null -> ({ Text(stringResource(supporting)) })
-            else -> null
-        },
+        supportingText = if (error != null || supporting != null) ({
+            Column {
+                if (supporting != null) Text(stringResource(supporting))
+                if (error != null) FieldError(stringResource(error))
+            }
+        }) else null,
         singleLine = true,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,

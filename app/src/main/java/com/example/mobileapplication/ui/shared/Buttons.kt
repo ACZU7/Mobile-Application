@@ -4,7 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,7 +46,7 @@ fun PrimaryButton(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .height(Dimens.ButtonHeight)
+            .heightIn(min = Dimens.ButtonHeight)
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
@@ -73,7 +73,7 @@ fun TealButton(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .height(Dimens.ButtonHeight)
+            .heightIn(min = Dimens.ButtonHeight)
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
@@ -104,7 +104,7 @@ fun SecondaryButton(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .height(Dimens.ButtonHeight)
+            .heightIn(min = Dimens.ButtonHeight)
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))

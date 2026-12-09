@@ -45,6 +45,7 @@ data class CleanAirZoneState(
     val officialCheckerFallbackUrl: String? = null,
     val savedRegistration: String? = null,
     val liveLookup: Boolean = false,
+    val lookupConfigured: Boolean = true,
     val loading: Boolean = false,
     val vehicleDetails: com.example.mobileapplication.data.remote.VehicleDetails? = null,
     val lookupError: com.example.mobileapplication.data.remote.VehicleLookupError? = null
@@ -67,7 +68,7 @@ class CleanAirZoneViewModel(
     private val vehicleLookup: com.example.mobileapplication.data.remote.VehicleLookup? = null
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(CleanAirZoneState(liveLookup = vehicleLookup != null))
+    private val _state = MutableStateFlow(CleanAirZoneState(liveLookup = vehicleLookup != null, lookupConfigured = vehicleLookup?.configured ?: false))
     private var lookupJob: kotlinx.coroutines.Job? = null
 
     /** The current state of the checker, observed by the screen. */

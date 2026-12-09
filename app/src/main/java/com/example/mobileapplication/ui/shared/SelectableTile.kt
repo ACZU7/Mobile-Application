@@ -70,7 +70,7 @@ fun SelectableTile(
                     .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.CardSpacing)
             ) {
                 // Decorative: the label says what the tile is.
-                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(Dimens.CardSpacing))
                 Text(text = label, style = MaterialTheme.typography.bodyLarge)
             }
@@ -82,7 +82,7 @@ fun SelectableTile(
                     .heightIn(min = 112.dp)
                     .padding(Dimens.CardSpacing)
             ) {
-                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(36.dp))
+                Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
                 Spacer(Modifier.height(Dimens.CardSpacing))
                 Text(
                     text = label,

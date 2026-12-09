@@ -11,6 +11,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -55,7 +56,7 @@ class ParkingAndStreetsUiTest {
         tab("Parking")
         waitFor("What would you like to do?")
         tap("Find parking")
-        waitFor("Search car parks or addresses")
+        waitFor("Search car parks")
         tab("Parking")
         waitFor("What would you like to do?")
         tap("Permit zones")
@@ -109,12 +110,12 @@ class ParkingAndStreetsUiTest {
         tap(if (adding) "Add my permit" else "Change my permit")
         waitFor("Choose date")
         fun field(label: String) = ui.onNode(hasSetTextAction() and hasText(label))
-        field("Zone").performTextReplacement("")
+        ui.onNodeWithTag("permit_zone_select").assertExists()
         field("Vehicle registration").performTextReplacement("HELLO")
         tap("Save")
-        waitFor("Enter your zone, using up to 4 letters or numbers.")
         waitFor("Enter a vehicle registration, for example AB12 CDE.")
-        field("Zone").performTextReplacement("cm")
+        ui.onNodeWithTag("permit_zone_select").performClick()
+        ui.onNodeWithText("Central Parking Zone (CPZ)").performClick()
         field("Vehicle registration").performTextReplacement("ab12cde")
         tap("Choose date")
         ui.onNodeWithContentDescription("Switch to text input mode").performClick()
@@ -126,7 +127,7 @@ class ParkingAndStreetsUiTest {
         waitFor("Expires 10 Oct 2028")
         waitFor("Remind me before it expires")
         val saved = runBlocking { DataStorePermitStore(context).permit.first() }!!
-        assertEquals("CM", saved.zoneCode)
+        assertEquals("CPZ", saved.zoneCode)
         assertEquals("AB12 CDE", saved.vehicleRegistration)
         assertEquals(LocalDate.of(2028, 10, 10), saved.expiryDate)
     }

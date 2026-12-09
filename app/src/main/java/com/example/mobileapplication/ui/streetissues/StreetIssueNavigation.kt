@@ -82,7 +82,7 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
                     form.photos.forEach { StreetPhotoStorage.delete(context, it) }
                     vm.discard()
                     navController.popBackStack()
-                }, saving = saving, onCoordinates = vm::coordinates, onMovePin = vm::movePin)
+                }, guest = !canSeePersonalData(sharedSessionViewModel()), saving = saving, onCoordinates = vm::coordinates, onMovePin = vm::movePin)
         }
         composable(STREET_CAMERA_ROUTE) { entry ->
             val vm = streetViewModel(navController, entry)
@@ -95,7 +95,7 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
             val vm = streetViewModel(navController, entry)
             val report by vm.selectedReport.collectAsStateWithLifecycle()
             StreetConfirmationScreen(report,
-                onStatus = { report?.let { navController.navigate(StreetRoutes.statusFor(it.reference)) } },
+                onStatus = { report?.let { navController.navigate(StreetRoutes.statusFor(it.reference)) { popUpTo(StreetRoutes.CONFIRMATION) { inclusive = true } } } },
                 onAnother = {
                     navController.navigate(StreetRoutes.FORM) { popUpTo(StreetRoutes.CONFIRMATION) { inclusive = true } }
                 }, onBack = { navController.popBackStack() })
@@ -127,7 +127,8 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
             }
             StreetStatusScreen(report, onReports = {
                 navController.navigate(StreetRoutes.REPORTS) { popUpTo(StreetRoutes.MENU); launchSingleTop = true }
-            }, onBack = { navController.popBackStack() })
+            }, onBack = { navController.popBackStack() },
+                showReportsAction = navController.previousBackStackEntry?.destination?.route != StreetRoutes.REPORTS)
         }
     }
 }

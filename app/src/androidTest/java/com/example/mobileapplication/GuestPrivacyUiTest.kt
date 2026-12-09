@@ -46,6 +46,7 @@ class GuestPrivacyUiTest {
         tab("Profile")
         waitFor("Signed in as resident@example.com (Resident)")
         ui.onNodeWithText("Sign out").performScrollTo().performClick()
+        ui.onNodeWithText("Confirm sign out").performClick()
         waitFor("Continue as guest")
         assertTrue(runBlocking { profile.profile.first() }.name == "Aisha Khan")
         ui.onNodeWithText("Continue as guest").performScrollTo().performClick()
@@ -84,6 +85,15 @@ class GuestPrivacyUiTest {
         waitFor(signInTitle)
         ui.onNodeWithText("Sign in").performScrollTo().performClick()
         waitFor("Continue as guest")
+        val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        val folder = java.io.File(context.filesDir, "review-evidence").apply { mkdirs() }
+        java.io.File(folder, "${InstrumentationRegistry.getArguments().getString("reviewSize") ?: "default"}-login.png").outputStream().use {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        bitmap.recycle()
+        pressBack()
+        waitFor("Find parking")
+        ui.onAllNodesWithText("Continue as guest").assertCountEquals(0)
     }
 
     @Test

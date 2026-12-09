@@ -1,5 +1,6 @@
 package com.example.mobileapplication.ui.parking
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -47,7 +48,8 @@ internal fun ParkingMap(
     // so the user's own panning and zooming is kept.
     val framing = remember { FramingKey() }
 
-    OsmMap(stringResource(R.string.parking_map_description), modifier, attributionBottomPadding = attributionBottomPadding) { map ->
+    androidx.compose.foundation.layout.Box(modifier) {
+    OsmMap(stringResource(R.string.parking_map_description), Modifier.matchParentSize(), attributionBottomPadding = attributionBottomPadding) { map ->
         map.overlays.removeAll { it is Marker }
         val points = carParks.map { OsmPoint(it.latitude, it.longitude) }
         // Markers draw in order, so the selected pin goes last and is never hidden by a neighbour.
@@ -67,11 +69,17 @@ internal fun ParkingMap(
         val key = carParks.map { it.id } to userLocation
         if (framing.last != key) {
             framing.last = key
-            val includeUser = user != null && MapFraming.isNearby(user, points)
             // The search bar and filter chips cover roughly the top third of the map.
-            map.frame(if (includeUser) points + user!! else points, topOverlayFraction = 0.3)
+            if (user != null) map.frame(listOf(user), singlePointZoom = 14.0, topOverlayFraction = 0.3)
+            else map.frame(points, topOverlayFraction = 0.3)
         }
         map.invalidate()
+    }
+    if (highlightedId != null) androidx.compose.material3.Surface(
+        color = colours.surface.copy(alpha = 0.9f),
+        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd)
+            .padding(bottom = attributionBottomPadding + 4.dp, end = 4.dp)
+    ) { androidx.compose.material3.Text(stringResource(R.string.parking_selected_pin), style = MaterialTheme.typography.labelSmall) }
     }
 }
 

@@ -64,7 +64,7 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
     onAddPhoto: () -> Unit, onRemovePhoto: (String) -> Unit,
     onSubmit: () -> Unit, onBack: () -> Unit, saving: Boolean = false,
     onCoordinates: (Double, Double, String) -> Unit = { _, _, _ -> },
-    onMovePin: (Double, Double) -> Unit = { _, _ -> }, onDiscard: () -> Unit = {}) {
+    onMovePin: (Double, Double) -> Unit = { _, _ -> }, onDiscard: () -> Unit = {}, guest: Boolean = false) {
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     val leave = { if (state.hasChanges) confirmDiscard = true else onBack() }
     BackHandler(enabled = state.hasChanges && !saving) { confirmDiscard = true }
@@ -89,7 +89,7 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         onLocating = { locationMessage = R.string.street_locating },
         onLocation = { point ->
             onCoordinates(point.latitude, point.longitude,
-                String.format(java.util.Locale.UK, "%s: %.5f, %.5f", coordinateLabel, point.latitude, point.longitude))
+                coordinateLabel)
             locationMessage = null
         },
         onUnavailable = { locationMessage = R.string.street_location_unavailable },
@@ -98,12 +98,14 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
     var editing by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
     StreetPage(R.string.street_title, leave) {
+        if (guest) Text(stringResource(R.string.street_guest_notice), style = MaterialTheme.typography.bodySmall)
         Column(Modifier.bringIntoViewRequester(categoryRequester), verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
         Text(stringResource(R.string.street_category), style = MaterialTheme.typography.titleSmall)
         StreetCategory.entries.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
                 pair.forEach { category ->
                     FilterChip(selected = state.category == category, onClick = { onCategory(category) },
+                        shape = CircleShape, leadingIcon = { Icon(category.icon(), null) },
                         label = { Text(stringResource(category.labelRes)) }, modifier = Modifier.weight(1f),
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = MaterialTheme.extendedColors.chipNeutral,
@@ -119,7 +121,7 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         Column(Modifier.bringIntoViewRequester(locationRequester), verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
         Text(stringResource(R.string.street_report_location), style = MaterialTheme.typography.titleSmall)
         OutlinedCard {
-            StreetMap(state.latitude, state.longitude, onTap = onMovePin)
+            StreetMap(state.latitude, state.longitude, onTap = onMovePin, showPin = state.pinPlaced)
             Text(stringResource(R.string.street_adjust_pin), Modifier.padding(horizontal = Dimens.CardSpacing), style = MaterialTheme.typography.bodySmall)
             Text(state.locationLabel, Modifier.padding(Dimens.CardSpacing), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = { draft = state.locationLabel; editing = true }) {
@@ -130,6 +132,7 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         val addressMessage = when {
             state.findingAddress -> R.string.street_finding_address
             state.addressNotFound -> R.string.street_address_not_found
+            state.pinPlaced -> R.string.street_check_pin
             else -> null
         }
         (addressMessage ?: locationMessage)?.let {
@@ -138,6 +141,7 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         }
         state.locationError?.let { StreetError(it) }
         SecondaryButton(stringResource(R.string.street_use_location), requestLocation)
+        if (locationMessage == R.string.street_location_denied) AppSettingsButton()
         }
         OutlinedTextField(value = state.description, onValueChange = onDescription,
             label = { Text(stringResource(R.string.street_description)) },
@@ -145,7 +149,9 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
             supportingText = {
                 Column {
                     state.descriptionError?.let { StreetError(it) }
-                    Text(stringResource(R.string.street_counter, state.description.length))
+                    Text(stringResource(R.string.street_counter, state.description.length),
+                        color = if (state.description.length > STREET_DESCRIPTION_MAX) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
                 }
             }, modifier = Modifier.fillMaxWidth().bringIntoViewRequester(descriptionRequester), shape = MaterialTheme.shapes.small)
         PrimaryButton(stringResource(if (saving) R.string.street_saving else R.string.street_submit), onSubmit, enabled = !saving && !state.findingAddress)
@@ -183,7 +189,7 @@ private fun StreetError(message: Int) {
  * @param onTap Moves the pin to a tapped place, or null if the pin can't be moved by hand.
  */
 @Composable
-private fun StreetMap(latitude: Double, longitude: Double, onTap: ((Double, Double) -> Unit)?) {
+private fun StreetMap(latitude: Double, longitude: Double, onTap: ((Double, Double) -> Unit)?, showPin: Boolean = true) {
     val context = LocalContext.current
     val colours = MaterialTheme.colorScheme
     val pin = colours.secondary.toArgb()
@@ -193,11 +199,12 @@ private fun StreetMap(latitude: Double, longitude: Double, onTap: ((Double, Doub
     Box {
         OsmMap(stringResource(R.string.street_map_description), Modifier.fillMaxWidth().height(Dimens.ButtonHeight * 3), interactive = false) { map ->
             mapView = map
+            if (!showPin) map.overlays.removeAll { it is Marker }
             val marker = map.overlays.filterIsInstance<Marker>().firstOrNull()
             if (marker == null || marker.position.latitude != latitude || marker.position.longitude != longitude) {
                 map.overlays.removeAll { it is Marker }
                 val icon = MapMarkers.pin(context, pin, ring, null, ring)
-                map.addMarker(point, icon, MapMarkers.pinAnchorY(icon, context))
+                if (showPin) map.addMarker(point, icon, MapMarkers.pinAnchorY(icon, context))
                 map.frame(listOf(point), singlePointZoom = 16.0)
             }
         }
@@ -255,7 +262,7 @@ fun StreetConfirmationScreen(report: StreetReport?, onStatus: () -> Unit, onAnot
                 SuccessTick()
                 Text(stringResource(R.string.street_received), style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
-                Text(stringResource(R.string.street_received_reference), style = MaterialTheme.typography.bodyMedium,
+                Text(stringResource(if (report.ownerEmail == null) R.string.street_guest_received else R.string.street_received_reference), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
             ReportSummary(report)
@@ -270,18 +277,12 @@ fun StreetConfirmationScreen(report: StreetReport?, onStatus: () -> Unit, onAnot
 fun StreetReportsScreen(reports: List<StreetReport>, filter: StreetStatus?, onFilter: (StreetStatus?) -> Unit,
     onReport: (String) -> Unit, onBack: () -> Unit) {
     StreetPage(R.string.street_reports, onBack) {
-        // Two rows keep all four filters usable at larger font sizes and in RTL.
-        listOf(listOf(null, StreetStatus.SUBMITTED), listOf(StreetStatus.IN_PROGRESS, StreetStatus.FIXED)).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
-                pair.forEach { status ->
-                    FilterChip(selected = filter == status, onClick = { onFilter(status) },
-                        label = { Text(stringResource(status?.labelRes ?: R.string.street_all)) },
-                        modifier = Modifier.weight(1f),
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.extendedColors.chipNeutral,
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary))
-                }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
+            (listOf<StreetStatus?>(null) + StreetStatus.entries).forEach { status ->
+                FilterChip(selected = filter == status, onClick = { onFilter(status) }, shape = CircleShape,
+                    label = { Text(stringResource(status?.labelRes ?: R.string.street_all)) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary))
             }
         }
         val filtered = StreetIssuesViewModel.filtered(reports, filter)
@@ -293,6 +294,7 @@ fun StreetReportsScreen(reports: List<StreetReport>, filter: StreetStatus?, onFi
                 colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(Dimens.CardSpacing), verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
                     ReportSummary(report)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Icon(Icons.Default.ChevronRight, stringResource(R.string.street_open_report)) }
                     if (index == 0) ReportTimeline(report)
                 }
             }
@@ -301,23 +303,26 @@ fun StreetReportsScreen(reports: List<StreetReport>, filter: StreetStatus?, onFi
 }
 
 @Composable
-fun StreetStatusScreen(report: StreetReport?, onReports: () -> Unit, onBack: () -> Unit) {
+fun StreetStatusScreen(report: StreetReport?, onReports: () -> Unit, onBack: () -> Unit, showReportsAction: Boolean = true) {
     StreetPage(R.string.street_status_title, onBack) {
         if (report != null) {
             ReportSummary(report)
             ReportTimeline(report)
+            StreetMap(report.latitude, report.longitude, onTap = null)
+            report.imageUris.drop(1).forEach { StreetPhoto(it, Modifier.fillMaxWidth().height(180.dp)) }
         } else Text(stringResource(R.string.street_missing))
-        SecondaryButton(stringResource(R.string.street_reports), onReports)
+        if (showReportsAction) SecondaryButton(stringResource(R.string.street_reports), onReports)
     }
 }
 
 /** Mockup screen 6: photo thumbnails with a remove button, then an add tile while fewer than the maximum. Also used by Housing repairs. */
 @Composable
-internal fun StreetPhotoRow(photos: List<String>, canAdd: Boolean, onAdd: () -> Unit, onRemove: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+internal fun StreetPhotoRow(photos: List<String>, canAdd: Boolean, onAdd: () -> Unit, onRemove: (String) -> Unit, photoDescription: Int = R.string.street_photo_description) {
+    WrappingRow(Modifier.fillMaxWidth()) {
         photos.forEachIndexed { index, photo ->
             Box(Modifier.size(width = PhotoTileWidth, height = PhotoTileHeight)) {
-                StreetPhoto(photo, Modifier.fillMaxSize(), stringResource(R.string.street_photo_description, index + 1))
+                StreetPhoto(photo, Modifier.fillMaxSize(), stringResource(photoDescription, index + 1))
                 val removeDescription = stringResource(R.string.street_photo_remove, index + 1)
                 Surface(onClick = { onRemove(photo) }, shape = CircleShape, color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
                     contentColor = MaterialTheme.colorScheme.inverseOnSurface,

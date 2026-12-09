@@ -74,14 +74,16 @@
     <string name="street_discard">Discard</string>
     <string name="street_keep">Keep editing</string>
 
-<string name="street_location">Fictional sample location</string>
-<string name="street_demo">Fictional demonstration data. Reports, statuses and photos are saved only on this device.</string>
-<string name="street_disclaimer">Prototype report only - this has not been submitted to Bristol City Council.</string>
+<string name="street_location">Report location</string>
+<string name="street_demo">Example records. Reports, statuses and photos are stored only on this device.</string>
+<string name="street_disclaimer">Local report only. It has not been submitted to Bristol City Council.</string>
 <string name="street_address_query">Bristol street address or postcode</string>
 <string name="street_find_address">Find address on map</string>
-<string name="street_address_searching">Looking up address...</string>
+<string name="street_address_searching">Looking up address…</string>
 <string name="street_address_privacy">Search uses your device geocoding service and may send this address to its provider. A postcode gives an approximate location. Check the pin before saving.</string>
 <string name="street_address_found">Map pin updated. Check the address and position before submitting.</string>
 <string name="street_address_failed">Address lookup unavailable. Use your current location or keep the existing pin.</string>
     <string name="street_adjust_pin">Tap the map to adjust the report location.</string>
+    <string name="street_guest_received">This guest report is saved locally. View its status before leaving this session.</string>
+    <string name="street_guest_notice">Guest reports will not appear in a resident account. Sign in first if you want account history.</string>
 </resources>

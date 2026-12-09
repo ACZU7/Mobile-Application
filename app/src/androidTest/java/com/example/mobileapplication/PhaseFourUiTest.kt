@@ -44,13 +44,13 @@ class PhaseFourUiTest {
 
     @Test fun parkingFiltersDetailsAndPermitRemainReachable() {
         tab("Parking"); tap("Find parking")
-        ui.onNodeWithText("Search car parks or addresses").assertExists()
-        ui.waitUntil(45_000) { ui.onAllNodesWithText("Bristol City Council parking data.", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Search car parks").assertExists()
+        ui.waitUntil(45_000) { com.example.mobileapplication.data.repository.ParkingRepository.getLiveInstance(InstrumentationRegistry.getInstrumentation().targetContext).carParks.isNotEmpty() }
         ui.onNodeWithText("EV charging").reveal().assertIsNotEnabled()
         screenshot("01-parking-ev")
         ui.onNode(hasText("All") and isSelectable()).performClick()
-        ui.onNodeWithText("Search car parks or addresses").performTextInput("Trenchard")
-        ui.onNodeWithText("Search car parks or addresses").performImeAction()
+        ui.onNodeWithText("Search car parks").performTextInput("Trenchard")
+        ui.onNodeWithText("Search car parks").performImeAction()
         ui.waitUntil(45_000) { ui.onAllNodesWithText("Trenchard Street").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Trenchard Street").performScrollTo().performClick()
         screenshot("01b-parking-details-transition")
@@ -75,6 +75,7 @@ class PhaseFourUiTest {
         ui.onNodeWithText("Pothole").reveal().performClick()
         ui.onNode(hasSetTextAction() and hasText("Description (required)")).reveal()
             .performTextInput("Fictional Phase 4 regression report near a sample crossing.")
+        ui.onNodeWithTag("street-map-tap").reveal().performTouchInput { click(center) }
         ui.onNodeWithText("Submit report").reveal().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Your street report has been received").fetchSemanticsNodes().isNotEmpty() }
         screenshot("05-street-saved")
@@ -100,11 +101,12 @@ class PhaseFourUiTest {
 
     @Test fun deniedPermissionsKeepCoreFlowsUsable() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "denied")
+        kotlinx.coroutines.runBlocking { com.example.mobileapplication.data.repository.DataStorePermitStore(InstrumentationRegistry.getInstrumentation().targetContext).setReminderEnabled(false) }
         tab("Parking"); tap("Find parking")
-        ui.onNodeWithContentDescription("Find my location").performClick()
+        ui.onNodeWithContentDescription("Use my location").performClick()
         ui.onNodeWithText("Location not allowed").assertIsDisplayed()
         screenshot("10-location-denied")
-        tap("Understood")
+        tap("OK")
         ui.onNodeWithText("Permit zones").reveal().performClick()
         ui.onNodeWithText("Remind me before it expires").reveal().performClick()
         ui.onNodeWithText("Notifications are off").assertIsDisplayed()
@@ -146,7 +148,7 @@ class PhaseFourUiTest {
     @Test fun permittedLocationSortsResults() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "allowed")
         tab("Parking"); tap("Find parking")
-        ui.onNodeWithContentDescription("Find my location").performClick()
+        ui.onNodeWithContentDescription("Use my location").performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Nearest first · example prices and spaces, not live")
             .fetchSemanticsNodes().isNotEmpty() }
         screenshot("15-location-sorted")

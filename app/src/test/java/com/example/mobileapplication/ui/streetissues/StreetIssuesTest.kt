@@ -11,7 +11,7 @@ import java.time.LocalDate
 
 class StreetIssuesTest {
     private fun repository(samples: Boolean = true) = StreetReportRepository({ LocalDate.of(2026, 10, 30) }, samples)
-    private fun valid() = StreetFormState(StreetCategory.POTHOLE, "A fictional pothole by the crossing.")
+    private fun valid() = StreetFormState(StreetCategory.POTHOLE, "A fictional pothole by the crossing.", locationLabel = "Park Street", pinPlaced = true)
     @Test fun categoryRequired() = runTest { assertEquals(R.string.street_error_category, StreetReportValidator.validate(valid().copy(category = null)).categoryError) }
     @Test fun descriptionRequired() = runTest { assertEquals(R.string.street_error_required, StreetReportValidator.validate(valid().copy(description = "  ")).descriptionError) }
     @Test fun minimumLength() = runTest {
@@ -53,6 +53,7 @@ class StreetIssuesTest {
         assertNotNull(vm.formState.value.categoryError)
         vm.category(StreetCategory.POTHOLE); vm.description("Fictional pothole at crossing")
         assertNull(vm.formState.value.categoryError); assertNull(vm.formState.value.descriptionError)
+        vm.coordinates(51.45, -2.59, "Park Street")
         assertTrue(vm.submit())
     }
     @Test fun overlongSubmissionPreservesInput() = runTest {
@@ -97,7 +98,7 @@ class StreetIssuesTest {
     }
     @Test fun currentLocationAfterAnUnknownAddressIsAccepted() = runTest {
         val vm = StreetIssuesViewModel(repository()) { null }
-        vm.address("Nowhere Lane"); vm.coordinates(51.46, -2.60, "Current location")
+        vm.address("Nowhere Lane"); vm.coordinates(51.46, -2.60, "Your current location")
         assertFalse(vm.formState.value.addressNotFound)
         assertTrue(vm.formState.value.pinPlaced)
     }

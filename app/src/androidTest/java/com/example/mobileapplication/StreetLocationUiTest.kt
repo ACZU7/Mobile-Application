@@ -41,7 +41,7 @@ class StreetLocationUiTest {
                     time = System.currentTimeMillis(); elapsedRealtimeNanos = android.os.SystemClock.elapsedRealtimeNanos()
                 })
             ui.onNodeWithText("Use my location").performScrollTo().performClick()
-            ui.waitUntil(20_000) { ui.onAllNodesWithText("Current location:", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            ui.waitUntil(20_000) { ui.onAllNodesWithText("Your current location", substring = true).fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText("Pothole").performScrollTo().performClick()
             ui.onNodeWithText(context.getString(R.string.street_description)).performScrollTo().performTextInput(description)
             ui.onNodeWithText("Submit report").performScrollTo().performClick()
@@ -49,7 +49,7 @@ class StreetLocationUiTest {
             val saved = StreetReportRepository.getInstance(context).reports.value.first { it.description == description }
             assertEquals(51.47, saved.latitude, 0.00001)
             assertEquals(-2.52, saved.longitude, 0.00001)
-            assertTrue(saved.locationLabel.startsWith("Current location:"))
+            assertTrue(saved.locationLabel.startsWith("Your current location"))
         } finally {
             manager.removeTestProvider(android.location.LocationManager.GPS_PROVIDER)
             shell("appops set ${context.packageName} android:mock_location default")

@@ -110,15 +110,14 @@ private fun RepairRow(request: RepairRequest, onClick: () -> Unit) {
         ),
         onClick = onClick,
         extra = {
+            StatusChip(text = stringResource(request.status.labelRes), type = request.status.chipType)
             Text(
                 text = stringResource(R.string.housing_my_repairs_row_date, formatDate(request.createdDate)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
-        trailing = {
-            StatusChip(text = stringResource(request.status.labelRes), type = request.status.chipType)
-        }
+        trailing = {}
     )
 }
 

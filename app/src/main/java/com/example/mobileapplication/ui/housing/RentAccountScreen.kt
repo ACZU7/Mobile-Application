@@ -25,7 +25,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PriorityHigh
-import androidx.compose.material.icons.outlined.ReportProblem
+import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -166,7 +166,7 @@ fun RentAccountScreen(
                 )
                 PaymentHistory(state.account.paymentHistory)
                 ListRowCard(
-                    icon = Icons.Outlined.ReportProblem,
+                    icon = Icons.Outlined.Build,
                     title = stringResource(R.string.housing_home_report_repair),
                     supportingText = null,
                     onClick = onReportIssue,
@@ -307,7 +307,8 @@ private fun NextPaymentCard(
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-            PrimaryButton(text = stringResource(R.string.rent_pay_rent), onClick = onPayRent)
+            Text(stringResource(R.string.rent_payment_not_available), style = MaterialTheme.typography.bodySmall)
+            com.example.mobileapplication.ui.shared.SecondaryButton(text = stringResource(R.string.rent_pay_rent), onClick = onPayRent)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ReminderSwitch(reminderEnabled, reminderSet, reminderDate, onReminderChanged)
             // Debug builds only: shows the notification now. Release builds draw nothing here.

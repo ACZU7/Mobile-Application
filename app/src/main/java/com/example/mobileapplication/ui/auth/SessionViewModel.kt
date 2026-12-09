@@ -32,9 +32,12 @@ class SessionViewModel(private val sessions: SessionManager) : ViewModel() {
         .map { session -> if (session == null) SessionState.SignedOut else SessionState.SignedIn(session) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SessionState.Loading)
 
-    /** A guest tapped "Sign in": ends the guest session, so the shell shows Login. */
+    val guestLogin = kotlinx.coroutines.flow.MutableStateFlow(false)
+    fun closeGuestLogin() { guestLogin.value = false }
+
+    /** Opens Login above the guest screen while preserving its session and back stack. */
     fun onGuestSignIn() {
-        viewModelScope.launch { sessions.signOut() }
+        guestLogin.value = true
     }
 
     /** Creates the ViewModel with the app's shared [AuthRepository]. */

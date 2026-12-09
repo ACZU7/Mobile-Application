@@ -34,6 +34,7 @@ data class PermitUiState(
     val selectedZoneId: String? = null,
     val savedVehicle: String? = null,
     val savingPermit: Boolean = false,
+    val permitSaved: Boolean = false,
     val permitSaveFailed: Boolean = false
 ) {
     val matchingZones get() = point?.let { p -> zones.filter { it.active && it.contains(p) } }.orEmpty()
@@ -147,6 +148,8 @@ class PermitViewModel(
     }
 
     /** Saves the permit. If the reminder is already on, it is moved to the new expiry date. */
+    fun dismissPermitSaved() { _uiState.update { it.copy(permitSaved = false) } }
+
     fun savePermit(permit: ResidentPermit, onSaved: () -> Unit = {}) {
         if (_uiState.value.savingPermit) return
         _uiState.update { it.copy(savingPermit = true, permitSaveFailed = false) }
@@ -157,7 +160,7 @@ class PermitViewModel(
                     scheduler.cancel()
                     store.setReminderEnabled(false)
                 }
-                _uiState.update { it.copy(savingPermit = false) }
+                _uiState.update { it.copy(savingPermit = false, permitSaved = true) }
                 onSaved()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled

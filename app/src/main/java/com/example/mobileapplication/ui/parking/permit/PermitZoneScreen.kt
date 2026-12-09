@@ -20,7 +20,7 @@ import androidx.compose.material3.*
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,10 +64,17 @@ fun PermitZoneScreen(
     onOpenZone: () -> Unit = {},
     onEditPermit: () -> Unit,
     showPermit: Boolean = true,
-    onSignIn: () -> Unit = {}
+    onSignIn: () -> Unit = {},
+    onPermitSavedShown: () -> Unit = {}
 
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    val savedMessage = stringResource(R.string.permit_saved_message)
+    LaunchedEffect(state.permitSaved) {
+        if (state.permitSaved) { snackbar.showSnackbar(savedMessage); onPermitSavedShown() }
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = { TopBar(stringResource(R.string.permit_entry), onBack) }
     ) { padding ->
@@ -78,7 +85,7 @@ fun PermitZoneScreen(
         val pageScroll = rememberScrollState()
         val scope = rememberCoroutineScope()
         val density = LocalDensity.current
-        val contentHeight = if (scrollPage) maxHeight + 360.dp else maxHeight
+        val contentHeight = if (scrollPage) maxHeight + 360.dp * density.fontScale.coerceAtLeast(1f) else maxHeight
         Box(Modifier.fillMaxSize().then(if (scrollPage) Modifier.verticalScroll(pageScroll) else Modifier)) {
         Box(Modifier.fillMaxWidth().height(contentHeight)) {
         val panelWidth = if (compact) 0.5f else 1f
@@ -140,7 +147,8 @@ fun PermitZoneScreen(
                         }
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
                             state.zones.forEach { zone ->
-                                FilterChip(selected = state.selectedZone?.id == zone.id, onClick = { onSelectZone(zone.id) }, label = { Text(zone.code) })
+                                FilterChip(selected = state.selectedZone?.id == zone.id, onClick = { onSelectZone(zone.id) }, label = { Text(zone.code) },
+                                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary))
                             }
                         }
                         state.selectedZone?.let { zone ->
@@ -276,7 +284,6 @@ private fun PermitDialogs(state: PermitUiState, onDismiss: () -> Unit, onOpenSet
                         if (state.point != null) {
                             Text(stringResource(if (zone.contains(state.point)) R.string.permit_live_point_inside else R.string.permit_live_point_outside))
                         }
-                        Text(stringResource(R.string.permit_live_hours_unavailable))
                         Text(stringResource(if (state.fromPostcode) R.string.permit_live_approximate else R.string.permit_live_rules_notice))
                         Text(stringResource(R.string.permit_live_source), style = MaterialTheme.typography.bodySmall)
                     }
@@ -351,7 +358,7 @@ private fun LiveZoneResult(state: PermitUiState) {
         state.zoneStatus == com.example.mobileapplication.data.repository.FeedStatus.LOADING -> stringResource(R.string.permit_live_loading)
         state.zones.isEmpty() -> stringResource(R.string.permit_live_error)
         state.matchingZones.isEmpty() -> stringResource(R.string.permit_live_outside)
-        else -> stringResource(R.string.permit_live_match, state.matchingZones.joinToString(", ") { it.code })
+        else -> stringResource(R.string.permit_live_match, state.matchingZones.joinToString(", ") { "${it.name} (${it.code})" })
     }
     Text(message, style = MaterialTheme.typography.titleMedium)
     Text(stringResource(if (state.fromPostcode) R.string.permit_live_approximate else R.string.permit_live_rules_notice), style = MaterialTheme.typography.bodySmall)

@@ -14,10 +14,18 @@ data class VehicleDetails(
 
 enum class VehicleLookupError { NOT_CONFIGURED, NOT_FOUND, RATE_LIMITED, UNAVAILABLE }
 class VehicleLookupException(val reason: VehicleLookupError) : Exception()
-fun interface VehicleLookup { suspend fun find(registration: String): VehicleDetails }
+fun interface VehicleLookup {
+    val configured: Boolean get() = true
+    suspend fun find(registration: String): VehicleDetails
+}
 
 /** Calls our server, which holds the DVLA API key. Never calls DVLA with a key in the APK. */
 class VehicleLookupApi(private val endpoint: String, private val token: String) : VehicleLookup {
+    override val configured: Boolean get() {
+        val uri = runCatching { URI(endpoint) }.getOrNull() ?: return false
+        val local = uri.host in listOf("127.0.0.1", "10.0.2.2", "localhost")
+        return !uri.host.isNullOrBlank() && (uri.scheme == "https" || uri.scheme == "http" && local) && token.isNotBlank()
+    }
     override suspend fun find(registration: String): VehicleDetails = withContext(Dispatchers.IO) {
         val uri = runCatching { URI(endpoint) }.getOrNull()
         val local = uri?.host in listOf("127.0.0.1", "10.0.2.2", "localhost")

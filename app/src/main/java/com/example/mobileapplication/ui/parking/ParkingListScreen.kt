@@ -51,6 +51,7 @@ import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.extendedColors
 
 /** Screen 3: local illustration, fixed sample pins and an overlaid results sheet. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ParkingListScreen(
     state: ParkingUiState,
@@ -81,7 +82,7 @@ fun ParkingListScreen(
         val pageScroll = rememberScrollState()
         val scope = rememberCoroutineScope()
         val density = LocalDensity.current
-        val contentHeight = if (scrollPage) maxHeight + 360.dp else maxHeight
+        val contentHeight = if (scrollPage) maxHeight + 360.dp * density.fontScale.coerceAtLeast(1f) else maxHeight
         Box(Modifier.fillMaxSize().then(if (scrollPage) Modifier.verticalScroll(pageScroll) else Modifier)) {
         Box(Modifier.fillMaxWidth().height(contentHeight)) {
         val panelWidth = if (compact) 0.5f else 1f
@@ -135,13 +136,10 @@ fun ParkingListScreen(
                     scope.launch { pageScroll.animateScrollTo(with(density) { (contentHeight - sheetHeight).roundToPx() }) }
                 })
             }
-            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) {
-                Text(
-                    stringResource(feedNotice(state.feedStatus)), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Dimens.GroupSpacing, vertical = 4.dp)
-                )
+            state.area?.let { area ->
+                ParkingFilterChip(true, stringResource(area.labelRes)) { onAreaSelected(null) }
             }
+
 
         }
         val locating = state.locationStatus == LocationStatus.LOCATING
@@ -175,12 +173,15 @@ fun ParkingListScreen(
                     if (state.availableFilters.size < ParkingFinderFilter.entries.size) {
                         Text(stringResource(R.string.parking_live_coverage), style = MaterialTheme.typography.bodySmall)
                     }
-                    ParkingFinderFilter.entries.forEach { filter ->
+                    com.example.mobileapplication.ui.shared.WrappingRow(Modifier.fillMaxWidth(), spacing = 6.dp) { ParkingFinderFilter.entries.forEach { filter ->
                         ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes), enabled = filter in state.availableFilters) { onFinderFilterSelected(filter) }
                     }
+                    }
                     Text(stringResource(R.string.parking_filter_area), style = MaterialTheme.typography.titleSmall)
+                    com.example.mobileapplication.ui.shared.WrappingRow(Modifier.fillMaxWidth(), spacing = 6.dp) {
                     ParkingFilterChip(state.area == null, stringResource(R.string.parking_all_areas)) { onAreaSelected(null) }
                     ParkingArea.entries.forEach { area -> ParkingFilterChip(state.area == area, stringResource(area.labelRes)) { onAreaSelected(area) } }
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { onFiltersVisibleChanged(false) }) { Text(stringResource(R.string.parking_apply_filters)) } },
@@ -201,6 +202,7 @@ fun ParkingListScreen(
                     if (message == LocationMessage.DENIED) R.string.parking_location_denied else R.string.parking_location_unavailable
                 ))
             },
+            dismissButton = { if (message == LocationMessage.DENIED) com.example.mobileapplication.ui.shared.AppSettingsButton() },
             confirmButton = { TextButton(onClick = onDismissLocationMessage) { Text(stringResource(R.string.parking_understood)) } }
         )
     }
@@ -298,7 +300,7 @@ private fun ParkingResultRow(carPark: CarPark, distanceMiles: Double, hasLocatio
             }
             Column(Modifier.weight(1f)) {
                 Text(carPark.realName ?: stringResource(carPark.nameRes), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(if (carPark.isReal && !hasLocation) stringResource(R.string.parking_live_distance_unknown) else if (carPark.isReal) stringResource(R.string.parking_live_row, distanceMiles) else stringResource(R.string.parking_row_summary, distanceMiles, carPark.sampleSpaces), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (carPark.isReal && !hasLocation) stringResource(R.string.parking_live_distance_unknown) else if (carPark.isReal) if (distanceMiles < 0.1) stringResource(R.string.parking_distance_close) else stringResource(R.string.parking_live_row, distanceMiles) else stringResource(R.string.parking_row_summary, distanceMiles, carPark.sampleSpaces), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(if (carPark.isReal) stringResource(R.string.parking_live_tariff_short) else stringResource(R.string.parking_row_price, carPark.sampleHourlyPrice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))

@@ -116,24 +116,6 @@ fun RepairFormScreen(
                 title = stringResource(R.string.housing_form_title),
                 onBack = if (isFirstStep) onExit else onPreviousStep
             )
-        },
-        bottomBar = {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(Dimens.ScreenPadding)
-            ) {
-                PrimaryButton(
-                    text = stringResource(if (state.isLastStep) R.string.housing_form_submit else R.string.housing_form_next),
-                    onClick = {
-                        nextTaps++
-                        onNext()
-                    },
-                    modifier = Modifier.widthIn(max = Dimens.MaxContentWidth)
-                )
-            }
         }
     ) { innerPadding ->
         // A new scroll position for each step, so every step starts at the top.
@@ -163,6 +145,12 @@ fun RepairFormScreen(
                         RepairStep.PHOTOS -> PhotosStep(state, onAddPhoto, onRemovePhoto)
                         RepairStep.APPOINTMENT -> AppointmentStep(state, nextTaps, onAppointmentSelected)
                     }
+                    Spacer(Modifier.height(Dimens.ScreenPadding))
+                    PrimaryButton(
+                        text = stringResource(if (state.isLastStep) R.string.housing_form_submit else R.string.housing_form_next),
+                        onClick = { nextTaps++; onNext() },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Spacer(Modifier.height(Dimens.ScreenPadding))
                 }
             }
@@ -231,6 +219,8 @@ private fun ProblemStep(
  */
 @Composable
 private fun EmergencyNotice() {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val emergencyUrl = stringResource(R.string.housing_emergency_url)
     val colors = MaterialTheme.extendedColors.statusInProgress
     Row(
         modifier = Modifier
@@ -257,11 +247,9 @@ private fun EmergencyNotice() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.content
             )
-            Text(
-                text = stringResource(R.string.housing_emergency_sample),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.content
-            )
+            androidx.compose.material3.TextButton(onClick = { uriHandler.openUri(emergencyUrl) }) {
+                Text(stringResource(R.string.housing_emergency_official))
+            }
         }
     }
 }
@@ -276,7 +264,7 @@ private fun PhotosStep(state: RepairFormState, onAddPhoto: () -> Unit, onRemoveP
     StepHeader(R.string.housing_photos_title, R.string.housing_photos_skip_hint.takeIf { state.photos.isEmpty() })
     // The photo row ends with its own hint; the spacing keeps that off the photos.
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
-        StreetPhotoRow(state.photos, state.canAddPhoto, onAddPhoto, onRemovePhoto)
+        StreetPhotoRow(state.photos, state.canAddPhoto, onAddPhoto, onRemovePhoto, photoDescription = R.string.housing_photo_description)
     }
 }
 
@@ -288,6 +276,7 @@ private fun AppointmentStep(
     onAppointmentSelected: (AppointmentPreference) -> Unit
 ) {
     StepHeader(R.string.housing_appointment_title, R.string.housing_appointment_subtitle)
+    val columns = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 320) 1 else 2
     Column(
         verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing),
         modifier = Modifier.selectableGroup()
@@ -339,11 +328,12 @@ private fun <T> TileGrid(
     icon: (T) -> ImageVector,
     onSelected: (T) -> Unit
 ) {
+    val columns = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 320) 1 else 2
     Column(
         verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing),
         modifier = Modifier.selectableGroup()
     ) {
-        options.chunked(2).forEach { row ->
+        options.chunked(columns).forEach { row ->
             // IntrinsicSize.Min keeps both tiles in a row the same height.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.CardSpacing),
@@ -360,7 +350,7 @@ private fun <T> TileGrid(
                             .fillMaxHeight()
                     )
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+                if (columns == 2 && row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

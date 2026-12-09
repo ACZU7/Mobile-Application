@@ -9,6 +9,8 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.SystemClock
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -66,7 +68,7 @@ private fun hasLocationPermission(context: Context) = LOCATION_PERMISSIONS.any {
 
 /**
  * Uses a cached position less than two minutes old if there is one; otherwise asks for a single fresh
- * fix, falling back to an older cached position only if the fresh request returns nothing.
+ * fix with an eight-second timeout. Older cached positions are never presented as current.
  */
 @SuppressLint("MissingPermission") // Only called after hasLocationPermission / the permission result.
 private fun fetchCurrentLocation(context: Context, onResult: (GeoPoint?) -> Unit) {
@@ -84,11 +86,26 @@ private fun fetchCurrentLocation(context: Context, onResult: (GeoPoint?) -> Unit
             .maxByOrNull { it.elapsedRealtimeNanos }
         // A cached fix can be hours old (for example, from another town), so only trust a recent one.
         if (cached != null && cached.ageNanos() <= MAX_CACHED_AGE_NANOS) return onResult(cached.toGeoPoint())
-        val provider = providers.firstOrNull() ?: return onResult(cached?.toGeoPoint())
-        LocationManagerCompat.getCurrentLocation(
-            manager, provider, null as CancellationSignal?, ContextCompat.getMainExecutor(context),
-            Consumer { location: Location? -> onResult((location ?: cached)?.toGeoPoint()) }
-        )
+        val provider = providers.firstOrNull() ?: return onResult(null)
+        val cancellation = CancellationSignal()
+        val handler = Handler(Looper.getMainLooper())
+        var completed = false
+        lateinit var timeout: Runnable
+        fun finish(point: GeoPoint?) {
+            if (completed) return
+            completed = true
+            handler.removeCallbacks(timeout)
+            cancellation.cancel()
+            onResult(point)
+        }
+        timeout = Runnable { finish(null) }
+        handler.postDelayed(timeout, 8_000L)
+        try {
+            LocationManagerCompat.getCurrentLocation(
+                manager, provider, cancellation, ContextCompat.getMainExecutor(context),
+                Consumer { location: Location? -> finish(location?.takeIf { it.ageNanos() <= MAX_CACHED_AGE_NANOS }?.toGeoPoint()) }
+            )
+        } catch (_: SecurityException) { finish(null) }
     } catch (e: SecurityException) {
         // Permission was revoked between the check and the request.
         onResult(null)

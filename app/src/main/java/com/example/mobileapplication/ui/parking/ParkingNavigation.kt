@@ -158,6 +158,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                 onZoneSelected = viewModel::showZoneInfo,
                 onPermitSelected = viewModel::showPermitDetails,
                 onDismissDialog = viewModel::dismissDialog,
+                onPermitSavedShown = viewModel::dismissPermitSaved,
                 onOpenNotificationSettings = { openNotificationSettings(context) },
                 onRefreshZones = viewModel::refreshZones,
                 onLocate = locatePermit,
@@ -189,6 +190,8 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                         }
                     },
                     savedVehicle = state.savedVehicle.orEmpty(),
+                    zones = state.zones,
+                    requireCouncilZones = state.liveZones,
                     saving = state.savingPermit,
                     saveFailed = state.permitSaveFailed,
                     onBack = { navController.popBackStack() }

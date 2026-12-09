@@ -25,6 +25,8 @@ fun RentReminderDebugButton(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    if (!context.getSharedPreferences("developer_tools", android.content.Context.MODE_PRIVATE)
+            .getBoolean("reminder_test", false)) return
     val scheduler = remember(context) { WorkManagerRentReminderScheduler(context) }
     val showNow = rememberNotificationPermissionRequest(
         onAllowed = { scheduler.showTestReminderNow(payment) },

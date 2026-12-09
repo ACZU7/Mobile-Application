@@ -103,7 +103,7 @@ fun StreetCameraScreen(
     Surface(color = MaterialTheme.colorScheme.scrim, contentColor = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxSize()) {
         val reason = blocked
         when {
-            reason != null -> CameraUnavailable(reason, openGallery, onClose, withoutPhotoLabel)
+            reason != null -> MobileApplicationTheme(darkTheme = androidx.compose.foundation.isSystemInDarkTheme()) { CameraUnavailable(reason, openGallery, onClose, withoutPhotoLabel) }
             hasPermission -> LiveCamera(selectedCategory, onCategory, onPhoto, onClose, openGallery) { blocked = CameraBlocked.ERROR }
             else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
@@ -195,13 +195,13 @@ private fun LiveCamera(
             verticalArrangement = Arrangement.spacedBy(Dimens.ScreenPadding)
         ) {
             if (onCategory != null) Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.ScreenPadding),
+                Modifier.fillMaxWidth().padding(horizontal = Dimens.ScreenPadding),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)
             ) {
                 // The chips use the light scheme so they match the mockup (solid coral, white cards) in both themes.
                 MobileApplicationTheme(darkTheme = false) {
                     StreetCategory.entries.forEach { category ->
-                        CameraCategoryChip(category, selected = category == selectedCategory) { onCategory(category) }
+                        CameraCategoryChip(category, selected = category == selectedCategory, modifier = Modifier.weight(1f)) { onCategory(category) }
                     }
                 }
             }
@@ -270,6 +270,7 @@ private fun CameraUnavailable(reason: CameraBlocked, onGallery: () -> Unit, onCl
                 Text(stringResource(body), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(Dimens.GroupSpacing))
                 PrimaryButton(stringResource(R.string.street_camera_choose_gallery), onGallery)
+                if (reason == CameraBlocked.PERMISSION_DENIED) com.example.mobileapplication.ui.shared.AppSettingsButton()
                 SecondaryButton(stringResource(withoutPhotoLabel), onClose)
             }
         }
@@ -306,12 +307,12 @@ private fun ShutterButton(enabled: Boolean, onClick: () -> Unit) {
 
 /** Selected chip is coral (accent) as in the mockup; others are white so they read over the viewfinder. */
 @Composable
-private fun CameraCategoryChip(category: StreetCategory, selected: Boolean, onClick: () -> Unit) {
+private fun CameraCategoryChip(category: StreetCategory, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val container = if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
     val content = if (selected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface
     Surface(
         onClick = onClick, shape = MaterialTheme.shapes.medium, color = container, contentColor = content,
-        modifier = Modifier.size(width = 80.dp, height = 76.dp).semantics { this.selected = selected; role = Role.RadioButton }
+        modifier = modifier.heightIn(min = 76.dp).semantics { this.selected = selected; role = Role.RadioButton }
     ) {
         Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Icon(category.icon(), contentDescription = null)

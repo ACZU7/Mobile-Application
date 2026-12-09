@@ -39,7 +39,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -88,7 +88,13 @@ fun ProfileScreen(
     onPermitReminder: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var confirmSignOut by remember { mutableStateOf(false) }
+    if (confirmSignOut) com.example.mobileapplication.ui.shared.SignOutDialog(
+        onConfirm = { confirmSignOut = false; onSignOut() }, onDismiss = { confirmSignOut = false })
     val snackbarHostState = remember { SnackbarHostState() }
+    DisposableEffect(Unit) {
+        onDispose { onMessageShown() }
+    }
     val message = state.message?.let { stringResource(it.textRes) }
     LaunchedEffect(message) {
         if (message != null) {
@@ -110,7 +116,12 @@ fun ProfileScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
         ) {
-            if (state.session?.role != Role.RESIDENT) return@Column
+            if (state.session?.role != Role.RESIDENT) {
+                Column(Modifier.padding(Dimens.ScreenPadding)) {
+                    AccountCard(session = state.session, onSignOut = onSignOut)
+                }
+                return@Column
+            }
             val profile = state.profile ?: return@Column
             // Until another email is saved, show the one the resident signed in with.
             val shown = profile.copy(email = profile.email ?: state.session?.email)
@@ -123,7 +134,7 @@ fun ProfileScreen(
             ) {
                 ProfileHeader(shown)
                 SectionHeading(R.string.profile_account_heading)
-                AccountCard(session = state.session, onSignOut = onSignOut)
+                AccountCard(session = state.session, onSignOut = { confirmSignOut = true })
 
                 SectionHeading(R.string.profile_details_heading)
                 ProfileDetailsCard(shown)

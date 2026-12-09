@@ -1,5 +1,7 @@
 package com.example.mobileapplication
 
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
@@ -82,11 +84,12 @@ class AdminRepairsUiTest {
             waitFor("Saved on this device.")
 
             tab("Analytics")
+            ui.onNodeWithTag("staff_analytics_list").performScrollToNode(hasText("By room"))
             waitFor("By room")
 
             tab("Account")
-            waitFor("Signed in as admin@example.com (Admin)")
-            tap("Sign out")
+            waitFor("Signed in as admin@example.com (Staff)")
+            tap("Sign out"); tap("Confirm sign out")
             waitFor("Continue as guest")
             com.example.mobileapplication.data.repository.AuthRepository.getInstance(context)
                 .signIn("resident@example.com", "Resident-Demo-2026")

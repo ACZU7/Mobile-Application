@@ -1,9 +1,15 @@
 package com.example.mobileapplication.ui.navigation
 
 import android.app.Activity
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -86,6 +92,7 @@ import kotlinx.coroutines.launch
 fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpened: () -> Unit = {}) {
     val sessionViewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)
     val sessionState by sessionViewModel.state.collectAsStateWithLifecycle()
+    val guestLogin by sessionViewModel.guestLogin.collectAsStateWithLifecycle()
 
     if (sessionState == SessionState.Loading) {
         // Wait for the saved session, so Login doesn't flash up for someone already signed in.
@@ -97,14 +104,23 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
     val currentDestination = navController.currentBackStackEntryAsState().value?.destination
     val isHome = currentDestination?.route == HOME_ROUTE
     val isLogin = currentDestination?.route == LOGIN_ROUTE
+    val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     val role = (sessionState as? SessionState.SignedIn)?.session?.role
     val startDestination = remember { RouteAccess.startRouteFor(role) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val adminsOnly = stringResource(R.string.admin_only_message)
 
-    LaunchedEffect(sessionState, currentDestination, openRentAccount) {
-        if (navController.enforceAccess(sessionState, currentDestination)) {
+    androidx.activity.compose.BackHandler(enabled = guestLogin && isLogin) {
+        sessionViewModel.closeGuestLogin()
+        navController.popBackStack()
+    }
+    LaunchedEffect(guestLogin, role) {
+        if (guestLogin && role == Role.GUEST && !isLogin) navController.navigate(LOGIN_ROUTE) { launchSingleTop = true }
+        if (guestLogin && role != Role.GUEST) sessionViewModel.closeGuestLogin()
+    }
+    LaunchedEffect(sessionState, currentDestination, openRentAccount, guestLogin) {
+        if (!(guestLogin && role == Role.GUEST && isLogin) && navController.enforceAccess(sessionState, currentDestination)) {
             // The shell's scope, so the message outlives this effect, which restarts after navigating.
             scope.launch { snackbarHostState.showSnackbar(adminsOnly) }
         }
@@ -133,12 +149,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
         bottomBar = {
             // Mockup 5: the camera (street issues and housing repairs) is full screen, so the bottom bar is hidden there.
             // It is hidden on Login too, because nothing behind it is open until someone signs in.
-            val shortMapDetail = LocalConfiguration.current.screenHeightDp < 360 &&
-                currentDestination?.route in setOf(
-                    com.example.mobileapplication.ui.parking.ParkingRoutes.LIST,
-                    com.example.mobileapplication.ui.parking.ParkingRoutes.PERMIT
-                )
-            val showBar = currentDestination != null && currentDestination.route !in fullScreenRoutes && !isLogin && !shortMapDetail
+            val showBar = currentDestination != null && currentDestination.route !in fullScreenRoutes && !isLogin && !landscape
             // Admins get the admin section's tabs; everyone else gets the resident tabs.
             val tabs: List<BottomTab> = if (role == Role.ADMIN) AdminDestination.entries else AppDestination.bottomNavigation
             if (showBar) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
@@ -163,18 +174,28 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
             }
         }
     ) { innerPadding ->
+        Row(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
+        if (landscape && currentDestination != null && currentDestination.route !in fullScreenRoutes && !isLogin) {
+            NavigationRail(containerColor = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState())) {
+                val tabs: List<BottomTab> = if (role == Role.ADMIN) AdminDestination.entries else AppDestination.bottomNavigation
+                tabs.forEach { destination ->
+                    NavigationRailItem(selected = destination.isSelected(currentDestination),
+                        onClick = { navController.onTabTapped(destination, currentDestination) },
+                        icon = { Icon(destination.icon, contentDescription = null) },
+                        label = { TabLabel(stringResource(destination.labelRes)) })
+                }
+            }
+        }
         NavHost(
             navController = navController,
             startDestination = startDestination,
             // consumeWindowInsets tells screens with their own Scaffold that the system bars
             // are already handled here, so they don't add the same space again.
-            modifier = Modifier
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
+            modifier = Modifier.weight(1f)
                 // Every screen shrinks to fit above the keyboard, so its top bar and buttons stay visible.
                 .imePadding()
         ) {
-            loginScreen()
+            loginScreen(onGuestReturn = if (guestLogin) ({ sessionViewModel.closeGuestLogin(); navController.popBackStack(); Unit }) else null)
             homeScreen(
                 onServiceSelected = { navController.openService(it) },
                 onSignIn = sessionViewModel::onGuestSignIn,
@@ -201,9 +222,11 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                 navController,
                 // On top of Profile, so Back returns there.
                 onRentReminder = { navController.navigate(HousingRoutes.RENT_ACCOUNT) { launchSingleTop = true } },
-                onPermitReminder = { navController.navigate(ParkingRoutes.PERMIT) { launchSingleTop = true } }
+                onPermitReminder = { navController.navigate(ParkingRoutes.PERMIT) { launchSingleTop = true } },
+                onGuestSignIn = sessionViewModel::onGuestSignIn
             )
             adminGraph(navController)
+        }
         }
     }
 }
@@ -217,7 +240,7 @@ private fun TabLabel(text: String) {
     val density = LocalDensity.current
     val capped = Density(density.density, density.fontScale.coerceAtMost(MAX_TAB_FONT_SCALE))
     CompositionLocalProvider(LocalDensity provides capped) {
-        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Clip)
     }
 }
 
@@ -242,7 +265,8 @@ private fun NavHostController.enforceAccess(state: SessionState, destination: Na
     val area = RouteAccess.areaOf(destination.hierarchy.map { it.route }.toList())
     return when {
         area == AppArea.LOGIN && role != null -> {
-            navigate(RouteAccess.startRouteFor(role)) { popUpTo(LOGIN_ROUTE) { inclusive = true } }
+            navigate(RouteAccess.startRouteFor(role)) { popUpTo(graph.id) { inclusive = true } }
+            AppDestination.bottomNavigation.forEach { clearBackStack(it.route) }
             false
         }
         area != AppArea.LOGIN && role == null -> {

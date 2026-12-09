@@ -23,12 +23,14 @@ class ReviewRegressionTest {
         val repository = StreetReportRepository(seedSamples = false)
         val session = MutableStateFlow<Session?>(Session.Guest)
         val vm = StreetIssuesViewModel(repository, session)
+        vm.coordinates(51.45, -2.59, "Park Street")
         vm.category(StreetCategory.POTHOLE); vm.description("A pothole at the crossing")
         assertTrue(vm.submit())
         val guest = vm.selectedReport.value!!
         assertNull(guest.ownerEmail)
         session.value = Session("resident@example.com", Role.RESIDENT)
         assertTrue(vm.reports.value.isEmpty())
+        vm.coordinates(51.45, -2.59, "Park Street")
         vm.category(StreetCategory.GRAFFITI); vm.description("Graffiti on the wall")
         assertTrue(vm.submit())
         val own = vm.selectedReport.value!!
@@ -52,6 +54,21 @@ class ReviewRegressionTest {
         assertFalse(saved.belongsTo(Session("resident@example.com", Role.ADMIN)))
     }
 
+    @Test fun unavailableVehicleLookupIsDisclosedBeforeAnyRequest() {
+        val client = com.example.mobileapplication.data.remote.VehicleLookupApi("", "")
+        val vm = com.example.mobileapplication.ui.cleanairzone.CleanAirZoneViewModel(vehicleLookup = client)
+        assertTrue(vm.state.value.liveLookup)
+        assertFalse(vm.state.value.lookupConfigured)
+        assertNull(vm.state.value.lookupError)
+    }
+
+    @Test fun aNewReportDoesNotAssumeAnAddressOrPin() {
+        val form = StreetFormState(category = StreetCategory.POTHOLE, description = "Road damage at the crossing")
+        assertTrue(form.locationLabel.isEmpty())
+        assertFalse(form.pinPlaced)
+        assertFalse(StreetReportValidator.validate(form).isValid)
+    }
+
     @Test fun inventedAddressCannotUseANearbyGeocoderResult() {
         assertFalse(addressMatchesQuery("qqqzzz nowhere", "Park Street", "BS1 5TR"))
         assertFalse(addressMatchesQuery("qqqzzz nowhere BS1 5TR", null, "BS1 5TR"))
@@ -61,6 +78,7 @@ class ReviewRegressionTest {
 
     @Test fun unverifiedAddressRequiresAPinAndDoesNotKeepTheInventedLabel() = runTest {
         val vm = StreetIssuesViewModel(StreetReportRepository(seedSamples = false)) { null }
+        vm.coordinates(51.45, -2.59, "Park Street")
         vm.category(StreetCategory.POTHOLE); vm.description("A pothole at the crossing")
         vm.address("qqqzzz nowhere")
         assertFalse(vm.submit())

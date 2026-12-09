@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.SharingStarted
 
 const val STREET_DESCRIPTION_MAX = 500
 const val STREET_MAX_PHOTOS = 3
-private const val DEFAULT_LOCATION = "Nelson Street, Bristol BS1 2JY"
+private const val DEFAULT_LOCATION = ""
 
 data class StreetFormState(
     val category: StreetCategory? = null,
@@ -37,7 +37,7 @@ data class StreetFormState(
     /** The address couldn't be found, so the pin is placed by tapping the map. */
     val addressNotFound: Boolean = false,
     /** False while the pin still shows an earlier address. */
-    val pinPlaced: Boolean = true,
+    val pinPlaced: Boolean = false,
     /** Goes up each time Submit finds an error, so the screen scrolls to it. */
     val failedSubmits: Int = 0
 ) {

@@ -76,7 +76,8 @@ class StreetStorageTest {
         repo.load()
         run {
             val vm = StreetIssuesViewModel(repo)
-            vm.category(StreetCategory.POTHOLE); vm.description("Fictional road damage")
+            vm.coordinates(51.45, -2.59, "Park Street")
+        vm.category(StreetCategory.POTHOLE); vm.description("Fictional road damage")
             vm.addPhoto("file:///photo.jpg")
             assertFalse(vm.submit())
             assertNull(vm.selectedReport.value)

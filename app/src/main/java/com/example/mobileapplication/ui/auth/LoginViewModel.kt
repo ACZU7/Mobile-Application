@@ -40,6 +40,7 @@ data class LoginUiState(
     @param:StringRes val emailError: Int? = null,
     @param:StringRes val passwordError: Int? = null,
     val error: LoginError? = null,
+    val attemptsRemaining: Int = 5,
     val isSigningIn: Boolean = false
 )
 
@@ -53,6 +54,8 @@ data class LoginUiState(
 class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginUiState())
+
+    init { viewModelScope.launch { repository.attemptsRemaining.collect { remaining -> _state.update { it.copy(attemptsRemaining = remaining) } } } }
 
     /** Updates the lock message every second while sign-in is blocked. */
     private var countdown: Job? = null

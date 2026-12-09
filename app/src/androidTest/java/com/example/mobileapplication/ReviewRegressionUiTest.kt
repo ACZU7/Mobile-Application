@@ -30,7 +30,7 @@ class ReviewRegressionUiTest {
         profiles.save(saved)
         DataStorePermitStore(context).savePermit(SamplePermit.permit)
         waitFor("Casey")
-        tab("Profile"); tap("Sign out"); waitFor("Continue as guest")
+        tab("Profile"); tap("Sign out"); tap("Confirm sign out"); waitFor("Continue as guest")
         assertEquals(saved, profiles.profile.first())
         tap("Continue as guest"); waitFor("Find parking")
         ui.onAllNodesWithText("Casey", substring = true).assertCountEquals(0)
@@ -50,6 +50,7 @@ class ReviewRegressionUiTest {
         tap("Pothole")
         val description = "Private guest issue regression ${System.nanoTime()}"
         ui.onNode(hasSetTextAction() and hasText("Description (required)")).performScrollTo().performTextReplacement(description)
+        ui.onNodeWithTag("street-map-tap").performScrollTo().performTouchInput { click(center) }
         tap("Submit report"); waitFor("Your street report has been received")
         val repo = StreetReportRepository.getInstance(context)
         val guest = repo.reports.value.single { it.description == description }
@@ -83,9 +84,8 @@ class ReviewSmallScreenUiTest {
             DataStoreProfileRepository(context).updateVehicleRegistration("AB12CDE")
         }
         waitFor("Find parking"); tap("Find parking")
-        waitFor("Bristol City Council parking data.")
-        ui.onNode(hasSetTextAction() and hasText("Search car parks or addresses")).performTextInput("Trenchard")
-        ui.onNode(hasSetTextAction() and hasText("Search car parks or addresses")).performImeAction()
+        ui.onNode(hasSetTextAction() and hasText("Search car parks")).performTextInput("Trenchard")
+        ui.onNode(hasSetTextAction() and hasText("Search car parks")).performImeAction()
         waitFor("Trenchard Street")
         ui.onNodeWithTag("parking_results_list").performScrollToNode(hasText("Trenchard Street"))
         ui.waitForIdle()
@@ -102,6 +102,26 @@ class ReviewSmallScreenUiTest {
         ui.onAllNodesWithContentDescription("Back").assertCountEquals(1)
         ui.onAllNodes(hasSetTextAction()).assertCountEquals(0)
         screenshot("permit")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val housingTab = ui.onNode(hasText("Housing") and isSelectable())
+        if (!housingTab.isDisplayed()) housingTab.performScrollTo()
+        housingTab.performClick()
+        tap("Report a repair")
+        waitFor(context.getString(R.string.housing_room_title))
+        ui.onNodeWithText(context.getString(R.string.housing_room_kitchen)).performScrollTo().assertIsDisplayed()
+        screenshot("repair-room")
+        tap(context.getString(R.string.housing_room_kitchen))
+        ui.onNodeWithText(context.getString(R.string.housing_form_next)).performScrollTo().performClick()
+        waitFor(context.getString(R.string.housing_problem_title))
+        ui.onNodeWithText(context.getString(R.string.housing_issue_leak)).performScrollTo().assertIsDisplayed()
+        screenshot("repair-problem")
+        runBlocking { DataStoreProfileRepository(context).updateVehicleRegistration("") }
+        val streetsTab = ui.onNode(hasText("Streets") and isSelectable())
+        if (!streetsTab.isDisplayed()) streetsTab.performScrollTo()
+        streetsTab.performClick()
+        tap("Clean Air Zone")
+        ui.onNodeWithContentDescription(context.getString(R.string.caz_plate_label)).assertExists()
+        screenshot("caz")
     }
     private fun screenshot(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()

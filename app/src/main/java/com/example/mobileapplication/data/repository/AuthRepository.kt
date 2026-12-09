@@ -61,7 +61,7 @@ sealed interface SignInResult {
 interface SessionManager {
     val session: Flow<Session?>
 
-    /** Ends the session and clears the saved profile, so the next person can't see it. */
+    /** Ends the session. Personal screens hide retained details until resident sign-in. */
     suspend fun signOut()
 }
 
@@ -87,6 +87,7 @@ class AuthRepository(
 ) : SessionManager {
 
     override val session: Flow<Session?> = store.state.map { it.session }.distinctUntilChanged()
+    val attemptsRemaining: Flow<Int> = store.state.map { MAX_FAILED_ATTEMPTS - it.failedAttempts }.distinctUntilChanged()
 
     /**
      * Signs in with a demo account. The email is matched without regard to case

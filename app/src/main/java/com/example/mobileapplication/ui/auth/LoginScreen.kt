@@ -110,10 +110,11 @@ fun LoginScreen(
             EmailField(state, onEmailChanged)
             PasswordField(state, onPasswordChanged, onTogglePasswordVisibility, signIn)
             state.error?.let { GeneralError(it) }
+            if (state.attemptsRemaining == 1) FieldError(stringResource(R.string.login_last_attempt))
             TealButton(
                 text = stringResource(if (state.isSigningIn) R.string.login_signing_in else R.string.login_sign_in),
                 onClick = signIn,
-                enabled = !state.isSigningIn
+                enabled = !state.isSigningIn && state.error !is LoginError.LockedOut
             )
             OrDivider()
             SecondaryButton(
@@ -124,6 +125,8 @@ fun LoginScreen(
             )
             Spacer(Modifier.height(Dimens.GroupSpacing))
             DemoAccountsNote()
+            Image(painter = painterResource(R.drawable.illustration_bristol_landscape), contentDescription = null,
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth().height(120.dp))
         }
     }
 }

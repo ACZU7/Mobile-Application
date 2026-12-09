@@ -23,6 +23,7 @@ import com.example.mobileapplication.ui.housing.formatDate
 import com.example.mobileapplication.ui.maps.*
 import com.example.mobileapplication.ui.shared.*
 import com.example.mobileapplication.ui.theme.Dimens
+import com.example.mobileapplication.ui.theme.extendedColors
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Marker
@@ -42,6 +43,8 @@ fun ReportsScreen(vm: DashboardViewModel, filters: StaffFilters) {
     val busy by vm.busy.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
     val saved by vm.saved.collectAsStateWithLifecycle()
+    DisposableEffect(vm) { onDispose { vm.dismissNotice() } }
+    LaunchedEffect(saved) { if (saved) { kotlinx.coroutines.delay(4_000); vm.dismissNotice() } }
     ReportsContent(reports, busy, error, saved, filters, onRetry = { vm.reload() },
         onUpdate = { reference, status -> vm.updateStatus(reference, status) })
 }
@@ -59,7 +62,10 @@ fun ReportsContent(
 ) {
     var showMap by rememberSaveable { mutableStateOf(false) }
     val filtered = filters.apply(reports)
-    Scaffold(topBar = { TopBar(title = stringResource(R.string.staff_reports), onBack = null) }) { padding ->
+    val snackbar = remember { SnackbarHostState() }
+    val savedMessage = stringResource(R.string.staff_saved)
+    LaunchedEffect(saved) { if (saved) snackbar.showSnackbar(savedMessage) }
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }, topBar = { TopBar(title = stringResource(R.string.staff_reports), onBack = null) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
             item {
@@ -72,7 +78,7 @@ fun ReportsContent(
                     }
                 }
             }
-            staffStatusItems(busy, error, saved, onRetry)
+            staffStatusItems(busy, error, false, onRetry)
             staffFilterItems(filters, filtered.size)
             if (showMap && filtered.isNotEmpty()) item {
                 ReportMap(filtered)
@@ -119,16 +125,29 @@ private fun StaffReportCard(report: StreetReport, busy: Boolean, onUpdate: (Stre
 /** The filtered reports as pins on a non-interactive OpenStreetMap. */
 @Composable
 private fun ReportMap(reports: List<StreetReport>) {
-    val fill = MaterialTheme.colorScheme.secondary.toArgb()
+    var selected by remember { mutableStateOf<String?>(null) }
+    val colors = MaterialTheme.extendedColors
+    val fills = mapOf(StreetStatus.SUBMITTED to colors.statusSubmitted.content.toArgb(), StreetStatus.IN_PROGRESS to colors.statusInProgress.content.toArgb(), StreetStatus.FIXED to colors.statusFixed.content.toArgb())
     val outline = MaterialTheme.colorScheme.surface.toArgb()
-    OsmMap(stringResource(R.string.staff_map_description), Modifier.fillMaxWidth().height(280.dp), interactive = false) { map ->
+    OsmMap(stringResource(R.string.staff_map_description), Modifier.fillMaxWidth().height(280.dp), interactive = true) { map ->
         map.overlays.removeAll { it is Marker }
         val points = reports.map { GeoPoint(it.latitude, it.longitude) }
-        val icon = MapMarkers.pin(map.context, fill, outline, null, outline)
-        val markers = points.map { map.addMarker(it, icon, Marker.ANCHOR_BOTTOM) }
+        val icons = reports.map { MapMarkers.pin(map.context, fills.getValue(it.status), outline, null, outline) }
+        val markers = reports.zip(icons).map { (report, icon) -> map.addMarker(GeoPoint(report.latitude, report.longitude), icon, Marker.ANCHOR_BOTTOM) { selected = report.reference } }
+        val icon = icons.first()
         map.frame(points)
         map.separate(markers, icon.bitmap.width, icon.bitmap.height)
         map.invalidate()
+    }
+    reports.find { it.reference == selected }?.let { report ->
+        AlertDialog(onDismissRequest = { selected = null },
+            title = { Text(stringResource(report.category.labelRes)) },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
+                Text(report.reference); Text(report.locationLabel)
+                StatusChip(stringResource(report.status.labelRes), StatusChipType.valueOf(report.status.name))
+                Text(report.description)
+            } },
+            confirmButton = { TextButton(onClick = { selected = null }) { Text(stringResource(R.string.permit_live_close)) } })
     }
 }
 

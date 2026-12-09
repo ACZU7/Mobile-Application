@@ -146,30 +146,33 @@ fun CleanAirZoneScreen(
                 NumberPlateField(
                     value = state.registration,
                     onValueChange = onRegistrationChanged,
-                    onDone = check
+                    onDone = if (state.liveLookup && !state.lookupConfigured) onOpenOfficialChecker else check
                 )
                 Spacer(Modifier.height(Dimens.GroupSpacing))
                 state.savedRegistration?.let { saved ->
                     SavedVehicleChip(registration = saved, onClick = onUseSavedVehicle)
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(Dimens.CardSpacing))
                 }
                 state.error?.let {
                     FieldError(it.messageRes)
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(Dimens.CardSpacing))
                 }
                 Text(
                     text = stringResource(R.string.caz_format_guidance),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Dimens.CardSpacing))
                 Text(
-                    text = if (state.liveLookup) stringResource(R.string.caz_live_lookup_notice) else stringResource(R.string.caz_demo_hint, demoRegistrations.joinToString(", ")),
+                    text = if (state.liveLookup && !state.lookupConfigured) stringResource(R.string.caz_live_not_configured)
+                        else if (state.liveLookup) stringResource(R.string.caz_live_lookup_notice) else stringResource(R.string.caz_demo_hint, demoRegistrations.joinToString(", ")),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(Dimens.ScreenPadding))
-                PrimaryButton(text = stringResource(if (state.loading) R.string.caz_live_loading else R.string.caz_check_button), onClick = onCheck, enabled = !state.loading)
+                if (state.liveLookup && !state.lookupConfigured) {
+                    PrimaryButton(stringResource(R.string.caz_official_checker_button), onOpenOfficialChecker)
+                } else PrimaryButton(text = stringResource(if (state.loading) R.string.caz_live_loading else R.string.caz_check_button), onClick = onCheck, enabled = !state.loading)
                 state.lookupError?.let { error ->
                     val message = when (error) {
                         com.example.mobileapplication.data.remote.VehicleLookupError.NOT_CONFIGURED -> R.string.caz_live_not_configured
@@ -177,6 +180,7 @@ fun CleanAirZoneScreen(
                         com.example.mobileapplication.data.remote.VehicleLookupError.RATE_LIMITED -> R.string.caz_live_rate_limited
                         com.example.mobileapplication.data.remote.VehicleLookupError.UNAVAILABLE -> R.string.caz_live_unavailable
                     }
+                    Spacer(Modifier.height(Dimens.CardSpacing))
                     FieldError(message)
                 }
                 state.vehicleDetails?.let { details ->
@@ -201,7 +205,7 @@ fun CleanAirZoneScreen(
                     }
                     Text(stringResource(R.string.caz_live_charge_unknown), style = MaterialTheme.typography.bodySmall)
                 }
-                if (state.liveLookup) {
+                if (state.liveLookup && state.lookupConfigured) {
                     Spacer(Modifier.height(Dimens.CardSpacing))
                     SecondaryButton(stringResource(R.string.caz_official_checker_button), onOpenOfficialChecker)
                     state.officialCheckerFallbackUrl?.let { LinkFallbackMessage(it) }

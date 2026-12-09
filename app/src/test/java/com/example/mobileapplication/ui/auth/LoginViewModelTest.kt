@@ -96,6 +96,7 @@ class LoginViewModelTest {
             assertEquals(LoginError.InvalidCredentials, viewModel.state.value.error)
         }
 
+        assertEquals(1, viewModel.state.value.attemptsRemaining)
         attempt("admin@example.com", "wrong")
         assertEquals(LoginError.LockedOut(30), viewModel.state.value.error)
 

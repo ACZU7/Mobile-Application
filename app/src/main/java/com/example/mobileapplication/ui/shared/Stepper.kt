@@ -58,7 +58,9 @@ private val LineThickness = 2.dp
  */
 @Composable
 fun Stepper(items: List<StepperItem>, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth()) {
+    val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+    Column(modifier = modifier.fillMaxWidth()) {
+    Row(Modifier.fillMaxWidth()) {
         items.forEachIndexed { index, item ->
             val description = stringResource(
                 R.string.shared_step_description,
@@ -88,7 +90,7 @@ fun Stepper(items: List<StepperItem>, modifier: Modifier = Modifier) {
                     )
                 }
                 Spacer(Modifier.height(Dimens.GroupSpacing))
-                Text(
+                if (!largeText) Text(
                     text = item.label,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (item.state == StepperState.CURRENT) FontWeight.SemiBold else FontWeight.Normal,
@@ -104,6 +106,12 @@ fun Stepper(items: List<StepperItem>, modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+    if (largeText) {
+        val current = items.indexOfFirst { it.state == StepperState.CURRENT }
+        if (current >= 0) Text(stringResource(R.string.shared_step_current_label, current + 1, items.size, items[current].label),
+            style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = Dimens.GroupSpacing))
+    }
     }
 }
 

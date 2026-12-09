@@ -33,6 +33,31 @@ class DashboardUiTest {
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
     }
+    @Test fun aStaffMapPinOpensTheMatchingReport() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val repo = StreetReportRepository.getInstance(context)
+        repo.load()
+        val fixture = repo.reports.value.find { it.description == "Map selection regression fixture" }
+            ?: repo.save(StreetCategory.POTHOLE, "Map selection regression fixture", "North Bristol test point", latitude = 51.52, longitude = -2.70, ownerEmail = "resident@example.com")
+        ui.waitUntil(10_000) { ui.onAllNodesWithText("Map").fetchSemanticsNodes().isNotEmpty() }
+        tap("Map")
+        ui.onNodeWithContentDescription(context.getString(R.string.staff_map_description)).performScrollTo()
+        var expectedReference = ""
+        androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom(org.osmdroid.views.MapView::class.java))
+            .perform(androidx.test.espresso.action.GeneralClickAction(androidx.test.espresso.action.Tap.SINGLE, { view ->
+                val map = view as org.osmdroid.views.MapView
+                val marker = map.overlays.filterIsInstance<org.osmdroid.views.overlay.Marker>().first { kotlin.math.abs(it.position.latitude - fixture.latitude) < 0.000001 && kotlin.math.abs(it.position.longitude - fixture.longitude) < 0.000001 }
+                expectedReference = repo.reports.value.first { kotlin.math.abs(it.latitude - marker.position.latitude) < 0.000001 && kotlin.math.abs(it.longitude - marker.position.longitude) < 0.000001 }.reference
+                val pixel = map.projection.toPixels(marker.position, null)
+                val origin = IntArray(2).also { map.getLocationOnScreen(it) }
+                floatArrayOf(origin[0] + pixel.x.toFloat(), origin[1] + pixel.y - 18 * map.resources.displayMetrics.density)
+            }, androidx.test.espresso.action.Press.FINGER))
+        ui.onNode(hasText(expectedReference) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        screenshot("staff-map-selection")
+        ui.onNodeWithText(context.getString(R.string.permit_live_close)).performClick()
+        Unit
+    }
+
     @Test fun staffStatusUpdatesReachResidentsAndParkingEditingIsAbsent() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val repo = StreetReportRepository.getInstance(context)
@@ -58,7 +83,7 @@ class DashboardUiTest {
             ui.onAllNodes(hasText("Parking") and isSelectable()).assertCountEquals(0)
             ui.onAllNodesWithText("Edit sample").assertCountEquals(0)
             // The resident screens are outside the admin section: sign out and continue as a guest to check them.
-            tap("Account"); tap("Sign out")
+            tap("Account"); tap("Sign out"); tap("Confirm sign out")
             ui.waitUntil(10000) { ui.onAllNodesWithText("Continue as guest").fetchSemanticsNodes().isNotEmpty() }
             AuthRepository.getInstance(context).signIn("resident@example.com", "Resident-Demo-2026")
             ui.waitUntil(10000) { ui.onAllNodes(hasText("Streets") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }

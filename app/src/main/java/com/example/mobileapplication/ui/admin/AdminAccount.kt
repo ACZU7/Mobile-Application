@@ -16,7 +16,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -70,6 +70,9 @@ class AdminAccountViewModel(private val sessions: SessionManager) : ViewModel() 
  */
 @Composable
 fun AdminAccountScreen(session: Session?, onSignOut: () -> Unit, modifier: Modifier = Modifier) {
+    var confirmSignOut by remember { mutableStateOf(false) }
+    if (confirmSignOut) com.example.mobileapplication.ui.shared.SignOutDialog(
+        onConfirm = { confirmSignOut = false; onSignOut() }, onDismiss = { confirmSignOut = false })
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -103,19 +106,15 @@ fun AdminAccountScreen(session: Session?, onSignOut: () -> Unit, modifier: Modif
                         modifier = Modifier.padding(Dimens.ScreenPadding)
                     ) {
                         Text(
-                            stringResource(R.string.profile_account_heading),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
                             text = session?.email?.let {
                                 stringResource(R.string.profile_signed_in_as, it, stringResource(R.string.profile_role_admin))
                             }.orEmpty(),
                             style = MaterialTheme.typography.bodyLarge
                         )
+                        Text(stringResource(R.string.admin_account_notice), style = MaterialTheme.typography.bodySmall)
                         SecondaryButton(
                             text = stringResource(R.string.profile_sign_out),
-                            onClick = onSignOut,
+                            onClick = { confirmSignOut = true },
                             icon = Icons.AutoMirrored.Filled.Logout
                         )
                     }

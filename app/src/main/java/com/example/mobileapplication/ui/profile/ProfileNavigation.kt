@@ -34,7 +34,8 @@ object ProfileRoutes {
 fun NavGraphBuilder.profileGraph(
     navController: NavHostController,
     onRentReminder: () -> Unit,
-    onPermitReminder: () -> Unit
+    onPermitReminder: () -> Unit,
+    onGuestSignIn: () -> Unit = {}
 ) {
     navigation(startDestination = ProfileRoutes.VIEW, route = PROFILE_GRAPH_ROUTE) {
 
@@ -50,7 +51,7 @@ fun NavGraphBuilder.profileGraph(
                 onClearRequested = viewModel::onClearRequested,
                 onClearDismissed = viewModel::onClearDismissed,
                 onClearConfirmed = viewModel::onClearConfirmed,
-                onSignOut = viewModel::signOut,
+                onSignOut = if (state.session?.role == com.example.mobileapplication.data.model.Role.GUEST) onGuestSignIn else viewModel::signOut,
                 onRentReminder = onRentReminder,
                 onPermitReminder = onPermitReminder,
                 onMessageShown = viewModel::onMessageShown

@@ -13,7 +13,7 @@ const val LOGIN_ROUTE = "login"
  * Adds the Login screen. It never navigates itself: the app shell moves to Home
  * when the saved session changes, so Login is never left on the back stack.
  */
-fun NavGraphBuilder.loginScreen() {
+fun NavGraphBuilder.loginScreen(onGuestReturn: (() -> Unit)? = null) {
     composable(LOGIN_ROUTE) {
         val viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory)
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -23,7 +23,7 @@ fun NavGraphBuilder.loginScreen() {
             onPasswordChanged = viewModel::onPasswordChanged,
             onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
             onSignIn = viewModel::onSignIn,
-            onContinueAsGuest = viewModel::onContinueAsGuest
+            onContinueAsGuest = onGuestReturn ?: viewModel::onContinueAsGuest
         )
     }
 }
