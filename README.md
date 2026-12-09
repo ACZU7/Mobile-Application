@@ -1,45 +1,106 @@
 # Bristol City Companion
 
-Native Android pilot for UFCF7H-15-3 Mobile Applications, UWE Bristol. Built with Kotlin, Jetpack Compose, Material 3 and feature-based MVVM.
+Native Android pilot app for Bristol City Council, built for UFCF7H-15-3 Mobile Applications at UWE Bristol by **Group 7: Mohammad AlAbwah and Omar Abdelatty**. It brings three council service areas into one app (Parking, Streets and travel, and Housing) with a separate staff area for council officers.
 
-## Services
+Built with Kotlin, Jetpack Compose, Material 3 and feature-based MVVM.
 
-- **Parking:** Bristol City Council car park locations, search and filters, OpenStreetMap pins, postcode/device-distance sorting and external directions. Live availability and tariffs are not supplied.
-- **Permit zones:** Council boundaries and selected-zone details, approximate postcode checks, official rules links, locally saved permits and expiry reminders.
-- **Streets:** local issue reports with up to three private photos, address search, an adjustable map pin, validation and status tracking.
-- **Housing:** local repair requests with optional photos, progress tracking, sample rent history and reminders.
-- **Vehicle details:** real DVLA lookup through a separately configured backend, plus the official Clean Air Zone checker. Vehicle details do not determine charge liability.
-- **Home and Profile:** service navigation, local profile details, saved postcode/registration and resident/guest access controls.
-- **Staff:** separate Reports, Repairs, Analytics and Account tabs. Status changes are saved locally and reflected in resident views. Staff cannot edit Council parking records.
+## Guide for markers
 
-Council parking and permit feeds, Postcodes.io, map tiles and address lookup require internet for fresh results. Reports, repairs, rent, sign-in and personal permit records remain local demonstrations; the app does not submit Council reports, take payment or access tenancy accounts.
+### 1. Run the app
 
-## Build and run
+1. Open the repository root in **Android Studio Quail 4 (2026.1.4) or newer**. The project uses Android Gradle Plugin 9.4.1, which older versions cannot sync.
+2. Install Android SDK 36 if prompted, and let Gradle sync.
+3. Run the `app` configuration on an emulator (we used Medium Phone, API 36 and API 37).
 
-Open the root folder in Android Studio with Android SDK 36 and a JDK compatible with the checked-in Gradle configuration. Sync and run the app module. Minimum Android API: 26; target/compile API: 36.
+Minimum Android version: 8.0 (API 26). Target and compile SDK: 36.
 
-```powershell
-.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
-```
+### 2. Sign in
 
-DVLA setup is documented in [vehicle-api/README.md](vehicle-api/README.md). Credentials belong on the backend and are excluded from Git. Fresh checkouts display an unavailable message until the optional backend is configured.
+| Role | Email | Password | What you see |
+|---|---|---|---|
+| Resident | resident@example.com | Resident-Demo-2026 | Home, Parking, Streets, Housing and Profile |
+| Staff | admin@example.com | Admin-Demo-2026 | Separate staff area: Reports, Repairs, Analytics and Account |
+| Guest | "Continue as guest" on the login screen | – | Public services; personal pages ask you to sign in |
 
-## Demo accounts
+These are fictional demo accounts stored on the device. Passwords are stored as salted PBKDF2 hashes.
 
-| Role | Email | Password |
+### 3. Things to try
+
+| Service | Where | What to try |
 |---|---|---|
-| Resident | resident@example.com | Resident-Demo-2026 |
-| Staff | admin@example.com | Admin-Demo-2026 |
+| Find parking | Parking → Find parking | Real Bristol City Council car parks: search, filter, sort by distance, open details, get directions |
+| Permit zones | Parking → Permit zones | Real council permit-zone boundaries; add your own permit and turn on the expiry reminder |
+| Report a street issue | Streets → Report a street issue | Take a photo, type an address and watch the map pin move, submit, then open My reports |
+| Clean Air Zone | Streets → Clean Air Zone | Enter a number plate; real DVLA details need the optional backend (see below), and the official checker is always offered |
+| Report a repair | Housing → Report a repair | Four steps: room, problem, up to three photos, appointment; then My repairs |
+| Rent account | Housing → Rent account | Balance and history; turn on the rent reminder |
+| Profile | Profile | Save a name, postcode and vehicle; Home, Parking, permits and the Clean Air Zone reuse them |
+| Two-way service | Sign in as staff | Change a report's or repair's status, then sign in as the resident to see it updated |
 
-Guest access is available from Login. These fictional accounts are local to the pilot. Passwords are stored as salted PBKDF2 hashes.
+### 4. Where the code is
 
-## Project documentation
+All app code is in `app/src/main/java/com/example/mobileapplication/`, grouped by feature.
 
-- [Ownership and implementation](docs/implementation-plan.md)
-- [Design specification](docs/design/ui-spec.md) and [design report](docs/design/Bristol-City-Companion-Design-Document.pdf)
-- [Technical decisions](docs/technical-decisions.md)
-- [Testing](docs/test-plan.md)
-- [Contributions and assistance](contributions.md)
-- [Assessment packaging](docs/submission/README.md)
+| Folder | What it contains | Built by |
+|---|---|---|
+| `ui/parking`, `ui/parking/permit`, `ui/maps` | Parking, permit zones, maps | Omar |
+| `ui/streetissues` | Street issue reporting, camera, address-to-pin | Omar |
+| `ui/dashboard` | Staff Reports (list and map) and Analytics | Omar |
+| `ui/housing` | Repair wizard, My repairs, rent account and reminder | Mohammad |
+| `ui/cleanairzone`, `domain/cleanairzone` | Clean Air Zone screen, plate validation, rules | Mohammad (DVLA lookup added by Omar) |
+| `ui/home`, `ui/profile` | Home and Profile | Mohammad |
+| `ui/auth`, `domain/auth` | Sign-in, password hashing, lockout, guest access | Mohammad |
+| `ui/admin` | Staff area shell and staff Repairs | Mohammad |
+| `ui/navigation`, `ui/shared`, `ui/theme` | Navigation, shared components, theme | Both |
+| `data/local` | Room database (repairs and street reports) | Both |
+| `data/remote` | Council car parks and permit zones, Postcodes.io, DVLA client | Omar |
+| `data/repository` | Repositories for every feature | Owner of each feature |
+| `vehicle-api/` | Small Node.js server that keeps the DVLA key out of the app | Omar |
 
-Room stores repairs and street reports; DataStore stores local profile, permit and session settings. CameraX, Coil, WorkManager and osmdroid support device features. Historical test evidence is dated and applies to the version tested.
+Each screen follows the same pattern: the composable shows state, the ViewModel handles events and holds state in a `StateFlow`, and the repository reads and writes Room, DataStore or a network service. Exact file-by-file authorship is in the contribution mini report and in [contributions.md](contributions.md).
+
+### 5. Tests
+
+| Kind | Location | How to run |
+|---|---|---|
+| Unit tests | `app/src/test/` | `./gradlew :app:testDebugUnitTest` |
+| Emulator (instrumented) tests | `app/src/androidTest/` | `./gradlew :app:connectedDebugAndroidTest` with an emulator running |
+| Vehicle server tests | `vehicle-api/server.test.mjs` | `node --test vehicle-api/server.test.mjs` |
+
+Latest results on the merged version (9 December 2026): 337 unit tests pass, 45 emulator cases pass, and 8 cases that need special set-up are reported as skipped. Details: [test plan](docs/test-plan.md) and [verification record](docs/evidence/github-finalization-2026-12-09/README.md). On Windows, use `gradlew.bat`.
+
+### 6. Documents
+
+| Document | Location |
+|---|---|
+| Requirements | [docs/requirements.md](docs/requirements.md) |
+| Design specification and mockups | [docs/design/ui-spec.md](docs/design/ui-spec.md), [docs/design/ui-mockups.png](docs/design/ui-mockups.png) |
+| Design report | [docs/design/Bristol-City-Companion-Design-Document.pdf](docs/design/Bristol-City-Companion-Design-Document.pdf) |
+| Technical decisions | [docs/technical-decisions.md](docs/technical-decisions.md) |
+| Ownership and scope | [docs/implementation-plan.md](docs/implementation-plan.md) |
+| First-time user review (48 issues and fixes) | [docs/first-time-user-review.md](docs/first-time-user-review.md) |
+| Meeting notes | [docs/meetings/](docs/meetings/) |
+| Screenshots and test evidence | [docs/evidence/](docs/evidence/), one folder per feature or check |
+| Contributions and AI assistance | [contributions.md](contributions.md) |
+
+The signed mini report and the video link are in the submitted zip, not in this public repository, because they contain student numbers.
+
+## Services and data
+
+- **Parking:** Bristol City Council car parks (council map service, layer 180) with search, filters, postcode or device-distance sorting and external directions. The council does not publish prices or live spaces, so these are shown as unknown.
+- **Permit zones:** council permit-zone boundaries (layer 204), approximate postcode checks through Postcodes.io, official rules links, and locally saved permits with expiry reminders.
+- **Streets:** local issue reports with up to three private photos, address search, an adjustable map pin, validation and status tracking.
+- **Housing:** local repair requests with up to three photos, progress tracking, sample rent history and reminders.
+- **Clean Air Zone:** real DVLA vehicle details through the optional backend, plus the official checker. Vehicle details do not decide a charge.
+- **Home and Profile:** service navigation, saved name, postcode and vehicle, and resident and guest access controls.
+- **Staff:** Reports, Repairs, Analytics and Account. Status changes are saved and shown in resident views. Staff cannot edit council parking records.
+
+Council data, Postcodes.io, map tiles and address lookup need internet; the last good council data is saved for offline use. Reports, repairs, rent, sign-in and personal permits are demonstrations stored on the device: nothing is sent to the council and no payments are taken.
+
+## Optional: real DVLA vehicle lookup
+
+The Clean Air Zone screen can show real vehicle details through the small server in `vehicle-api/`, which holds the DVLA key so it never goes into the app. Setup is in [vehicle-api/README.md](vehicle-api/README.md). Without it, the app says the lookup is unavailable and still offers the official checker.
+
+## Technology
+
+Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Preferences DataStore, WorkManager, CameraX, Coil and osmdroid (OpenStreetMap). Library versions are in [gradle/libs.versions.toml](gradle/libs.versions.toml).
