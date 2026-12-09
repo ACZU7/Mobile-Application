@@ -18,6 +18,8 @@ Council parking and permit feeds, Postcodes.io, map tiles and address lookup req
 
 Open the root folder in Android Studio with Android SDK 36 and a JDK compatible with the checked-in Gradle configuration. Sync and run the app module. Minimum Android API: 26; target/compile API: 36.
 
+Build toolchain: Android Gradle Plugin 9.0.1 and Gradle 9.1.0, with built-in Kotlin and Compose compiler plugin 2.2.10. Use Android Studio Otter 3 Feature Drop (2025.2.3), Panda 1 (2025.3.1), or another release whose compatibility table includes AGP 9.0. The Gradle wrapper selects the project Gradle version; no global Gradle installation is required. JDK 17 is the AGP minimum; use a JDK supported by Gradle 9.1.0.
+
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
