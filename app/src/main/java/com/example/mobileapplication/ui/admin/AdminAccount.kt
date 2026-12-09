@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +30,8 @@ import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.model.Session
 import com.example.mobileapplication.data.repository.AuthRepository
 import com.example.mobileapplication.data.repository.SessionManager
-import com.example.mobileapplication.ui.shared.SecondaryButton
+import com.example.mobileapplication.ui.shared.DemoNotice
+import com.example.mobileapplication.ui.shared.SignOutButton
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
@@ -65,8 +64,8 @@ class AdminAccountViewModel(private val sessions: SessionManager) : ViewModel() 
 }
 
 /**
- * The admin Account tab: "Signed in as <email> (Admin)"
- * and Sign out.
+ * The admin Account tab: "Signed in as <email> (Admin)", Sign out (which asks first),
+ * and a notice that the staff area is a demo on this device only.
  */
 @Composable
 fun AdminAccountScreen(session: Session?, onSignOut: () -> Unit, modifier: Modifier = Modifier) {
@@ -103,22 +102,17 @@ fun AdminAccountScreen(session: Session?, onSignOut: () -> Unit, modifier: Modif
                         modifier = Modifier.padding(Dimens.ScreenPadding)
                     ) {
                         Text(
-                            stringResource(R.string.profile_account_heading),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
                             text = session?.email?.let {
                                 stringResource(R.string.profile_signed_in_as, it, stringResource(R.string.profile_role_admin))
                             }.orEmpty(),
                             style = MaterialTheme.typography.bodyLarge
                         )
-                        SecondaryButton(
-                            text = stringResource(R.string.profile_sign_out),
-                            onClick = onSignOut,
-                            icon = Icons.AutoMirrored.Filled.Logout
-                        )
+                        SignOutButton(onSignOut)
                     }
+                }
+                // What the staff area is (and isn't), as on the other demo screens.
+                DemoNotice {
+                    Text(stringResource(R.string.admin_account_notice), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
