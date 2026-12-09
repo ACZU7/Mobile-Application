@@ -2,7 +2,7 @@
 
 ## Test approach
 
-Latest Omar handover: [25 November final verification](evidence/finalization/README.md). This adds Home/Profile/Staff, persisted report status changes, parking sample management and the main-thread gallery-return fix. It supersedes the earlier Home-placeholder and unrefreshed-gallery gaps for this branch. Human review, signatures and video remain open. The Housing-photo gap was closed on 2 December 2026 (see below).
+Latest combined-source verification: [9 December profile consistency](evidence/profile-consistency-2026-12-09/README.md). All 345 unit tests passed; debug/release and test assemblies and lint passed. The full emulator run passed 47 cases, skipped eight fixture-dependent cases and had no failures. These results supersede earlier totals. Dated sections below describe their tested versions; obsolete sample-parking editing and prototype-only geography are historical features.
 
 Test every acceptance criterion manually on the primary emulator. Repeat key tests on a second Android screen size and, if available, a physical Android device. Keep screenshots or short screen recordings as evidence.
 
@@ -195,3 +195,8 @@ The current result index is [template-alignment](evidence/template-alignment/REA
 ## Integrated publication verification - 9 December 2026
 
 The current combined-version results are recorded in [integration verification](evidence/github-finalization-2026-12-09/README.md): 337 JVM tests pass, debug/release builds pass, lint has no errors, and 45 applicable distinct emulator cases pass across the full and targeted runs. Eight special-fixture cases remain skipped. These results supersede the earlier local-only checkpoint for the publication branch.
+
+
+## Profile consistency verification - 9 December 2026
+
+[Latest verification](evidence/profile-consistency-2026-12-09/README.md) covers shared registration between Profile, permits and CAZ; postcode changes in Parking and permit zones; activity recreation; cleared details; guest access; and failed-save retry. The complete emulator run discovered 55 cases: 47 passed and eight were skipped. Source is included in main through PR #14. Hosted CI was unavailable because of the account billing lock; these results are local.

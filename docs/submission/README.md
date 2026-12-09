@@ -4,15 +4,15 @@ The supplied coursework brief requires an individual ZIP named `MACoursework_Gro
 
 ## Current files
 
-- `Bristol-City-Companion-Design-Document.pdf`: the template-aligned design with source-checked research, 24 wireframes, supported original/refined composites and current implementation boundaries. The previous PDF is preserved privately.
+- `Bristol-City-Companion-Design-Document.pdf`: the template-aligned design with source-checked research, 24 wireframes, supported original/refined composites and current implementation boundaries. The editable Word source is retained locally.
 - `Contribution_Mini_Report.docx`: current contribution/environment record, unsigned until both students agree. Student identifiers remain in ignored local settings and generated documents; missing identifiers await confirmation.
-- `../evidence/template-alignment/README.md`: actual final checks, commands and retained device evidence.
+- `../evidence/profile-consistency-2026-12-09/README.md`: latest combined-source checks and limitations.
 
 The final contribution allocation and AI assistance are recorded in [contributions.md](../../contributions.md). Current application behaviour is summarised in the root README. Identified documents and submission archives remain local.
 
 ## Package
 
-Regenerate the unsigned mini report with `node tools/build-mini-report.cjs`. Its local student number is read from ignored `.tooling/submission-details.json`; signatures and contribution agreement are completed by the students.
+Edit the existing local `Contribution_Mini_Report.docx` directly and export its PDF after reviewing the changes. The obsolete generator has been removed so it cannot overwrite the current report. Complete the Group ID, student details and signatures before submission.
 
 Create an incomplete review package with (use a new label to preserve earlier archives):
 
@@ -32,7 +32,7 @@ Each student uploads individually. An APK alone does not replace the Android Stu
 
 ## Remaining human inputs
 
-Confirm Group ID and Mohammad's number; both review the final attribution and AI acknowledgement, understand the code and sign the report; record the spoken group video and check its runtime/access. The assessment branch and PR are updated separately; human peer approval, a merge to main and coursework submission remain distinct.
+Confirm Group ID and Mohammad's number; both review the final attribution and AI acknowledgement, understand the code and sign the report; record the spoken group video and check its runtime/access. PR #14 is merged into main. Student agreement, signatures, video recording and coursework submission remain separate steps.
 
 ## Design source
 

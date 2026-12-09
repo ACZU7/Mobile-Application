@@ -1,9 +1,10 @@
-# Meeting notes
+# Meeting records
 
-Keep one short Markdown note for each group meeting. Use the date-first naming convention:
+Dated records preserve the decisions made at each stage of the project:
 
-`YYYY-MM-DD-meeting-XX.md`
+- [21 October](2026-10-21-meeting-01.md)
+- [26 October](2026-10-26-meeting-02.md)
+- [4 November](2026-11-04-meeting-03.md)
+- [26 November](2026-11-26-meeting-04.md)
 
-Each note should record attendees, decisions, actions, due dates and risks. Update `../../contributions.md` after completing work so meeting decisions can be traced to commits and evidence.
-
-Use [meeting-template.md](meeting-template.md) as the starting point for each new note.
+Current scope and responsibilities are recorded in [the implementation plan](../implementation-plan.md) and [contributions](../../contributions.md). Later implementation decisions supersede historical plans.
