@@ -148,6 +148,8 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
     val showNavigation = currentDestination != null && currentDestination.route !in fullScreenRoutes && !isLogin
     // Admins get the admin section's tabs; everyone else gets the resident tabs.
     val tabs: List<BottomTab> = if (role == Role.ADMIN) AdminDestination.entries else AppDestination.bottomNavigation
+    // Clean Air Zone highlights Parking, unless it was opened from the Streets menu.
+    val cazFromStreets = isCleanAirZone(currentDestination) && navController.isOnBackStack(AppDestination.Streets.route)
     val configuration = LocalConfiguration.current
     val useRail = AdaptiveLayout.usesNavigationRail(configuration.screenWidthDp, configuration.screenHeightDp)
     val compactLabels = AdaptiveLayout.usesCompactTabLabels(configuration.screenWidthDp, tabs.size)
@@ -167,7 +169,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                     val label = stringResource(destination.labelRes)
                     NavigationBarItem(
                         // isSelected also matches nested graphs, so a tab stays selected on every screen inside it.
-                        selected = destination.isSelected(currentDestination),
+                        selected = isTabHighlighted(destination, currentDestination, cazFromStreets),
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -175,7 +177,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
-                        onClick = { navController.onTabTapped(destination, currentDestination) },
+                        onClick = { navController.onTabTapped(destination, isTabHighlighted(destination, currentDestination, cazFromStreets)) },
                         // The label below already names the tab, so the icon has no description of its own.
                         icon = { Icon(destination.icon, contentDescription = null) },
                         label = { TabLabel(label, compact = compactLabels) }
@@ -209,7 +211,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                 Spacer(Modifier.weight(1f))
                 tabs.forEach { destination ->
                     NavigationRailItem(
-                        selected = destination.isSelected(currentDestination),
+                        selected = isTabHighlighted(destination, currentDestination, cazFromStreets),
                         colors = NavigationRailItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -217,7 +219,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
-                        onClick = { navController.onTabTapped(destination, currentDestination) },
+                        onClick = { navController.onTabTapped(destination, isTabHighlighted(destination, currentDestination, cazFromStreets)) },
                         icon = { Icon(destination.icon, contentDescription = null) },
                         label = { TabLabel(stringResource(destination.labelRes), compact = false) }
                     )
@@ -381,14 +383,14 @@ private fun NavHostController.switchToTab(tab: BottomTab) {
  * Handles a tap in the bottom bar. A tap on the tab that is already open goes back to
  * its first screen, the menu; any other tap switches to that tab.
  */
-private fun NavHostController.onTabTapped(tab: BottomTab, current: NavDestination?) {
+private fun NavHostController.onTabTapped(tab: BottomTab, highlighted: Boolean) {
     val menu = when (tab) {
         AppDestination.Parking -> ParkingRoutes.MENU
         AppDestination.Streets -> StreetRoutes.MENU
         AppDestination.Housing -> HousingRoutes.HOME
         else -> null
     }
-    if (menu == null || !tab.isSelected(current)) return switchToTab(tab)
+    if (menu == null || !highlighted) return switchToTab(tab)
     if (!popBackStack(menu, inclusive = false)) {
         // Opened straight from Home or Profile, so the menu isn't underneath.
         navigate(tab.route) {
@@ -449,7 +451,7 @@ private fun NavHostController.openService(service: HomeService) {
     when (service) {
         HomeService.FIND_PARKING -> openInTab(AppDestination.Parking, ParkingRoutes.MENU, ParkingRoutes.LIST)
         HomeService.PERMIT_ZONES -> openInTab(AppDestination.Parking, ParkingRoutes.MENU, ParkingRoutes.PERMIT)
-        // Streets is highlighted on Clean Air Zone; Back still returns to Home.
+        // Parking is highlighted on Clean Air Zone (see cleanAirZoneTab); Back still returns to Home.
         HomeService.CLEAN_AIR_ZONE -> openFromHome(CLEAN_AIR_ZONE_GRAPH_ROUTE)
         HomeService.REPORT_ISSUE -> openInTab(AppDestination.Streets, StreetRoutes.MENU, StreetRoutes.FORM)
         HomeService.REPORT_REPAIR -> openInTab(AppDestination.Housing, HousingRoutes.HOME, HousingRoutes.FORM)

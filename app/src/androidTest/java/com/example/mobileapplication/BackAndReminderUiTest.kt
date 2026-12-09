@@ -79,7 +79,11 @@ class BackAndReminderUiTest {
         waitFor("Find parking")
         tap("Clean Air Zone")
         waitFor("Check vehicle")
-        assertTab("Streets")
+        // The tile is under Parking on Home, so Parking is highlighted, and tapping it opens its menu.
+        assertTab("Parking")
+        tab("Parking")
+        waitFor("What would you like to do?")
+        assertTab("Parking")
         tab("Streets")
         waitFor("My reports")
     }
