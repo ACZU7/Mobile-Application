@@ -59,7 +59,8 @@ fun ParkingListScreen(
     onDismissLocationMessage: () -> Unit,
     onOpenPermitZones: () -> Unit,
     onCarParkSelected: (String) -> Unit,
-    onSearchChanged: (String) -> Unit = {}
+    onSearchChanged: (String) -> Unit = {},
+    onRefresh: () -> Unit = {}
 ) {
     val locatingDescription = stringResource(R.string.parking_location_finding)
     val focusManager = LocalFocusManager.current
@@ -114,6 +115,14 @@ fun ParkingListScreen(
                     ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes)) { onFinderFilterSelected(filter) }
                 }
             }
+            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) {
+                Text(
+                    stringResource(feedNotice(state.feedStatus)), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Dimens.GroupSpacing, vertical = 4.dp)
+                )
+            }
+
         }
         val locating = state.locationStatus == LocationStatus.LOCATING
         FloatingActionButton(
@@ -131,7 +140,7 @@ fun ParkingListScreen(
                 Icon(Icons.Default.Navigation, contentDescription = stringResource(R.string.parking_location_action))
             }
         }
-        ParkingResultsSheet(state, onClearFilters, onCarParkSelected, onOpenPermitZones, Modifier.align(if (compact) Alignment.BottomEnd else Alignment.BottomCenter).fillMaxWidth(panelWidth).height(sheetHeight))
+        ParkingResultsSheet(state, onClearFilters, onCarParkSelected, onOpenPermitZones, onRefresh, Modifier.align(if (compact) Alignment.BottomEnd else Alignment.BottomCenter).fillMaxWidth(panelWidth).height(sheetHeight))
     }
     }
     if (state.filtersVisible) {
@@ -187,7 +196,7 @@ private fun ParkingFilterChip(selected: Boolean, label: String, onClick: () -> U
 @Composable
 private fun ParkingResultsSheet(
     state: ParkingUiState, onClearFilters: () -> Unit, onCarParkSelected: (String) -> Unit,
-    onOpenPermitZones: () -> Unit, modifier: Modifier
+    onOpenPermitZones: () -> Unit, onRefresh: () -> Unit, modifier: Modifier
 ) {
     Surface(modifier = modifier, shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -195,7 +204,7 @@ private fun ParkingResultsSheet(
             Box(Modifier.size(width = 32.dp, height = 3.dp).background(MaterialTheme.colorScheme.outlineVariant, CircleShape))
             Column(Modifier.widthIn(max = Dimens.MaxContentWidth).fillMaxWidth().padding(horizontal = Dimens.ScreenPadding)) {
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.parking_nearest), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).semantics { heading() })
+                    Text(stringResource(if (state.userLocation == null) R.string.parking_heading else R.string.parking_nearest), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).semantics { heading() })
                     TextButton(onClick = onOpenPermitZones, contentPadding = PaddingValues(horizontal = Dimens.GroupSpacing)) {
                         Icon(Icons.Default.Badge, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -207,7 +216,19 @@ private fun ParkingResultsSheet(
                 } else {
                     R.string.parking_sheet_sample_notice
                 }
-                Text(stringResource(sheetNotice), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 4.dp))
+                if (state.feedStatus != com.example.mobileapplication.data.repository.FeedStatus.SAMPLE) {
+                    TextButton(onClick = onRefresh, enabled = state.feedStatus != com.example.mobileapplication.data.repository.FeedStatus.LOADING) { Text(stringResource(R.string.parking_live_refresh)) }
+                }
+                Text(stringResource(if (state.feedStatus == com.example.mobileapplication.data.repository.FeedStatus.SAMPLE) sheetNotice else feedNotice(state.feedStatus)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 4.dp))
+                val postcodeNotice = when {
+                    state.usingPostcode -> stringResource(R.string.parking_near_postcode, state.savedPostcode.orEmpty())
+                    state.postcodeStatus == PostcodeStatus.LOADING -> stringResource(R.string.parking_postcode_loading)
+                    state.postcodeStatus == PostcodeStatus.UNAVAILABLE -> stringResource(R.string.parking_postcode_unavailable)
+                    state.userLocation != null -> stringResource(R.string.parking_near_device)
+                    else -> stringResource(R.string.parking_add_postcode)
+                }
+                Text(postcodeNotice, style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Keyed rows keep the old first row in view when the order changes, which would hide the
                 // nearest results above it. Scroll to the top once per new sort, not on every return to this screen.
                 val listState = rememberLazyListState()
@@ -223,11 +244,15 @@ private fun ParkingResultsSheet(
                         item {
                             Text(stringResource(R.string.parking_empty_title), style = MaterialTheme.typography.titleSmall)
                             Text(stringResource(R.string.parking_empty_message), style = MaterialTheme.typography.bodySmall)
+                            if (state.feedStatus != com.example.mobileapplication.data.repository.FeedStatus.SAMPLE &&
+                                (state.finderFilter == ParkingFinderFilter.PARK_AND_RIDE || state.finderFilter == ParkingFinderFilter.EV_CHARGING)) {
+                                Text(stringResource(R.string.parking_live_coverage), style = MaterialTheme.typography.bodySmall)
+                            }
                             SecondaryButton(stringResource(R.string.parking_clear_filters), onClearFilters)
                         }
                     }
                     items(state.filteredCarParks, key = { it.id }) { carPark ->
-                        ParkingResultRow(carPark, state.distanceMiles(carPark)) { onCarParkSelected(carPark.id) }
+                        ParkingResultRow(carPark, state.distanceMiles(carPark), state.userLocation != null) { onCarParkSelected(carPark.id) }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
@@ -237,18 +262,33 @@ private fun ParkingResultsSheet(
 }
 
 @Composable
-private fun ParkingResultRow(carPark: CarPark, distanceMiles: Double, onClick: () -> Unit) {
+private fun ParkingResultRow(carPark: CarPark, distanceMiles: Double, hasLocation: Boolean, onClick: () -> Unit) {
     Surface(onClick = onClick, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(vertical = Dimens.GroupSpacing), horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing), verticalAlignment = Alignment.CenterVertically) {
             Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.extendedColors.chipNeutral, modifier = Modifier.size(48.dp)) {
                 Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.LocalParking, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
             }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(carPark.nameRes), style = MaterialTheme.typography.labelLarge)
-                Text(stringResource(R.string.parking_row_summary, distanceMiles, carPark.sampleSpaces), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(carPark.realName ?: stringResource(carPark.nameRes), style = MaterialTheme.typography.labelLarge)
+                Text(if (carPark.isReal && !hasLocation) stringResource(R.string.parking_live_distance_unknown) else if (carPark.isReal) stringResource(R.string.parking_live_row, distanceMiles) else stringResource(R.string.parking_row_summary, distanceMiles, carPark.sampleSpaces), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(stringResource(R.string.parking_row_price, carPark.sampleHourlyPrice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (carPark.isReal) stringResource(R.string.parking_live_tariff_short) else stringResource(R.string.parking_row_price, carPark.sampleHourlyPrice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }
     }
+}
+
+@Composable
+internal fun ParkingSampleNotice() {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.extendedColors.surfaceTint) {
+        Text(stringResource(R.string.parking_sample_notice), modifier = Modifier.padding(Dimens.CardSpacing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+internal fun feedNotice(status: com.example.mobileapplication.data.repository.FeedStatus): Int = when (status) {
+    com.example.mobileapplication.data.repository.FeedStatus.SAMPLE -> R.string.parking_static_map_notice
+    com.example.mobileapplication.data.repository.FeedStatus.LOADING -> R.string.parking_live_loading
+    com.example.mobileapplication.data.repository.FeedStatus.ONLINE -> R.string.parking_live_notice
+    com.example.mobileapplication.data.repository.FeedStatus.CACHED -> R.string.parking_live_cached
+    com.example.mobileapplication.data.repository.FeedStatus.ERROR -> R.string.parking_live_error
 }

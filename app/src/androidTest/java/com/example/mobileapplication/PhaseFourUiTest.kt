@@ -44,10 +44,14 @@ class PhaseFourUiTest {
 
     @Test fun parkingFiltersDetailsAndPermitRemainReachable() {
         tab("Parking"); tap("Find parking")
-        ui.onNodeWithText("Nearest car parks").assertExists()
+        ui.onNodeWithText("Search car parks or addresses").assertExists()
         ui.onNodeWithText("EV charging").reveal().performClick()
         screenshot("01-parking-ev")
-        ui.onAllNodes(hasText("Court", substring = true) and hasClickAction()).onFirst().reveal().performClick()
+        ui.onNode(hasText("All") and isSelectable()).performClick()
+        ui.onNodeWithText("Search car parks or addresses").performTextInput("Trenchard")
+        ui.onNodeWithText("Search car parks or addresses").performImeAction()
+        ui.waitUntil(45_000) { ui.onAllNodesWithText("Trenchard Street").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Trenchard Street").performScrollTo().performClick()
         screenshot("01b-parking-details-transition")
         ui.onNodeWithText("Parking details").assertIsDisplayed()
         ui.onNodeWithText("Directions").reveal().performClick()

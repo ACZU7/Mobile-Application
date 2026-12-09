@@ -6,14 +6,13 @@ The supplied coursework brief requires an individual ZIP named `MACoursework_Gro
 
 - `Bristol-City-Companion-Design-Document.pdf`: the template-aligned design with source-checked research, 24 wireframes, supported original/refined composites and current implementation boundaries. The previous PDF is preserved privately.
 - `Contribution_Mini_Report.docx`: current contribution/environment record, unsigned until both students agree. Student identifiers remain in ignored local settings and generated documents; missing identifiers await confirmation.
-- `omar-walkthrough.md`: current 7:40 group rehearsal guide, including individual code explanations and limitations.
 - `../evidence/template-alignment/README.md`: actual final checks, commands and retained device evidence.
 
-Home/Profile, local resident/guest/admin sign-in and separate staff navigation are implemented. Omar's original work covers Parking, Streets and staff report/parking management; Mohammad's includes Home, Profile, Housing, CAZ, authentication and repair administration. The newer three-photo/schema-v3 and bridge-icon changes from Mohammad are integrated. Parking search, Street coordinates, private-photo hardening and integration are separately acknowledged as Codex-assisted work requested by Omar, for both students to review and understand. Historical placeholder descriptions in earlier evidence are superseded by the current source and mini report.
+The final contribution allocation and AI assistance are recorded in [contributions.md](../../contributions.md). Current application behaviour is summarised in the root README. Identified documents and submission archives remain local.
 
 ## Package
 
-Regenerate the unsigned mini report with `node tools/build-mini-report.cjs`. Its local student number is read from ignored `.tooling/submission-details.json`; never fabricate signatures or contribution agreement.
+Regenerate the unsigned mini report with `node tools/build-mini-report.cjs`. Its local student number is read from ignored `.tooling/submission-details.json`; signatures and contribution agreement are completed by the students.
 
 Create an incomplete review package with (use a new label to preserve earlier archives):
 

@@ -73,4 +73,14 @@
     <string name="street_discard_text">Your answers and photos will be lost.</string>
     <string name="street_discard">Discard</string>
     <string name="street_keep">Keep editing</string>
+
+<string name="street_location">Fictional sample location</string>
+<string name="street_demo">Fictional demonstration data. Reports, statuses and photos are saved only on this device.</string>
+<string name="street_disclaimer">Prototype report only - this has not been submitted to Bristol City Council.</string>
+<string name="street_address_query">Bristol street address or postcode</string>
+<string name="street_find_address">Find address on map</string>
+<string name="street_address_searching">Looking up address...</string>
+<string name="street_address_privacy">Search uses your device geocoding service and may send this address to its provider. A postcode gives an approximate location. Check the pin before saving.</string>
+<string name="street_address_found">Map pin updated. Check the address and position before submitting.</string>
+<string name="street_address_failed">Address lookup unavailable. Use your current location or keep the existing pin.</string>
 </resources>

@@ -191,3 +191,7 @@ Omar Abdelatty, branch `feature/parking-directions-location` (PR #5). Tested by 
 ## Template-aligned integration - 2 December 2026
 
 The current result index is [template-alignment](evidence/template-alignment/README.md). It supersedes older single-photo/schema-v2 descriptions. New checks cover name/address parking search combined with filters, three repair attachments/removal, migration of old repair photos to schema v3, private import/failure recovery and accessible loading/error previews. Report/template structure and every final document page are also checked. Counts below earlier dated checkpoints are historical, not the latest total.
+
+## Integrated publication verification - 9 December 2026
+
+The current combined-version results are recorded in [integration verification](evidence/github-finalization-2026-12-09/README.md): 337 JVM tests pass, debug/release builds pass, lint has no errors, and 45 applicable distinct emulator cases pass across the full and targeted runs. Eight special-fixture cases remain skipped. These results supersede the earlier local-only checkpoint for the publication branch.

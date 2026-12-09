@@ -560,7 +560,7 @@ for number,title,url in sorted(REFERENCES,key=lambda r:r[1].lower()):
     for run in p.runs:run.font.size=Pt(9)
 heading('Project evidence and assistance')
 para('The supplied Design Report Template is preserved unchanged. This report retains its basic structure and uses its permission to refresh styling. Every illustrated action was checked against the integrated source. The earlier composite board is an internal visual reference; unsupported concepts are not included as submitted mock-ups. New diagrams are dated post-implementation refinements. Verification is recorded in docs/evidence/template-alignment/README.md.')
-para('OpenAI Codex assisted with this revision, source verification, diagram generation and checking consistency with the implementation. The students remain responsible for reviewing the document, understanding the code and confirming attribution. No interviews, signatures, peer approval or pre-development dates have been fabricated. The separate mini report records individual contributions and its required sign-off.')
+para('OpenAI Codex assisted with source verification, diagram preparation, implementation consistency checks and document editing. Individual contributions and AI assistance are recorded in the contribution report.')
 
 doc.core_properties.title='Bristol City Companion - Mobile App Design'
 doc.core_properties.subject='UFCF7H-15-3 coursework design revision'

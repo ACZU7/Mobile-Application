@@ -37,6 +37,8 @@ fun ParkingDetailsScreen(
                     .verticalScroll(rememberScrollState()).padding(Dimens.ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)
             ) {
+                Text(stringResource(feedNotice(state.feedStatus)), style = MaterialTheme.typography.bodySmall)
+
                 val carPark = state.selectedCarPark
                 if (carPark == null) {
                     Text(stringResource(R.string.parking_missing_selection))
@@ -51,18 +53,18 @@ fun ParkingDetailsScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            stringResource(carPark.nameRes),
+                            carPark.realName ?: stringResource(carPark.nameRes),
                             style = MaterialTheme.typography.headlineSmall,
                             modifier = Modifier.padding(Dimens.ScreenPadding)
                         )
                     }
                     ParkingDetail(R.string.parking_filter_type, carPark.typeLabelRes)
                     ParkingDetail(R.string.parking_filter_area, carPark.area.labelRes)
-                    ParkingDetail(R.string.parking_address, carPark.addressRes)
-                    ParkingDetail(R.string.parking_opening, carPark.openingInformationRes)
-                    ParkingDetailText(R.string.parking_price, stringResource(R.string.parking_details_sample_price, carPark.sampleHourlyPrice))
-                    ParkingDetailText(R.string.parking_spaces, stringResource(R.string.parking_details_sample_spaces, carPark.sampleSpaces))
-                    Text(stringResource(R.string.parking_sample_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ParkingDetailText(R.string.parking_address_label, carPark.realAddress ?: stringResource(carPark.addressRes))
+                    ParkingDetailText(R.string.parking_opening_label, carPark.realOpeningHours ?: stringResource(carPark.openingInformationRes))
+                    ParkingDetailText(R.string.parking_price_label, if (carPark.isReal) stringResource(R.string.parking_live_tariff) else stringResource(R.string.parking_details_sample_price, carPark.sampleHourlyPrice))
+                    ParkingDetailText(R.string.parking_spaces_label, if (carPark.isReal) carPark.capacity?.let { stringResource(R.string.parking_live_capacity, it) } ?: stringResource(R.string.parking_live_availability) else stringResource(R.string.parking_details_sample_spaces, carPark.sampleSpaces))
+
                     PrimaryButton(stringResource(R.string.parking_directions), onDirections)
                 }
             }
@@ -74,7 +76,7 @@ fun ParkingDetailsScreen(
             onDismissRequest = onDismissDirections,
             icon = { Icon(Icons.Default.Map, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             title = { Text(stringResource(R.string.parking_directions_confirm_title)) },
-            text = { Text(stringResource(R.string.parking_directions_confirm_message, stringResource(selected.nameRes))) },
+            text = { Text(stringResource(if (selected.isReal) R.string.parking_live_directions else R.string.parking_directions_confirm_message, selected.realName ?: stringResource(selected.nameRes))) },
             confirmButton = {
                 TextButton(onClick = onConfirmDirections) { Text(stringResource(R.string.parking_directions_open)) }
             },

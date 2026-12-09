@@ -115,6 +115,7 @@ fun EditProfileScreen(
                     placeholder = R.string.profile_placeholder_postcode,
                     icon = Icons.Filled.LocationOn,
                     error = form.postcodeError,
+                    supporting = R.string.profile_postcode_hint,
                     visualTransformation = UpperCaseVisualTransformation,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Characters,
@@ -139,12 +140,14 @@ fun EditProfileScreen(
                     ),
                     keyboardActions = KeyboardActions(onDone = { onSave() })
                 )
+                if (form.saveFailed) FieldError(stringResource(R.string.profile_message_save_failed))
                 PrimaryButton(
                     text = stringResource(R.string.profile_save),
                     onClick = onSave,
-                    modifier = Modifier.padding(top = Dimens.GroupSpacing)
+                    modifier = Modifier.padding(top = Dimens.GroupSpacing),
+                    enabled = !form.saving
                 )
-                SecondaryButton(text = stringResource(R.string.profile_cancel), onClick = onCancel)
+                SecondaryButton(text = stringResource(R.string.profile_cancel), onClick = onCancel, enabled = !form.saving)
             }
         }
     }

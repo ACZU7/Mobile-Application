@@ -164,12 +164,49 @@ fun CleanAirZoneScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.caz_demo_hint, demoRegistrations.joinToString(", ")),
+                    text = if (state.liveLookup) stringResource(R.string.caz_live_lookup_notice) else stringResource(R.string.caz_demo_hint, demoRegistrations.joinToString(", ")),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(Dimens.ScreenPadding))
-                PrimaryButton(text = stringResource(R.string.caz_check_button), onClick = check)
+                PrimaryButton(text = stringResource(if (state.loading) R.string.caz_live_loading else R.string.caz_check_button), onClick = onCheck, enabled = !state.loading)
+                state.lookupError?.let { error ->
+                    val message = when (error) {
+                        com.example.mobileapplication.data.remote.VehicleLookupError.NOT_CONFIGURED -> R.string.caz_live_not_configured
+                        com.example.mobileapplication.data.remote.VehicleLookupError.NOT_FOUND -> R.string.caz_live_not_found
+                        com.example.mobileapplication.data.remote.VehicleLookupError.RATE_LIMITED -> R.string.caz_live_rate_limited
+                        com.example.mobileapplication.data.remote.VehicleLookupError.UNAVAILABLE -> R.string.caz_live_unavailable
+                    }
+                    FieldError(message)
+                }
+                state.vehicleDetails?.let { details ->
+                    Spacer(Modifier.height(Dimens.CardSpacing))
+                    androidx.compose.material3.OutlinedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dimens.ScreenPadding)) {
+                            Text(stringResource(R.string.caz_live_details), style = MaterialTheme.typography.titleMedium)
+                            val unknown = stringResource(R.string.caz_live_unknown)
+                            listOf(
+                                R.string.caz_plate_label to details.registration,
+                                R.string.caz_details_make to details.make,
+                                R.string.caz_live_colour to details.colour,
+                                R.string.caz_live_fuel to details.fuel,
+                                R.string.caz_live_euro to details.euroStatus,
+                                R.string.caz_live_year to details.year,
+                                R.string.caz_live_tax to details.taxStatus,
+                                R.string.caz_live_mot to details.motStatus
+                            ).forEach { (label, value) ->
+                                Text(stringResource(R.string.caz_live_detail_row, stringResource(label), value ?: unknown), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                    Text(stringResource(R.string.caz_live_charge_unknown), style = MaterialTheme.typography.bodySmall)
+                }
+                if (state.liveLookup) {
+                    Spacer(Modifier.height(Dimens.CardSpacing))
+                    SecondaryButton(stringResource(R.string.caz_official_checker_button), onOpenOfficialChecker)
+                    state.officialCheckerFallbackUrl?.let { LinkFallbackMessage(it) }
+                }
+
                 state.result?.let {
                     Spacer(Modifier.height(Dimens.ScreenPadding))
                     CazResult(it)

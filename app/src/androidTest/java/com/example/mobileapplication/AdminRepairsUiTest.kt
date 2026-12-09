@@ -59,10 +59,10 @@ class AdminRepairsUiTest {
         try {
             waitFor("All statuses")
             ui.onNode(hasText("Reports") and isSelectable()).assertIsSelected()
-            listOf("Reports", "Repairs", "Parking", "Analytics", "Account").forEach {
+            listOf("Reports", "Repairs", "Analytics", "Account").forEach {
                 ui.onAllNodes(hasText(it) and isSelectable()).assertCountEquals(1)
             }
-            listOf("Home", "Streets", "Housing", "Profile").forEach {
+            listOf("Home", "Parking", "Streets", "Housing", "Profile").forEach {
                 ui.onAllNodes(hasText(it) and isSelectable()).assertCountEquals(0)
             }
 

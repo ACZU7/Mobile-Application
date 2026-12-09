@@ -55,11 +55,11 @@ class ParkingAndStreetsUiTest {
         tab("Parking")
         waitFor("What would you like to do?")
         tap("Find parking")
-        waitFor("Nearest car parks")
+        waitFor("Search car parks or addresses")
         tab("Parking")
         waitFor("What would you like to do?")
         tap("Permit zones")
-        waitFor("College Road is in Zone CM")
+        waitFor("Bristol permit zones")
         tab("Parking")
         waitFor("What would you like to do?")
 

@@ -102,7 +102,11 @@ class ExternalFlowUiTest {
         org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("externalFlows") == "true")
         ui.onNode(hasText("Parking") and isSelectable()).performClick()
         ui.onNodeWithText("Find parking").performClick()
-        ui.onAllNodes(hasText("Court", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
+        ui.onNode(hasText("All") and isSelectable()).performClick()
+        ui.onNodeWithText("Search car parks or addresses").performTextInput("Trenchard")
+        ui.onNodeWithText("Search car parks or addresses").performImeAction()
+        ui.waitUntil(45_000) { ui.onAllNodesWithText("Trenchard Street").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Trenchard Street").performScrollTo().performClick()
         ui.onNodeWithText("Directions").performScrollTo().performClick()
         ui.onNodeWithText("Open Maps").performClick()
         ui.waitUntil(15000) { val pkg = instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()

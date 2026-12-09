@@ -1,9 +1,13 @@
 package com.example.mobileapplication.ui.parking
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
+import com.example.mobileapplication.data.repository.DataStoreProfileRepository
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.runtime.Composable
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -67,7 +71,8 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             val appContext = LocalContext.current.applicationContext
             val viewModel: ParkingViewModel = viewModel(viewModelStoreOwner = graphEntry, factory = viewModelFactory {
                 initializer {
-                    ParkingViewModel(ParkingRepository.getInstance(appContext)) { park ->
+                    ParkingViewModel(ParkingRepository.getLiveInstance(appContext),
+                        savedPostcode = com.example.mobileapplication.data.repository.residentProfile(appContext).map { it.postcode }) { park ->
                         listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
                             appContext.getString(park.area.labelRes), appContext.getString(park.typeLabelRes)).joinToString(" ")
                     }
@@ -84,10 +89,16 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                 state = state,
                 onBack = { navController.popBackStack() },
                 onSearchChanged = viewModel::onSearchChanged,
+                onRefresh = viewModel::refresh,
+
                 onAreaSelected = viewModel::onAreaSelected,
                 onClearFilters = viewModel::clearFilters,
                 onFinderFilterSelected = viewModel::onFinderFilterSelected,
-                onMapPinSelected = viewModel::highlightCarPark,
+                onMapPinSelected = { id ->
+                    viewModel.highlightCarPark(id)
+                    viewModel.selectCarPark(id)
+                    navController.navigate(ParkingRoutes.DETAILS) { launchSingleTop = true }
+                },
                 onFiltersVisibleChanged = viewModel::setFiltersVisible,
                 onFindLocation = requestLocation,
                 onDismissLocationMessage = viewModel::dismissLocationMessage,
@@ -103,7 +114,8 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             val appContext = LocalContext.current.applicationContext
             val viewModel: ParkingViewModel = viewModel(viewModelStoreOwner = graphEntry, factory = viewModelFactory {
                 initializer {
-                    ParkingViewModel(ParkingRepository.getInstance(appContext)) { park ->
+                    ParkingViewModel(ParkingRepository.getLiveInstance(appContext),
+                        savedPostcode = com.example.mobileapplication.data.repository.residentProfile(appContext).map { it.postcode }) { park ->
                         listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
                             appContext.getString(park.area.labelRes), appContext.getString(park.typeLabelRes)).joinToString(" ")
                     }
@@ -112,7 +124,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val context = LocalContext.current
             val directionsLauncher = remember(context) { MapsDirectionsLauncher(context) }
-            val carParkName = state.selectedCarPark?.let { stringResource(it.nameRes) }.orEmpty()
+            val carParkName = state.selectedCarPark?.let { it.realName ?: stringResource(it.nameRes) }.orEmpty()
             ParkingDetailsScreen(
                 state = state,
                 onBack = { navController.popBackStack() },
@@ -131,11 +143,14 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             val context = LocalContext.current
             val viewModel = permitViewModel(entry)
             val session = sharedSessionViewModel()
+
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val enableReminder = rememberNotificationPermissionRequest(
                 onAllowed = viewModel::enableReminder,
                 onBlocked = viewModel::onNotificationsBlocked
             )
+            val locatePermit = rememberLocationRequest(viewModel::locating, viewModel::located,
+                viewModel::locationUnavailable, viewModel::locationUnavailable)
             PermitZoneScreen(
                 state = state,
                 onBack = { navController.popBackStack() },
@@ -144,9 +159,18 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                 onPermitSelected = viewModel::showPermitDetails,
                 onDismissDialog = viewModel::dismissDialog,
                 onOpenNotificationSettings = { openNotificationSettings(context) },
+                onRefreshZones = viewModel::refreshZones,
+                onLocate = locatePermit,
+                onSelectZone = viewModel::selectZone,
+                onOpenZone = {
+                    val uri = state.selectedZone?.officialUrl ?: "https://www.bristol.gov.uk/residents/parking/residents-parking-schemes-rps/residents-parking-scheme-areas"
+                    try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(uri))) }
+                    catch (_: android.content.ActivityNotFoundException) { android.widget.Toast.makeText(context, uri, android.widget.Toast.LENGTH_LONG).show() }
+                },
                 onEditPermit = { navController.navigate(ParkingRoutes.PERMIT_FORM) { launchSingleTop = true } },
                 showPermit = canSeePersonalData(session),
                 onSignIn = session::onGuestSignIn
+
             )
         }
         composable(ParkingRoutes.PERMIT_FORM) { entry ->
@@ -160,9 +184,13 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
                 PermitFormScreen(
                     permit = permit,
                     onSave = {
-                        viewModel.savePermit(it)
-                        navController.popBackStack(ParkingRoutes.PERMIT, inclusive = false)
+                        viewModel.savePermit(it) {
+                            navController.popBackStack(ParkingRoutes.PERMIT, inclusive = false)
+                        }
                     },
+                    savedVehicle = state.savedVehicle.orEmpty(),
+                    saving = state.savingPermit,
+                    saveFailed = state.permitSaveFailed,
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -175,6 +203,14 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
 private fun permitViewModel(owner: NavBackStackEntry): PermitViewModel {
     val context = LocalContext.current.applicationContext
     return viewModel(viewModelStoreOwner = owner, factory = viewModelFactory {
-        initializer { PermitViewModel(DataStorePermitStore(context), WorkManagerPermitReminderScheduler(context)) }
+        initializer { PermitViewModel(
+            com.example.mobileapplication.data.repository.ProfileLinkedPermitStore(
+                DataStorePermitStore(context), DataStoreProfileRepository(context),
+                com.example.mobileapplication.data.repository.residentProfile(context),
+                canSave = { com.example.mobileapplication.data.repository.AuthRepository.getInstance(context).session.first()?.role == com.example.mobileapplication.data.model.Role.RESIDENT }
+            ), WorkManagerPermitReminderScheduler(context),
+            loadZones = com.example.mobileapplication.data.remote.CouncilPermitZoneApi(context)::load,
+            savedPostcode = com.example.mobileapplication.data.repository.residentProfile(context).map { it.postcode },
+            savedVehicle = com.example.mobileapplication.data.repository.residentProfile(context).map { it.vehicleRegistration }) }
     })
 }

@@ -22,3 +22,12 @@ local.properties
 /docs/submission/*.pdf
 __pycache__/
 *.pyc
+
+# Local assistant instructions, template and publication artifacts
+/AGENTS.md
+/CLAUDE.md
+/Design Report Template.docx
+
+# Private rehearsal and assessment-preparation notes
+/docs/submission/omar-walkthrough.md
+/docs/submission/assessment-review.md

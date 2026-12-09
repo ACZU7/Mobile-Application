@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.filled.ReportProblem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,11 +25,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import com.example.mobileapplication.R
-import com.example.mobileapplication.data.repository.ParkingRepository
 import com.example.mobileapplication.data.repository.StreetReportRepository
 import com.example.mobileapplication.ui.dashboard.AnalyticsScreen
 import com.example.mobileapplication.ui.dashboard.DashboardViewModel
-import com.example.mobileapplication.ui.dashboard.ParkingAdminScreen
 import com.example.mobileapplication.ui.dashboard.ReportsScreen
 import com.example.mobileapplication.ui.dashboard.StaffFilters
 import com.example.mobileapplication.ui.navigation.ADMIN_GRAPH_ROUTE
@@ -50,8 +47,7 @@ object AdminRoutes {
     /** The route of the request with [reference]. */
     fun repair(reference: String) = "admin/repairs/$reference"
 
-    /** Sample car park editing. */
-    const val PARKING = "admin/parking"
+
 
     /** Report and repair counts. */
     const val ANALYTICS = "admin/analytics"
@@ -61,7 +57,7 @@ object AdminRoutes {
 }
 
 /**
- * The admin section's bottom tabs: Reports, Repairs, Parking, Analytics, Account.
+ * The admin section's bottom tabs: Reports, Repairs, Analytics, Account.
  * Admins see these instead of the resident tabs.
  */
 enum class AdminDestination(
@@ -71,7 +67,6 @@ enum class AdminDestination(
 ) : BottomTab {
     REPORTS(AdminRoutes.REPORTS, R.string.staff_reports, Icons.Default.ReportProblem),
     REPAIRS(AdminRoutes.REPAIRS, R.string.admin_repairs_tab, Icons.Default.Build),
-    PARKING(AdminRoutes.PARKING, R.string.staff_parking, Icons.Default.LocalParking),
     ANALYTICS(AdminRoutes.ANALYTICS, R.string.staff_analytics, Icons.Default.BarChart),
     ACCOUNT(AdminRoutes.ACCOUNT, R.string.admin_account_tab, Icons.Default.AccountCircle);
 
@@ -124,9 +119,6 @@ fun NavGraphBuilder.adminGraph(navController: NavHostController) {
                 onBack = dropUnlessResumed { navController.popBackStack() }
             )
         }
-        composable(AdminRoutes.PARKING) { entry ->
-            ParkingAdminScreen(dashboardViewModel(navController, entry))
-        }
         composable(AdminRoutes.ANALYTICS) { entry ->
             val repairs by repairAdminViewModel(navController, entry).uiState.collectAsStateWithLifecycle()
             AnalyticsScreen(
@@ -153,7 +145,7 @@ private fun adminGraphEntry(navController: NavHostController, entry: NavBackStac
 private fun dashboardViewModel(navController: NavHostController, entry: NavBackStackEntry): DashboardViewModel {
     val context = LocalContext.current.applicationContext
     return viewModel(viewModelStoreOwner = adminGraphEntry(navController, entry), factory = viewModelFactory {
-        initializer { DashboardViewModel(StreetReportRepository.getInstance(context), ParkingRepository.getInstance(context)) }
+        initializer { DashboardViewModel(StreetReportRepository.getInstance(context)) }
     })
 }
 

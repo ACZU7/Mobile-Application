@@ -43,7 +43,11 @@ data class CleanAirZoneState(
     val error: RegistrationError? = null,
     val result: CazCheckResult? = null,
     val officialCheckerFallbackUrl: String? = null,
-    val savedRegistration: String? = null
+    val savedRegistration: String? = null,
+    val liveLookup: Boolean = false,
+    val loading: Boolean = false,
+    val vehicleDetails: com.example.mobileapplication.data.remote.VehicleDetails? = null,
+    val lookupError: com.example.mobileapplication.data.remote.VehicleLookupError? = null
 )
 
 /**
@@ -59,10 +63,12 @@ data class CleanAirZoneState(
  */
 class CleanAirZoneViewModel(
     private val repository: SampleVehicleRepository = SampleVehicleRepository.shared,
-    savedVehicle: Flow<String?> = flowOf(null)
+    savedVehicle: Flow<String?> = flowOf(null),
+    private val vehicleLookup: com.example.mobileapplication.data.remote.VehicleLookup? = null
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(CleanAirZoneState())
+    private val _state = MutableStateFlow(CleanAirZoneState(liveLookup = vehicleLookup != null))
+    private var lookupJob: kotlinx.coroutines.Job? = null
 
     /** The current state of the checker, observed by the screen. */
     val state: StateFlow<CleanAirZoneState> = _state.asStateFlow()
@@ -73,7 +79,14 @@ class CleanAirZoneViewModel(
                 // A profile that can't be read just means no chip.
                 .catch { error -> if (error is CancellationException) throw error else emit(null) }
                 .collect { plate ->
-                    _state.update { it.copy(savedRegistration = plate?.let(RegistrationValidator::format)) }
+                    val previousSaved = _state.value.savedRegistration
+                    val formatted = plate?.takeIf { it.isNotBlank() }?.let(RegistrationValidator::format)
+                    val enteredWasSaved = previousSaved != null && RegistrationValidator.normalise(_state.value.registration) == RegistrationValidator.normalise(previousSaved)
+                    _state.update { it.copy(savedRegistration = formatted) }
+                    if (vehicleLookup != null && (formatted != null || enteredWasSaved)) {
+                        onRegistrationChanged(formatted.orEmpty())
+                        if (formatted != null) onCheck()
+                    }
                 }
         }
     }
@@ -90,7 +103,8 @@ class CleanAirZoneViewModel(
      * [onCheck] converts it.
      */
     fun onRegistrationChanged(text: String) {
-        _state.update { CleanAirZoneState(registration = text, savedRegistration = it.savedRegistration) }
+        lookupJob?.cancel()
+        _state.update { CleanAirZoneState(registration = text, savedRegistration = it.savedRegistration, liveLookup = vehicleLookup != null) }
     }
 
     /**
@@ -116,6 +130,22 @@ class CleanAirZoneViewModel(
                 it.copy(error = validation.error, result = null)
             }
             is RegistrationValidation.Valid -> {
+                if (vehicleLookup != null) {
+                    lookupJob?.cancel()
+                    _state.update { it.copy(loading = true, lookupError = null, vehicleDetails = null, result = null, error = null) }
+                    lookupJob = viewModelScope.launch {
+                        try {
+                            val details = vehicleLookup.find(validation.plate)
+                            _state.update { it.copy(vehicleDetails = details, loading = false) }
+                        } catch (cancelled: CancellationException) { throw cancelled }
+                        catch (error: com.example.mobileapplication.data.remote.VehicleLookupException) {
+                            _state.update { it.copy(lookupError = error.reason, loading = false) }
+                        } catch (_: Exception) {
+                            _state.update { it.copy(lookupError = com.example.mobileapplication.data.remote.VehicleLookupError.UNAVAILABLE, loading = false) }
+                        }
+                    }
+                    return
+                }
                 val vehicle = repository.findByRegistration(validation.plate)
                 val result = CazRulesEngine.check(entered.trim(), vehicle)
                 _state.update { it.copy(error = null, result = result) }
@@ -140,7 +170,10 @@ class CleanAirZoneViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 CleanAirZoneViewModel(
-                    savedVehicle = DataStoreProfileRepository(this[APPLICATION_KEY]!!).profile
+                    vehicleLookup = com.example.mobileapplication.data.remote.VehicleLookupApi(
+                        com.example.mobileapplication.BuildConfig.VEHICLE_API_URL,
+                        com.example.mobileapplication.BuildConfig.VEHICLE_API_TOKEN),
+                    savedVehicle = com.example.mobileapplication.data.repository.residentProfile(this[APPLICATION_KEY]!!)
                         .map { it.vehicleRegistration }
                         .distinctUntilChanged()
                 )

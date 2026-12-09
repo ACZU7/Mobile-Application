@@ -10,7 +10,7 @@ package com.example.mobileapplication.data.model
  * @property email A contact email, already checked for a valid format.
  * @property postcode A UK postcode in standard form, for example "BS1 5TR".
  * @property vehicleRegistration A saved number plate in normalised form (no spaces,
- * capitals), for example "AB12CDE", used by the Clean Air Zone checker.
+ * capitals), for example "AB12CDE", shared by Clean Air Zone and the local resident permit.
  */
 data class UserProfile(
     val name: String? = null,

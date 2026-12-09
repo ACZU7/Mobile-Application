@@ -18,7 +18,9 @@ data class ProfileFormState(
     @param:StringRes val nameError: Int? = null,
     @param:StringRes val emailError: Int? = null,
     @param:StringRes val postcodeError: Int? = null,
-    @param:StringRes val vehicleError: Int? = null
+    @param:StringRes val vehicleError: Int? = null,
+    val saving: Boolean = false,
+    val saveFailed: Boolean = false
 ) {
     /** True when no field has an error. */
     val isValid: Boolean

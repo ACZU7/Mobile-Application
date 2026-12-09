@@ -110,7 +110,7 @@ class HomeViewModel(
         HomeUiState(
             isLoaded = true,
             timeOfDay = TimeOfDay.fromHour(now().hour),
-            firstName = profile.firstName,
+            firstName = profile.firstName.takeIf { isResident },
             services = HomeService.entries.filter { HomeSearch.matches(text, searchableText(it)) },
             isGuest = current?.role == Role.GUEST,
             latestRepair = latest.takeIf { isResident },

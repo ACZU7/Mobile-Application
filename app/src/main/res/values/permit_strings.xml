@@ -51,4 +51,35 @@
     <string name="permit_error_zone">Enter your zone, using up to 4 letters or numbers.</string>
     <string name="permit_error_vehicle">Enter a vehicle registration, for example AB12 CDE.</string>
     <string name="permit_error_expiry">Choose an expiry date that is today or later.</string>
+
+<string name="permit_live_details_action">View zone details</string>
+<string name="permit_live_code_detail">Zone code: %1$s</string>
+<string name="permit_live_status_detail">Council status: %1$s</string>
+<string name="permit_live_point_inside">Your checked location falls within this mapped zone.</string>
+<string name="permit_live_point_outside">Your checked location is outside this mapped zone.</string>
+<string name="permit_live_hours_unavailable">Operating hours, fees and eligibility are not included in this boundary feed. Open the official Council page below for these details.</string>
+<string name="permit_live_close">Close zone details</string>
+<string name="permit_map_sample_banner">Sample Zone %1$s drawn for demonstration only. This is not a real permit zone boundary.</string>
+<string name="permit_live_title">Bristol permit zones</string>
+<string name="permit_live_postcode">Saved postcode: %1$s</string>
+<string name="permit_live_source">Boundaries: Bristol City Council. Crown copyright and database rights 2026 OS 100023406.</string>
+<string name="permit_live_map_description">Map of real Council parking-zone boundaries. Tap a boundary or choose a zone code for details.</string>
+<string name="permit_live_refresh">Refresh zones</string>
+<string name="permit_live_official">Official zone rules and permits</string>
+<string name="permit_live_selected">%1$s (%2$s) ? %3$s</string>
+<string name="permit_live_loading">Loading Council permit zones...</string>
+<string name="permit_live_loaded">Council permit-zone boundaries loaded.</string>
+<string name="permit_live_cached">Service unavailable. Showing saved Council boundaries; they may be outdated.</string>
+<string name="permit_live_error">Permit zones could not be loaded. Check your connection and tap Refresh zones.</string>
+<string name="permit_live_locating">Finding your location...</string>
+<string name="permit_live_location_error">Location could not be checked. Check your saved postcode or use Find my location.</string>
+<string name="permit_live_choose_location">Save a postcode in Profile or use Find my location to check a zone.</string>
+<string name="permit_live_outside">No active zone found at this point in the Council dataset.</string>
+<string name="permit_live_match">Mapped zone at this location: %1$s</string>
+<string name="permit_live_approximate">This uses an approximate postcode centre. A postcode can cross a boundary. Check your exact address, street signs and official zone rules.</string>
+<string name="permit_live_rules_notice">Boundaries do not determine eligibility, bay restrictions or hours. Check street signs and official zone rules.</string>
+<string name="permit_demo_heading">Sample resident permit and reminder</string>
+<string name="permit_live_account_notice">The boundaries above are real Council data. The permit below and its expiry reminder are demonstrations stored on this phone, not your Council permit account.</string>
+    <string name="permit_vehicle_profile_hint">Shared with Profile and Clean Air Zone. Saving updates your saved vehicle.</string>
+    <string name="permit_save_failed">Your permit could not be saved. Your form is still here; try again.</string>
 </resources>

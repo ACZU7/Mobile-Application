@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import java.io.IOException
 
 /**
@@ -25,6 +26,11 @@ interface ProfileRepository {
 
     /** Replaces the saved profile. Null fields are removed. */
     suspend fun save(profile: UserProfile)
+
+    /** Changes the shared vehicle without replacing other profile fields. */
+    suspend fun updateVehicleRegistration(registration: String?) {
+        save(profile.first().copy(vehicleRegistration = registration))
+    }
 
     /** Deletes the whole profile from the phone. */
     suspend fun clear()
@@ -64,6 +70,10 @@ class DataStoreProfileRepository(context: Context) : ProfileRepository {
 
     override suspend fun clear() {
         store.edit { it.clear() }
+    }
+
+    override suspend fun updateVehicleRegistration(registration: String?) {
+        store.edit { it.setOrRemove(VEHICLE, registration) }
     }
 
     private fun androidx.datastore.preferences.core.MutablePreferences.setOrRemove(

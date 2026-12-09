@@ -11,6 +11,9 @@ import com.example.mobileapplication.data.repository.ParkingRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
 import com.example.mobileapplication.R
 
 enum class ParkingFinderFilter(val labelRes: Int) {
@@ -26,6 +29,8 @@ enum class LocationStatus { IDLE, LOCATING, SORTED_BY_DISTANCE }
 
 /** Explanation shown when the list cannot be sorted by distance. */
 enum class LocationMessage { DENIED, UNAVAILABLE }
+
+enum class PostcodeStatus { NONE, LOADING, READY, UNAVAILABLE }
 
 data class ParkingUiState(
     val allCarParks: List<CarPark>,
@@ -43,7 +48,11 @@ data class ParkingUiState(
     val locationMessage: LocationMessage? = null,
     /** Increases each time a new location re-sorts the list, so the screen can scroll back to the nearest result. */
     val distanceSortVersion: Int = 0,
-    val searchQuery: String = ""
+    val searchQuery: String = "",
+    val savedPostcode: String? = null,
+    val postcodeStatus: PostcodeStatus = PostcodeStatus.NONE,
+    val usingPostcode: Boolean = false,
+    val feedStatus: com.example.mobileapplication.data.repository.FeedStatus = com.example.mobileapplication.data.repository.FeedStatus.SAMPLE
 ) {
     val isEmpty: Boolean get() = filteredCarParks.isEmpty()
 
@@ -54,16 +63,52 @@ data class ParkingUiState(
 /** Owns filters, selection, directions hand-off and optional distance sorting for the Parking graph. */
 class ParkingViewModel(
     private val repository: ParkingRepository = ParkingRepository(),
+    savedPostcode: kotlinx.coroutines.flow.Flow<String?> = kotlinx.coroutines.flow.flowOf(null),
+    private val postcodeLookup: suspend (String) -> GeoPoint? = com.example.mobileapplication.data.remote.PostcodeLookupApi::find,
     private val searchableText: (CarPark) -> String = { it.id }
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ParkingUiState(repository.carParks))
     val uiState = _uiState.asStateFlow()
+    private var originVersion = 0
 
+    fun refresh() { viewModelScope.launch { repository.refresh() } }
     init {
+        viewModelScope.launch {
+            savedPostcode
+                .catch { error -> if (error is kotlinx.coroutines.CancellationException) throw error else emit(null) }
+                .distinctUntilChanged()
+                .collectLatest { postcode ->
+                    val version = ++originVersion
+                    val normalised = postcode?.trim()?.takeIf { it.isNotEmpty() }
+                    _uiState.update { state ->
+                        val cleared = if (state.usingPostcode || normalised != null) state.copy(
+                            userLocation = null, distancesMiles = emptyMap(), usingPostcode = false,
+                            locationStatus = LocationStatus.IDLE) else state
+                        filter(cleared.copy(savedPostcode = normalised,
+                            postcodeStatus = if (normalised == null) PostcodeStatus.NONE else PostcodeStatus.LOADING))
+                    }
+                    if (normalised == null) return@collectLatest
+                    try {
+                        val point = postcodeLookup(normalised)
+                        if (version != originVersion) return@collectLatest
+                        if (point == null) _uiState.update { it.copy(postcodeStatus = PostcodeStatus.UNAVAILABLE) }
+                        else {
+                            applyLocation(point, true)
+                            _uiState.update { it.copy(postcodeStatus = PostcodeStatus.READY) }
+                        }
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                    catch (_: Exception) {
+                        if (version == originVersion) _uiState.update { it.copy(postcodeStatus = PostcodeStatus.UNAVAILABLE) }
+                    }
+                }
+        }
+        viewModelScope.launch { repository.feedStatus.collect { status -> _uiState.update { it.copy(feedStatus = status) } } }
+        if (repository.remote) refresh()
         viewModelScope.launch {
             repository.changes.collect { parks ->
                 _uiState.update { state -> filter(state.copy(allCarParks = parks,
-                    selectedCarPark = parks.find { it.id == state.selectedCarPark?.id })) }
+                    selectedCarPark = parks.find { it.id == state.selectedCarPark?.id },
+                    distancesMiles = state.userLocation?.let { point -> parks.associate { it.id to DistanceCalculator.miles(point, GeoPoint(it.latitude, it.longitude)) } } ?: emptyMap())) }
             }
         }
     }
@@ -123,11 +168,18 @@ class ParkingViewModel(
     }
 
     fun onLocating() {
+        originVersion++
+        _uiState.update { if (it.postcodeStatus == PostcodeStatus.LOADING) it.copy(postcodeStatus = PostcodeStatus.NONE) else it }
         _uiState.update { it.copy(locationStatus = LocationStatus.LOCATING, locationMessage = null) }
     }
 
     /** Sorts the list nearest-first and highlights the nearest result. */
     fun onLocationReceived(location: GeoPoint) {
+        originVersion++
+        applyLocation(location, false)
+    }
+
+    private fun applyLocation(location: GeoPoint, postcode: Boolean) {
         _uiState.update { state ->
             val distances = state.allCarParks.associate {
                 it.id to DistanceCalculator.miles(location, GeoPoint(it.latitude, it.longitude))
@@ -135,6 +187,7 @@ class ParkingViewModel(
             val sorted = filter(
                 state.copy(
                     userLocation = location,
+                    usingPostcode = postcode,
                     distancesMiles = distances,
                     locationStatus = LocationStatus.SORTED_BY_DISTANCE,
                     locationMessage = null,
@@ -165,8 +218,9 @@ class ParkingViewModel(
     private fun filter(state: ParkingUiState): ParkingUiState {
         val terms = state.searchQuery.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
         val matches = state.allCarParks.filter { park ->
-            terms.all { term -> searchableText(park).contains(term, ignoreCase = true) } && with(park) {
+            terms.all { term -> (searchableText(park) + " " + park.realName.orEmpty() + " " + park.realAddress.orEmpty()).contains(term, ignoreCase = true) } && with(park) {
             (state.area == null || area == state.area) && when (state.finderFilter) {
+
                     ParkingFinderFilter.ALL -> true
                     ParkingFinderFilter.MULTI_STOREY -> category == ParkingCategory.MULTI_STOREY && type == ParkingType.CAR_PARK
                     ParkingFinderFilter.SURFACE -> category == ParkingCategory.SURFACE && type == ParkingType.CAR_PARK
