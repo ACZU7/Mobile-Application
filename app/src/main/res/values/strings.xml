@@ -13,7 +13,7 @@
     <string name="menu_intro">What would you like to do?</string>
 
     <!-- The one "Demo" notice (the line on Home) -->
-    <string name="demo_notice">Demo app: nothing is sent to the council.</string>
+    <string name="demo_notice">Example app: nothing is sent to the council.</string>
     <string name="demo_notice_dismiss">Dismiss</string>
 
     <!-- Housing: rooms -->
@@ -101,7 +101,7 @@
     <!-- Housing: confirmation screen -->
     <string name="housing_confirmation_title">Request received</string>
     <string name="housing_confirmation_heading">Your repair request has been received</string>
-    <string name="housing_confirmation_reference_intro">Keep this reference to track your repair:</string>
+    <string name="housing_confirmation_reference_intro">Keep this reference to track your repair.</string>
     <string name="housing_confirmation_view_progress">View progress</string>
     <string name="housing_confirmation_another">Report another repair</string>
     <string name="housing_confirmation_done">Done</string>
@@ -133,14 +133,14 @@
 
     <!-- Housing: rent account screen (all sample data) -->
     <string name="rent_title">Rent account</string>
-    <string name="rent_not_real">This is a demo. The balance is not real.</string>
+    <string name="rent_not_real">This is an example. The balance is not real.</string>
     <string name="rent_up_to_date">You\'re up to date</string>
     <string name="rent_amount_owed">You owe %1$s</string>
     <string name="rent_balance_description">Rent balance %1$s. %2$s.</string>
     <string name="rent_next_payment">Next payment</string>
     <string name="rent_pay_rent">Pay rent</string>
     <string name="rent_pay_note">Payments aren\'t available in this app.</string>
-    <string name="rent_payment_unavailable">Payments aren\'t available in this prototype. No money has been taken.</string>
+    <string name="rent_payment_unavailable">Payments aren\'t available in this app. No money has been taken.</string>
     <string name="rent_history_title">Payment history</string>
     <string name="rent_history_subtitle">Last 6 months</string>
     <string name="rent_history_empty">No payments yet.</string>
@@ -165,9 +165,9 @@
     <string name="rent_not_now">Not now</string>
     <string name="rent_ok">OK</string>
     <string name="rent_notification_channel">Rent reminders</string>
-    <string name="rent_notification_channel_description">Reminders before your rent is due (sample data)</string>
-    <string name="rent_notification_title">Rent due soon (sample data)</string>
-    <string name="rent_notification_text">Your rent of %1$s is due on %2$s. This is sample data from the prototype, not your real rent account.</string>
+    <string name="rent_notification_channel_description">Reminders before your rent is due (example data)</string>
+    <string name="rent_notification_title">Rent due soon</string>
+    <string name="rent_notification_text">Your rent of %1$s is due on %2$s. This is example data, not your real rent account.</string>
 
     <!-- Housing: progress screen -->
     <string name="housing_progress_title">Repair progress</string>
@@ -200,10 +200,10 @@
     <string name="caz_result_no_charge_title">No charge – your vehicle meets the standard</string>
     <string name="caz_result_no_charge_body">Your vehicle meets the emission standard for Bristol\'s Clean Air Zone and can drive in the zone without paying a charge.</string>
     <string name="caz_result_charge_title">A charge applies</string>
-    <string name="caz_result_charge_amount">Sample daily charge: %1$s</string>
+    <string name="caz_result_charge_amount">Example daily charge: %1$s</string>
     <string name="caz_result_charge_body">Your vehicle does not meet the emission standard for Bristol\'s Clean Air Zone, so a charge applies for each day you drive in the zone.</string>
-    <string name="caz_result_unknown_title">We couldn\'t find this vehicle in the sample data</string>
-    <string name="caz_result_unknown_body">This prototype can only find the sample registrations listed above. Check the registration is typed correctly, or use the official checker.</string>
+    <string name="caz_result_unknown_title">We couldn\'t find this vehicle in the example data</string>
+    <string name="caz_result_unknown_body">This app can only find the example registrations listed above. Check the registration is typed correctly, or use the official checker.</string>
 
     <string name="caz_example_result">Example result only – use the official checker for a real answer.</string>
 
@@ -251,7 +251,7 @@
     <string name="profile_clear_dialog_body">Your name, email, postcode and saved vehicle will be deleted from this phone. This can\'t be undone. Your repair requests and street reports are not affected.</string>
     <string name="profile_clear_dialog_confirm">Clear details</string>
     <string name="profile_clear_dialog_cancel">Cancel</string>
-    <string name="profile_message_saved">Profile saved on this phone</string>
+    <string name="profile_message_saved">Profile saved on this phone.</string>
     <string name="profile_message_nothing_to_save">There were no details to save</string>
     <string name="profile_message_cleared">Your details have been cleared</string>
     <string name="profile_message_save_failed">Your profile couldn\'t be saved. Please try again.</string>
@@ -324,11 +324,11 @@
         <item quantity="one">Too many attempts. Sign-in is blocked for %1$d second.</item>
         <item quantity="other">Too many attempts. Sign-in is blocked for %1$d seconds.</item>
     </plurals>
-    <string name="login_demo_title">Demo accounts</string>
-    <string name="login_demo_body">Prototype sample accounts for testing. They are not real council accounts.</string>
+    <string name="login_demo_title">Example accounts</string>
+    <string name="login_demo_body">Test accounts. They are not real council accounts.</string>
     <string name="login_demo_resident">Resident: resident@example.com</string>
     <string name="login_demo_resident_password">Password: Resident-Demo-2026</string>
-    <string name="login_demo_admin">Admin: admin@example.com</string>
+    <string name="login_demo_admin">Staff: admin@example.com</string>
     <string name="login_demo_admin_password">Password: Admin-Demo-2026</string>
 
     <!-- Guests: shown instead of personal data -->
@@ -343,7 +343,7 @@
     <string name="profile_account_heading">Account</string>
     <string name="profile_signed_in_as">Signed in as %1$s (%2$s)</string>
     <string name="profile_role_resident">Resident</string>
-    <string name="profile_role_admin">Admin</string>
+    <string name="profile_role_admin">Staff</string>
     <string name="profile_guest">Guest</string>
     <string name="profile_sign_out">Sign out</string>
     <string name="sign_out_dialog_title">Sign out?</string>
@@ -352,7 +352,7 @@
     <string name="sign_out_dialog_cancel">Cancel</string>
 
     <!-- Admin route guard -->
-    <string name="admin_only_message">Admins only</string>
+    <string name="admin_only_message">Staff only</string>
 
     <!-- Admin section: housing repairs (Repairs tab) -->
     <string name="admin_repairs_tab">Repairs</string>
@@ -367,7 +367,7 @@
     <string name="admin_repairs_load_error">The repair requests could not be loaded. Try again.</string>
     <string name="admin_repairs_retry">Retry</string>
     <string name="admin_repairs_save_error">The new status could not be saved. Try again.</string>
-    <string name="admin_repairs_saved">Saved on this device.</string>
+    <string name="admin_repairs_saved">Saved on this phone.</string>
     <string name="admin_repairs_empty">No repair requests match these filters.</string>
     <string name="admin_repair_title">Repair details</string>
     <string name="admin_repair_no_photos">No photos were added.</string>
@@ -378,7 +378,7 @@
 
     <!-- Admin section: repair counts on the Analytics tab -->
     <string name="admin_repairs_summary">Housing repairs</string>
-    <string name="admin_repairs_summary_note">All repair requests on this device.</string>
+    <string name="admin_repairs_summary_note">All repair requests on this phone.</string>
     <string name="admin_repairs_by_status">By status</string>
     <string name="admin_repairs_by_room">By room</string>
 
@@ -398,35 +398,35 @@
     <string name="housing_photo_remove">Remove photo</string>
     <string name="street_use_location">Use my location</string>
     <string name="street_current_location">Current location</string>
-    <string name="street_locating">Finding your location...</string>
+    <string name="street_locating">Finding your location…</string>
     <string name="street_location_unavailable">We couldn\'t find your location. Enter the address instead.</string>
     <string name="street_location_denied">Location is not allowed. Enter the address instead.</string>
     <string name="street_report_location">Location</string>
-    <string name="photo_unavailable">Photo unavailable on this device.</string>
+    <string name="photo_unavailable">Photo unavailable on this phone.</string>
     <string name="photo_attachment_description">Attached photo</string>
     <string name="photo_close">Close photo</string>
     <string name="photo_open_full_screen">Open full screen</string>
 
-<string name="housing_demo_notice">Demonstration only. Requests are stored on this phone and are not sent to Bristol City Council.</string>
+<string name="housing_demo_notice">Example only. Requests are stored on this phone and are not sent to Bristol City Council.</string>
 <string name="housing_photos_subtitle">Photos help the repair team bring the right tools.</string>
 <string name="housing_home_intro">What would you like to do?</string>
-<string name="housing_my_repairs_sample_label">Sample request</string>
-<string name="rent_sample_notice_title">Sample data – not your real rent account</string>
-<string name="rent_sample_notice_body">This prototype is not connected to Bristol City Council. The balance and payments below are made up for demonstration.</string>
+<string name="housing_my_repairs_sample_label">Example request</string>
+<string name="rent_sample_notice_title">Example data – not your real rent account</string>
+<string name="rent_sample_notice_body">This app is not connected to Bristol City Council. The balance and payments below are made-up examples.</string>
 <string name="rent_report_issue">Report a housing issue</string>
-<string name="housing_progress_demo_label">Demonstration status – not a real council record</string>
-<string name="caz_prototype_notice_title">Prototype result using sample data.</string>
+<string name="housing_progress_demo_label">Example status – not a real council record</string>
+<string name="caz_prototype_notice_title">Example result, not real vehicle data.</string>
 <string name="caz_prototype_notice_body">This is not an official charge decision.</string>
-<string name="profile_demo_notice">Demo profile, stored only on this phone. Not a council account.</string>
+<string name="profile_demo_notice">Example profile, stored only on this phone. Not a council account.</string>
 <string name="profile_set_up">Set up profile</string>
-<string name="admin_repairs_demo">Local demonstration data. Status changes are saved on this device only and are not sent to Bristol City Council.</string>
+<string name="admin_repairs_demo">Example data. Status changes are saved on this phone only and are not sent to Bristol City Council.</string>
 <string name="admin_repairs_reference_room">%1$s · %2$s</string>
 <string name="admin_repairs_date">Reported %1$s</string>
 <string name="admin_repairs_appointment">Appointment preference: %1$s</string>
-<string name="admin_account_notice">Admin demo account. Changes in the admin section affect this device only. There is no live Council access.</string>
+<string name="admin_account_notice">Staff example account. Changes in the staff section affect this phone only. There is no live council access.</string>
 <string name="caz_live_lookup_notice">Look up real DVLA vehicle details. Your registration is sent to the vehicle lookup service when you tap Check vehicle.</string>
-<string name="caz_live_loading">Looking up vehicle...</string>
-<string name="caz_live_not_configured">Real vehicle lookup is not connected yet. Use the official checker below.</string>
+<string name="caz_live_loading">Looking up vehicle…</string>
+<string name="caz_live_not_configured">Vehicle lookup isn\'t available in this app. Use the official checker below.</string>
 <string name="caz_live_not_found">No vehicle was found for this registration. Check the plate and try again.</string>
 <string name="caz_live_rate_limited">Too many lookups. Wait a minute and try again.</string>
 <string name="caz_live_unavailable">Vehicle lookup is unavailable. Try again or use the official checker.</string>
