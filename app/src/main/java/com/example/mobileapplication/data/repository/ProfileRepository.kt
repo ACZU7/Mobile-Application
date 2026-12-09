@@ -32,8 +32,16 @@ interface ProfileRepository {
         save(profile.first().copy(vehicleRegistration = registration))
     }
 
-    /** Deletes the whole profile from the phone. */
+    /** Deletes the whole profile from the phone, including who it belongs to. */
     suspend fun clear()
+
+    /**
+     * Makes the saved profile belong to the account [email]. If it belongs to a
+     * different account (or to nobody yet), it is deleted first, so one person never
+     * sees another person's details. Signing out and back in as the same account
+     * keeps the profile.
+     */
+    suspend fun claimFor(email: String)
 }
 
 private val Context.profileDataStore: DataStore<Preferences> by preferencesDataStore(name = "demo_profile")
@@ -72,6 +80,14 @@ class DataStoreProfileRepository(context: Context) : ProfileRepository {
         store.edit { it.clear() }
     }
 
+    override suspend fun claimFor(email: String) {
+        val owner = email.trim().lowercase()
+        store.edit { prefs ->
+            if (prefs[OWNER] != owner) prefs.clear()
+            prefs[OWNER] = owner
+        }
+    }
+
     override suspend fun updateVehicleRegistration(registration: String?) {
         store.edit { it.setOrRemove(VEHICLE, registration) }
     }
@@ -88,5 +104,8 @@ class DataStoreProfileRepository(context: Context) : ProfileRepository {
         val EMAIL = stringPreferencesKey("email")
         val POSTCODE = stringPreferencesKey("postcode")
         val VEHICLE = stringPreferencesKey("vehicle_registration")
+
+        /** Email of the signed-in account the profile belongs to. */
+        val OWNER = stringPreferencesKey("owner_email")
     }
 }

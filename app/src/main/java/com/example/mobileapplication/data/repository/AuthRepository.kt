@@ -61,7 +61,10 @@ sealed interface SignInResult {
 interface SessionManager {
     val session: Flow<Session?>
 
-    /** Ends the session and clears the saved profile, so the next person can't see it. */
+    /**
+     * Ends the session. The saved profile stays on the phone for the same account;
+     * it is cleared when a different account signs in or someone continues as a guest.
+     */
     suspend fun signOut()
 }
 
@@ -78,7 +81,9 @@ interface SessionManager {
  * @param accounts The accounts that can sign in.
  * @param now The current time in epoch milliseconds, replaceable in tests.
  * @param clearProfile Deletes the saved profile (name, email, postcode, vehicle). Called when
- * signing out and when continuing as a guest, so nobody sees the previous person's details.
+ * continuing as a guest, so a guest never sees the previous person's details.
+ * @param claimProfile Called after a successful sign-in with the account's email: keeps the saved
+ * profile if it belongs to that account, otherwise deletes it first.
  * @param hashContext Where the (deliberately slow) password hashing runs. Tests pass an immediate context.
  */
 class AuthRepository(
@@ -86,7 +91,8 @@ class AuthRepository(
     private val accounts: List<DemoAccount> = DemoAccounts.all,
     private val now: () -> Long = System::currentTimeMillis,
     private val hashContext: CoroutineContext = Dispatchers.Default,
-    private val clearProfile: suspend () -> Unit = {}
+    private val clearProfile: suspend () -> Unit = {},
+    private val claimProfile: suspend (email: String) -> Unit = {}
 ) : SessionManager {
 
     override val session: Flow<Session?> = store.state.map { it.session }.distinctUntilChanged()
@@ -113,6 +119,8 @@ class AuthRepository(
 
         if (account != null && matches) {
             val session = Session(email = account.email, role = account.role)
+            // Before the session is saved, so screens never show another account's profile.
+            profileSafely { claimProfile(account.email) }
             store.update { AuthState(session = session) }
             return SignInResult.Success(session)
         }
@@ -132,21 +140,21 @@ class AuthRepository(
 
     /** Saves a guest session ("Continue as guest"). */
     suspend fun continueAsGuest() {
-        clearProfileSafely()
+        profileSafely(clearProfile)
         store.update { it.copy(session = Session.Guest) }
     }
 
+    /** Ends the session but keeps the profile, so the same resident finds it again. */
     override suspend fun signOut() {
-        clearProfileSafely()
         store.update { it.copy(session = null) }
     }
 
-    /** A profile file that can't be written must not stop anyone signing out. */
-    private suspend fun clearProfileSafely() {
+    /** A profile file that can't be written must not stop anyone signing in or continuing. */
+    private suspend fun profileSafely(action: suspend () -> Unit) {
         try {
-            clearProfile()
+            action()
         } catch (_: IOException) {
-            // It is tried again when the next person continues as a guest.
+            // It is tried again at the next sign-in or "Continue as guest".
         }
     }
 
@@ -170,7 +178,8 @@ class AuthRepository(
             instance ?: synchronized(this) {
                 instance ?: AuthRepository(
                     store = DataStoreAuthStore(context),
-                    clearProfile = DataStoreProfileRepository(context)::clear
+                    clearProfile = DataStoreProfileRepository(context)::clear,
+                    claimProfile = DataStoreProfileRepository(context)::claimFor
                 ).also { instance = it }
             }
     }

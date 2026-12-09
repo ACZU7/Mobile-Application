@@ -16,6 +16,7 @@ import com.example.mobileapplication.data.repository.AuthRepository
 import com.example.mobileapplication.data.repository.DataStoreProfileRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -47,8 +48,10 @@ class GuestPrivacyUiTest {
         waitFor("Signed in as resident@example.com (Resident)")
         ui.onNodeWithText("Sign out").performScrollTo().performClick()
         waitFor("Continue as guest")
-        assertTrue(runBlocking { profile.profile.first() }.isEmpty)
+        // Signing out keeps the resident's profile; continuing as a guest clears it.
+        assertFalse(runBlocking { profile.profile.first() }.isEmpty)
         ui.onNodeWithText("Continue as guest").performScrollTo().performClick()
+        ui.waitUntil(10_000) { runBlocking { profile.profile.first() }.isEmpty }
 
         // Home: the sign-in card instead of Aisha's name and repair.
         waitFor(signInTitle)
