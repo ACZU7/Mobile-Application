@@ -48,7 +48,7 @@ class LiveDataSmokeTest {
         ui.waitUntil(10_000) { ui.onAllNodesWithText("Trenchard Street").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Trenchard Street").performClick()
         ui.onNodeWithText("Capacity and availability").performScrollTo().assertIsDisplayed()
-        ui.onNodeWithText("Council-listed total capacity:", substring = true).assertExists()
+        ui.onNodeWithText("council-listed total capacity:", substring = true, ignoreCase = true).assertExists()
     }
 
     @Test fun realPlateLookupExplainsMissingConfiguration() {
