@@ -236,9 +236,9 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun signOut_endsTheSessionAndClearsTheProfile() = runTest {
+    fun signOut_endsTheSessionAndRetainsTheProfile() = runTest {
         val repository = FakeProfileRepository(saved)
-        val sessions = AuthRepository(authStore, hashContext = EmptyCoroutineContext, clearProfile = repository::clear)
+        val sessions = AuthRepository(authStore, hashContext = EmptyCoroutineContext)
         val viewModel = ProfileViewModel(repository, sessions)
         observe(viewModel)
 
@@ -246,7 +246,7 @@ class ProfileViewModelTest {
 
         assertNull(authStore.current.session)
         assertNull(viewModel.uiState.value.session)
-        assertTrue(repository.current.isEmpty)
+        assertEquals(saved, repository.current)
     }
 
     @Test fun saveFailureKeepsTheFormAndNeverClosesIt_thenRetryClosesAfterPersistence() = runTest {

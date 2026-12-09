@@ -58,7 +58,7 @@ internal fun LazyListScope.staffFilterItems(filters: StaffFilters, count: Int) {
                 onSelect = { filters.categoryName = it }) }
         }
     }
-    item { Text(stringResource(R.string.staff_count, count)) }
+    item { Text(androidx.compose.ui.res.pluralStringResource(R.plurals.staff_count, count, count)) }
 }
 
 /**

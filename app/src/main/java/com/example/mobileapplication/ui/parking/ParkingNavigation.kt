@@ -211,6 +211,7 @@ private fun permitViewModel(owner: NavBackStackEntry): PermitViewModel {
             ), WorkManagerPermitReminderScheduler(context),
             loadZones = com.example.mobileapplication.data.remote.CouncilPermitZoneApi(context)::load,
             savedPostcode = com.example.mobileapplication.data.repository.residentProfile(context).map { it.postcode },
-            savedVehicle = com.example.mobileapplication.data.repository.residentProfile(context).map { it.vehicleRegistration }) }
+            savedVehicle = com.example.mobileapplication.data.repository.residentProfile(context).map { it.vehicleRegistration },
+            maySchedule = { com.example.mobileapplication.data.repository.AuthRepository.getInstance(context).session.first()?.role == com.example.mobileapplication.data.model.Role.RESIDENT }) }
     })
 }

@@ -25,14 +25,14 @@ class ReminderTimingTest {
     }
 
     @Test
-    fun reminderTimeAlreadyPassedButPermitValid_firesStraightAway() {
+    fun reminderTimeAlreadyPassedButPermitValid_usesNextMorning() {
         val now = LocalDateTime.of(2027, 3, 30, 18, 0)
-        assertEquals(Duration.ZERO, ReminderTiming.delayUntilReminder(now, expiry))
+        assertEquals(Duration.ofHours(15), ReminderTiming.delayUntilReminder(now, expiry))
     }
 
     @Test
-    fun lastDayOfPermit_stillFires() {
-        assertEquals(Duration.ZERO, ReminderTiming.delayUntilReminder(LocalDateTime.of(2027, 3, 31, 23, 0), expiry))
+    fun lastDayOfPermit_hasNoLateImmediateReminder() {
+        assertNull(ReminderTiming.delayUntilReminder(LocalDateTime.of(2027, 3, 31, 23, 0), expiry))
     }
 
     @Test

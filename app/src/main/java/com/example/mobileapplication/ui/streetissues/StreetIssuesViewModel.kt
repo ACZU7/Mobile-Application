@@ -10,6 +10,12 @@ import com.example.mobileapplication.data.repository.StreetReportRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 
 const val STREET_DESCRIPTION_MAX = 500
 const val STREET_MAX_PHOTOS = 3
@@ -58,6 +64,7 @@ object StreetReportValidator {
     )
 }
 class StreetIssuesViewModel(private val repository: StreetReportRepository,
+    private val session: Flow<Session?> = flowOf(null),
     private val addressFinder: AddressFinder = AddressFinder { null }) : ViewModel() {
     private val storageFailure = MutableStateFlow(false)
     val storageError = storageFailure.asStateFlow()
@@ -73,7 +80,9 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository,
     fun dismissStorageError() { storageFailure.value = false }
     private val form = MutableStateFlow(StreetFormState())
     val formState = form.asStateFlow()
-    val reports = repository.reports
+    val reports = combine(repository.reports, session) { records, current ->
+        records.filter { it.belongsTo(current) }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     private val selected = MutableStateFlow<StreetReport?>(null)
     val selectedReport = selected.asStateFlow()
     private val statusFilter = MutableStateFlow<StreetStatus?>(null)
@@ -87,11 +96,11 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository,
         form.update { it.copy(latitude = latitude, longitude = longitude, locationLabel = label, locationError = null,
             findingAddress = false, addressNotFound = false, pinPlaced = true) }
     }
-    fun location(value: String) { form.update { it.copy(locationLabel = value, locationError = null) } }
+    fun location(value: String) { form.update { it.copy(locationLabel = value, locationError = null, pinPlaced = false) } }
     /** Saves a typed address and moves the pin to it. If it can't be found, the pin is placed by tapping the map. */
     suspend fun address(value: String) {
         val label = value.trim()
-        form.update { it.copy(locationLabel = label, locationError = null, findingAddress = true, addressNotFound = false) }
+        form.update { it.copy(locationLabel = label, locationError = null, findingAddress = true, addressNotFound = false, pinPlaced = false) }
         val point = addressFinder.find(label)
         form.update {
             when {
@@ -103,7 +112,10 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository,
         }
     }
     fun movePin(latitude: Double, longitude: Double) {
-        form.update { it.copy(latitude = latitude, longitude = longitude, pinPlaced = true, locationError = null) }
+        require(latitude.isFinite() && latitude in -90.0..90.0 && longitude.isFinite() && longitude in -180.0..180.0)
+        form.update { it.copy(latitude = latitude, longitude = longitude, pinPlaced = true, locationError = null,
+            findingAddress = false, addressNotFound = false,
+            locationLabel = "%.5f, %.5f".format(java.util.Locale.UK, latitude, longitude)) }
     }
     fun discard() { form.value = StreetFormState() }
     fun filter(value: StreetStatus?) { statusFilter.value = value }
@@ -117,7 +129,9 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository,
         if (!checked.isValid) return false
         busy.value = true
         return try {
-            selected.value = repository.save(checked.category!!, checked.description, checked.locationLabel, checked.photos, checked.latitude, checked.longitude)
+            val current = session.first()
+            selected.value = repository.save(checked.category!!, checked.description, checked.locationLabel, checked.photos, checked.latitude, checked.longitude,
+                ownerEmail = current?.email?.takeIf { current.role == Role.RESIDENT })
             storageFailure.value = false
             form.value = StreetFormState()
             true

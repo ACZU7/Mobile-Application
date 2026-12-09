@@ -19,7 +19,7 @@
     <string name="permit_reminder_on">Reminder on</string>
     <string name="permit_reminder_off">Reminder off</string>
     <string name="permit_reminder_explainer">We\'ll send a notification on this device %1$d days before the permit expires. Notification permission is only asked for when you turn this on.</string>
-    <string name="permit_reminder_scheduled">Reminder set for %1$s at 9am on this device.</string>
+    <string name="permit_reminder_scheduled">Reminder scheduled for %1$s around 9am on this device.</string>
     <string name="permit_sample_notice">Example zone only – check the street signs.</string>
     <string name="permit_map_description">Map with Zone %1$s shaded around College Road.</string>
 
@@ -66,7 +66,9 @@
 <string name="permit_live_map_description">Map of real Council parking-zone boundaries. Tap a boundary or choose a zone code for details.</string>
 <string name="permit_live_refresh">Refresh zones</string>
 <string name="permit_live_official">Official zone rules and permits</string>
-<string name="permit_live_selected">%1$s (%2$s) ? %3$s</string>
+<string name="permit_live_selected">%1$s (%2$s) — %3$s</string>
+<string name="permit_reminder_passed_title">Reminder time unavailable</string>
+<string name="permit_reminder_passed_body">There is no future morning reminder before this permit expires. Check its expiry date and renew it if needed.</string>
 <string name="permit_live_loading">Loading Council permit zones...</string>
 <string name="permit_live_loaded">Council permit-zone boundaries loaded.</string>
 <string name="permit_live_cached">Service unavailable. Showing saved Council boundaries; they may be outdated.</string>
@@ -82,4 +84,5 @@
 <string name="permit_live_account_notice">The boundaries above are real Council data. The permit below and its expiry reminder are demonstrations stored on this phone, not your Council permit account.</string>
     <string name="permit_vehicle_profile_hint">Shared with Profile and Clean Air Zone. Saving updates your saved vehicle.</string>
     <string name="permit_save_failed">Your permit could not be saved. Your form is still here; try again.</string>
+    <string name="permit_show_details">Show zone and permit details</string>
 </resources>

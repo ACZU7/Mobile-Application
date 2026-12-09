@@ -22,6 +22,10 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.res.stringResource
@@ -69,16 +74,25 @@ fun ParkingListScreen(
         topBar = { TopBar(stringResource(R.string.parking_title), onBack) }
     ) { padding ->
     BoxWithConstraints(Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.surface)) {
-        val compact = maxHeight < 480.dp
+        val availableWidth = maxWidth
+        val viewportHeight = maxHeight
+        val compact = maxWidth >= 600.dp && maxHeight < 480.dp
+        val scrollPage = !compact && maxHeight < 600.dp
+        val pageScroll = rememberScrollState()
+        val scope = rememberCoroutineScope()
+        val density = LocalDensity.current
+        val contentHeight = if (scrollPage) maxHeight + 360.dp else maxHeight
+        Box(Modifier.fillMaxSize().then(if (scrollPage) Modifier.verticalScroll(pageScroll) else Modifier)) {
+        Box(Modifier.fillMaxWidth().height(contentHeight)) {
         val panelWidth = if (compact) 0.5f else 1f
-        val sheetHeight = if (compact) maxHeight else maxHeight * 0.40f
+        val sheetHeight = if (compact || scrollPage) viewportHeight else contentHeight * 0.40f
         ParkingMap(
             carParks = state.filteredCarParks,
             highlightedId = state.highlightedCarParkId,
             userLocation = state.userLocation,
             onPinSelected = onMapPinSelected,
             attributionBottomPadding = if (compact) 0.dp else 24.dp,
-            modifier = Modifier.fillMaxWidth(panelWidth).height(if (compact) maxHeight else maxHeight - sheetHeight + 24.dp)
+            modifier = Modifier.fillMaxWidth(panelWidth).height(if (compact) contentHeight else contentHeight - sheetHeight + 24.dp)
         )
         Column(
             Modifier.align(if (compact) Alignment.TopStart else Alignment.TopCenter)
@@ -87,10 +101,10 @@ fun ParkingListScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = state.searchQuery, onValueChange = onSearchChanged,
-                    label = { Text(stringResource(R.string.parking_search_hint)) },
+                    label = { Text(stringResource(R.string.parking_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus(); if (scrollPage) scope.launch { pageScroll.animateScrollTo(with(density) { (contentHeight - sheetHeight).roundToPx() }) } }),
                     trailingIcon = { if (state.searchQuery.isNotEmpty()) IconButton(onClick = { onSearchChanged("") }) {
                         Icon(Icons.Default.Close, stringResource(R.string.parking_clear_search))
                     } },
@@ -112,8 +126,14 @@ fun ParkingListScreen(
             }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ParkingFinderFilter.entries.forEach { filter ->
-                    ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes)) { onFinderFilterSelected(filter) }
+                    ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes), enabled = filter in state.availableFilters) { onFinderFilterSelected(filter) }
                 }
+            }
+            if (scrollPage) {
+                SecondaryButton(stringResource(R.string.parking_show_results), onClick = {
+                    focusManager.clearFocus()
+                    scope.launch { pageScroll.animateScrollTo(with(density) { (contentHeight - sheetHeight).roundToPx() }) }
+                })
             }
             Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) {
                 Text(
@@ -128,7 +148,7 @@ fun ParkingListScreen(
         FloatingActionButton(
             onClick = { if (!locating) onFindLocation() }, shape = CircleShape,
             containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = Dimens.ScreenPadding + (if (compact) maxWidth / 2 else 0.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = Dimens.ScreenPadding + (if (compact) availableWidth / 2 else 0.dp),
                 bottom = (if (compact) 0.dp else sheetHeight) + Dimens.CardSpacing).size(48.dp)
         ) {
             if (locating) {
@@ -143,6 +163,8 @@ fun ParkingListScreen(
         ParkingResultsSheet(state, onClearFilters, onCarParkSelected, onOpenPermitZones, onRefresh, Modifier.align(if (compact) Alignment.BottomEnd else Alignment.BottomCenter).fillMaxWidth(panelWidth).height(sheetHeight))
     }
     }
+    }
+    }
     if (state.filtersVisible) {
         AlertDialog(
             onDismissRequest = { onFiltersVisibleChanged(false) },
@@ -150,8 +172,11 @@ fun ParkingListScreen(
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.parking_filter_type), style = MaterialTheme.typography.titleSmall)
+                    if (state.availableFilters.size < ParkingFinderFilter.entries.size) {
+                        Text(stringResource(R.string.parking_live_coverage), style = MaterialTheme.typography.bodySmall)
+                    }
                     ParkingFinderFilter.entries.forEach { filter ->
-                        ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes)) { onFinderFilterSelected(filter) }
+                        ParkingFilterChip(state.finderFilter == filter, stringResource(filter.labelRes), enabled = filter in state.availableFilters) { onFinderFilterSelected(filter) }
                     }
                     Text(stringResource(R.string.parking_filter_area), style = MaterialTheme.typography.titleSmall)
                     ParkingFilterChip(state.area == null, stringResource(R.string.parking_all_areas)) { onAreaSelected(null) }
@@ -182,9 +207,9 @@ fun ParkingListScreen(
 }
 
 @Composable
-private fun ParkingFilterChip(selected: Boolean, label: String, onClick: () -> Unit) {
+private fun ParkingFilterChip(selected: Boolean, label: String, enabled: Boolean = true, onClick: () -> Unit) {
     FilterChip(
-        selected = selected, onClick = onClick, label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+        selected = selected, onClick = onClick, enabled = enabled, label = { Text(label, style = MaterialTheme.typography.labelMedium) },
         shape = CircleShape, border = null,
         colors = FilterChipDefaults.filterChipColors(
             containerColor = MaterialTheme.extendedColors.chipNeutral, labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -216,19 +241,6 @@ private fun ParkingResultsSheet(
                 } else {
                     R.string.parking_sheet_sample_notice
                 }
-                if (state.feedStatus != com.example.mobileapplication.data.repository.FeedStatus.SAMPLE) {
-                    TextButton(onClick = onRefresh, enabled = state.feedStatus != com.example.mobileapplication.data.repository.FeedStatus.LOADING) { Text(stringResource(R.string.parking_live_refresh)) }
-                }
-                Text(stringResource(if (state.feedStatus == com.example.mobileapplication.data.repository.FeedStatus.SAMPLE) sheetNotice else feedNotice(state.feedStatus)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 4.dp))
-                val postcodeNotice = when {
-                    state.usingPostcode -> stringResource(R.string.parking_near_postcode, state.savedPostcode.orEmpty())
-                    state.postcodeStatus == PostcodeStatus.LOADING -> stringResource(R.string.parking_postcode_loading)
-                    state.postcodeStatus == PostcodeStatus.UNAVAILABLE -> stringResource(R.string.parking_postcode_unavailable)
-                    state.userLocation != null -> stringResource(R.string.parking_near_device)
-                    else -> stringResource(R.string.parking_add_postcode)
-                }
-                Text(postcodeNotice, style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Keyed rows keep the old first row in view when the order changes, which would hide the
                 // nearest results above it. Scroll to the top once per new sort, not on every return to this screen.
                 val listState = rememberLazyListState()
@@ -239,7 +251,7 @@ private fun ParkingResultsSheet(
                         appliedSortVersion = state.distanceSortVersion
                     }
                 }
-                LazyColumn(state = listState, contentPadding = PaddingValues(bottom = Dimens.GroupSpacing)) {
+                LazyColumn(modifier = Modifier.testTag("parking_results_list"), state = listState, contentPadding = PaddingValues(bottom = Dimens.GroupSpacing)) {
                     if (state.isEmpty) {
                         item {
                             Text(stringResource(R.string.parking_empty_title), style = MaterialTheme.typography.titleSmall)
@@ -255,6 +267,22 @@ private fun ParkingResultsSheet(
                         ParkingResultRow(carPark, state.distanceMiles(carPark), state.userLocation != null) { onCarParkSelected(carPark.id) }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
+                    item {
+                if (state.feedStatus != com.example.mobileapplication.data.repository.FeedStatus.SAMPLE) {
+                    TextButton(onClick = onRefresh, enabled = state.feedStatus != com.example.mobileapplication.data.repository.FeedStatus.LOADING) { Text(stringResource(R.string.parking_live_refresh)) }
+                }
+                Text(stringResource(if (state.feedStatus == com.example.mobileapplication.data.repository.FeedStatus.SAMPLE) sheetNotice else feedNotice(state.feedStatus)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 4.dp))
+                val postcodeNotice = when {
+                    state.usingPostcode -> stringResource(R.string.parking_near_postcode, state.savedPostcode.orEmpty())
+                    state.postcodeStatus == PostcodeStatus.LOADING -> stringResource(R.string.parking_postcode_loading)
+                    state.postcodeStatus == PostcodeStatus.UNAVAILABLE -> stringResource(R.string.parking_postcode_unavailable)
+                    state.userLocation != null -> stringResource(R.string.parking_near_device)
+                    else -> stringResource(R.string.parking_add_postcode)
+                }
+                Text(postcodeNotice, style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                    }
                 }
             }
         }
@@ -269,7 +297,7 @@ private fun ParkingResultRow(carPark: CarPark, distanceMiles: Double, hasLocatio
                 Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.LocalParking, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
             }
             Column(Modifier.weight(1f)) {
-                Text(carPark.realName ?: stringResource(carPark.nameRes), style = MaterialTheme.typography.labelLarge)
+                Text(carPark.realName ?: stringResource(carPark.nameRes), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(if (carPark.isReal && !hasLocation) stringResource(R.string.parking_live_distance_unknown) else if (carPark.isReal) stringResource(R.string.parking_live_row, distanceMiles) else stringResource(R.string.parking_row_summary, distanceMiles, carPark.sampleSpaces), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(if (carPark.isReal) stringResource(R.string.parking_live_tariff_short) else stringResource(R.string.parking_row_price, carPark.sampleHourlyPrice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

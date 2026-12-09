@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -132,7 +133,12 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
         bottomBar = {
             // Mockup 5: the camera (street issues and housing repairs) is full screen, so the bottom bar is hidden there.
             // It is hidden on Login too, because nothing behind it is open until someone signs in.
-            val showBar = currentDestination != null && currentDestination.route !in fullScreenRoutes && !isLogin
+            val shortMapDetail = LocalConfiguration.current.screenHeightDp < 360 &&
+                currentDestination?.route in setOf(
+                    com.example.mobileapplication.ui.parking.ParkingRoutes.LIST,
+                    com.example.mobileapplication.ui.parking.ParkingRoutes.PERMIT
+                )
+            val showBar = currentDestination != null && currentDestination.route !in fullScreenRoutes && !isLogin && !shortMapDetail
             // Admins get the admin section's tabs; everyone else gets the resident tabs.
             val tabs: List<BottomTab> = if (role == Role.ADMIN) AdminDestination.entries else AppDestination.bottomNavigation
             if (showBar) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {

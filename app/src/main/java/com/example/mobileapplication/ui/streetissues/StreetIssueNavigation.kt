@@ -116,7 +116,15 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
         composable(StreetRoutes.STATUS, arguments = listOf(navArgument("reference") { type = NavType.StringType })) { entry ->
             val vm = streetViewModel(navController, entry)
             val reports by vm.reports.collectAsStateWithLifecycle()
-            val report = reports.find { it.reference == entry.arguments?.getString("reference") }
+            val submitted by vm.selectedReport.collectAsStateWithLifecycle()
+            val context = LocalContext.current
+            val current by com.example.mobileapplication.data.repository.AuthRepository.getInstance(context).session
+                .collectAsStateWithLifecycle(initialValue = null)
+            val reference = entry.arguments?.getString("reference")
+            val report = reports.find { it.reference == reference } ?: submitted?.takeIf {
+                current?.role == com.example.mobileapplication.data.model.Role.GUEST &&
+                    it.ownerEmail == null && it.reference == reference
+            }
             StreetStatusScreen(report, onReports = {
                 navController.navigate(StreetRoutes.REPORTS) { popUpTo(StreetRoutes.MENU); launchSingleTop = true }
             }, onBack = { navController.popBackStack() })
@@ -129,7 +137,9 @@ private fun streetViewModel(navController: NavHostController, entry: NavBackStac
     val graph = remember(entry) { navController.getBackStackEntry(STREET_GRAPH_ROUTE) }
     val context = LocalContext.current.applicationContext
     val vm: StreetIssuesViewModel = viewModel(viewModelStoreOwner = graph, factory = viewModelFactory {
-        initializer { StreetIssuesViewModel(StreetReportRepository.getInstance(context), BristolAddressFinder(context)) }
+        initializer { StreetIssuesViewModel(StreetReportRepository.getInstance(context),
+            session = com.example.mobileapplication.data.repository.AuthRepository.getInstance(context).session,
+            addressFinder = BristolAddressFinder(context)) }
     })
     val failed by vm.storageError.collectAsStateWithLifecycle()
     if (failed) AlertDialog(onDismissRequest = vm::dismissStorageError,

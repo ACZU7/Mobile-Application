@@ -39,7 +39,7 @@ class StreetIssuesTest {
     }
     @Test fun validSubmission() = runTest {
         val repo = repository(); val vm = StreetIssuesViewModel(repo)
-        vm.category(StreetCategory.FLY_TIPPING); vm.description("  Fictional dumped rubbish  "); vm.location("Demo lane")
+        vm.category(StreetCategory.FLY_TIPPING); vm.description("  Fictional dumped rubbish  "); vm.coordinates(51.45, -2.59, "Demo lane")
         assertTrue(vm.submit())
         assertEquals("SR-2026-0004", vm.selectedReport.value?.reference)
         assertEquals("Demo lane", vm.selectedReport.value?.locationLabel)

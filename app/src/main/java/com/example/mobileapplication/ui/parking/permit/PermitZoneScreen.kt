@@ -17,6 +17,9 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material3.*
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,48 +72,47 @@ fun PermitZoneScreen(
         topBar = { TopBar(stringResource(R.string.permit_entry), onBack) }
     ) { padding ->
     BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
-        val compact = maxHeight < 480.dp
+        val viewportHeight = maxHeight
+        val compact = maxWidth >= 600.dp && maxHeight < 480.dp
+        val scrollPage = !compact && maxHeight < 600.dp
+        val pageScroll = rememberScrollState()
+        val scope = rememberCoroutineScope()
+        val density = LocalDensity.current
+        val contentHeight = if (scrollPage) maxHeight + 360.dp else maxHeight
+        Box(Modifier.fillMaxSize().then(if (scrollPage) Modifier.verticalScroll(pageScroll) else Modifier)) {
+        Box(Modifier.fillMaxWidth().height(contentHeight)) {
         val panelWidth = if (compact) 0.5f else 1f
-        val sheetHeight = if (compact) maxHeight else maxHeight * 0.50f
-        PermitZoneMap(state.zone.code, Modifier.fillMaxWidth(panelWidth).height(if (compact) maxHeight else maxHeight - sheetHeight + 24.dp), state, onSelectZone)
+        val sheetHeight = if (compact || scrollPage) viewportHeight else contentHeight * 0.50f
+        PermitZoneMap(state.zone.code, Modifier.fillMaxWidth(panelWidth).height(if (compact) contentHeight else contentHeight - sheetHeight + 24.dp), state, onSelectZone)
         Column(
             Modifier.align(if (compact) Alignment.TopStart else Alignment.TopCenter)
                 .fillMaxWidth(panelWidth).widthIn(max = Dimens.MaxContentWidth)
                 .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.GroupSpacing),
             verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)
         ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.shared_back), tint = MaterialTheme.colorScheme.primary)
-                }
-            }
-            OutlinedTextField(
-                value = if (state.liveZones) state.postcode?.let { stringResource(R.string.permit_live_postcode, it) } ?: stringResource(R.string.permit_live_title) else stringResource(R.string.permit_sample_address), onValueChange = {},
-                readOnly = true, singleLine = true, shape = CircleShape,
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary
-                ),
-                modifier = Modifier.weight(1f)
+        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface) {
+            Text(
+                if (state.liveZones) state.postcode?.let { stringResource(R.string.permit_live_postcode, it) }
+                    ?: stringResource(R.string.permit_live_title) else stringResource(R.string.permit_sample_address),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(Dimens.GroupSpacing)
             )
         }
-        // The zone is drawn over a real neighbourhood, so it must be obvious that the boundary is invented.
+        if (scrollPage) {
+            SecondaryButton(stringResource(R.string.permit_show_details), onClick = {
+                scope.launch { pageScroll.animateScrollTo(with(density) { (contentHeight - sheetHeight).roundToPx() }) }
+            })
+        }
+        // Boundary attribution is informational, not a validation warning.
         Surface(
             shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
-            border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.secondary)
+            border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Row(
                 Modifier.padding(horizontal = Dimens.CardSpacing, vertical = Dimens.GroupSpacing),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing), verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Text(
                     if (state.liveZones) stringResource(R.string.permit_live_source) else stringResource(R.string.permit_map_sample_banner, state.zone.code),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface
@@ -177,6 +179,8 @@ fun PermitZoneScreen(
                 }
             }
         }
+    }
+    }
     }
     }
     PermitDialogs(state, onDismissDialog, onOpenNotificationSettings, onOpenZone)
@@ -246,9 +250,11 @@ private fun ReminderRow(permit: ResidentPermit, enabled: Boolean, onChanged: (Bo
                 colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary)
             )
         }
-        val reminderDate = formatDate(ReminderTiming.reminderTime(permit.expiryDate).toLocalDate())
+        val scheduled = ReminderTiming.scheduledTime(java.time.LocalDateTime.now(), permit.expiryDate)
+        val reminderDate = scheduled?.toLocalDate()?.let(::formatDate)
         Text(
-            if (enabled) stringResource(R.string.permit_reminder_scheduled, reminderDate)
+            if (enabled && reminderDate != null) stringResource(R.string.permit_reminder_scheduled, reminderDate)
+            else if (enabled) stringResource(R.string.permit_reminder_passed_body)
             else stringResource(R.string.permit_reminder_explainer, ReminderTiming.DAYS_BEFORE_EXPIRY),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -286,6 +292,10 @@ private fun PermitDialogs(state: PermitUiState, onDismiss: () -> Unit, onOpenSet
         return
     }
     when (state.dialog) {
+        PermitDialog.REMINDER_PASSED -> InfoDialog(
+            Icons.Default.EventBusy, stringResource(R.string.permit_reminder_passed_title),
+            stringResource(R.string.permit_reminder_passed_body), onDismiss
+        )
         PermitDialog.ZONE_INFO -> InfoDialog(
             Icons.Default.Info, stringResource(R.string.permit_zone_label, state.zone.code),
             stringResource(state.zone.rulesRes), onDismiss

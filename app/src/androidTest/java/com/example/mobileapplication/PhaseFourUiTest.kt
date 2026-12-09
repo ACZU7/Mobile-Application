@@ -45,7 +45,8 @@ class PhaseFourUiTest {
     @Test fun parkingFiltersDetailsAndPermitRemainReachable() {
         tab("Parking"); tap("Find parking")
         ui.onNodeWithText("Search car parks or addresses").assertExists()
-        ui.onNodeWithText("EV charging").reveal().performClick()
+        ui.waitUntil(45_000) { ui.onAllNodesWithText("Bristol City Council parking data.", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("EV charging").reveal().assertIsNotEnabled()
         screenshot("01-parking-ev")
         ui.onNode(hasText("All") and isSelectable()).performClick()
         ui.onNodeWithText("Search car parks or addresses").performTextInput("Trenchard")

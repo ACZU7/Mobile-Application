@@ -37,7 +37,7 @@ class DashboardUiTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val repo = StreetReportRepository.getInstance(context)
         repo.load()
-        val report = repo.reports.value.first()
+        val report = repo.save(com.example.mobileapplication.data.model.StreetCategory.POTHOLE, "Staff status ownership regression", "Nelson Street", ownerEmail = "resident@example.com")
         val original = report.status
         val desired = if (original == StreetStatus.FIXED) StreetStatus.SUBMITTED else StreetStatus.FIXED
         try {

@@ -110,6 +110,7 @@ fun ProfileScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
         ) {
+            if (state.session?.role != Role.RESIDENT) return@Column
             val profile = state.profile ?: return@Column
             // Until another email is saved, show the one the resident signed in with.
             val shown = profile.copy(email = profile.email ?: state.session?.email)
@@ -197,7 +198,7 @@ private fun Reminders(state: ProfileUiState, onRentReminder: () -> Unit, onPermi
 
 /**
  * Who is using the app: "Signed in as resident@example.com (Resident)" or
- * "Guest", with a "Sign out" button (or "Sign in" for a guest). Both clear the profile.
+ * "Guest", with a "Sign out" button (or "Sign in" for a guest). Both retain saved details while the signed-out and guest views hide them.
  */
 @Composable
 private fun AccountCard(session: Session?, onSignOut: () -> Unit) {
@@ -219,6 +220,7 @@ private fun AccountCard(session: Session?, onSignOut: () -> Unit) {
                 // Ending the guest session is what opens Login, so it is the same action.
                 TealButton(text = stringResource(R.string.login_sign_in), onClick = onSignOut)
             } else {
+                Text(stringResource(R.string.profile_sign_out_retention), style = MaterialTheme.typography.bodySmall)
                 SecondaryButton(
                     text = stringResource(R.string.profile_sign_out),
                     onClick = onSignOut,

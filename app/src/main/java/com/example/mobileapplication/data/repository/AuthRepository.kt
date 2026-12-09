@@ -77,16 +77,13 @@ interface SessionManager {
  * @param store Where the session and lockout state are saved.
  * @param accounts The accounts that can sign in.
  * @param now The current time in epoch milliseconds, replaceable in tests.
- * @param clearProfile Deletes the saved profile (name, email, postcode, vehicle). Called when
- * signing out and when continuing as a guest, so nobody sees the previous person's details.
  * @param hashContext Where the (deliberately slow) password hashing runs. Tests pass an immediate context.
  */
 class AuthRepository(
     private val store: AuthStore,
     private val accounts: List<DemoAccount> = DemoAccounts.all,
     private val now: () -> Long = System::currentTimeMillis,
-    private val hashContext: CoroutineContext = Dispatchers.Default,
-    private val clearProfile: suspend () -> Unit = {}
+    private val hashContext: CoroutineContext = Dispatchers.Default
 ) : SessionManager {
 
     override val session: Flow<Session?> = store.state.map { it.session }.distinctUntilChanged()
@@ -132,22 +129,11 @@ class AuthRepository(
 
     /** Saves a guest session ("Continue as guest"). */
     suspend fun continueAsGuest() {
-        clearProfileSafely()
         store.update { it.copy(session = Session.Guest) }
     }
 
     override suspend fun signOut() {
-        clearProfileSafely()
         store.update { it.copy(session = null) }
-    }
-
-    /** A profile file that can't be written must not stop anyone signing out. */
-    private suspend fun clearProfileSafely() {
-        try {
-            clearProfile()
-        } catch (_: IOException) {
-            // It is tried again when the next person continues as a guest.
-        }
     }
 
     /** Holds the limits and the app-wide instance. */
@@ -169,8 +155,7 @@ class AuthRepository(
         fun getInstance(context: Context): AuthRepository =
             instance ?: synchronized(this) {
                 instance ?: AuthRepository(
-                    store = DataStoreAuthStore(context),
-                    clearProfile = DataStoreProfileRepository(context)::clear
+                    store = DataStoreAuthStore(context)
                 ).also { instance = it }
             }
     }

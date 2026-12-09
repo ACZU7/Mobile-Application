@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Dialogs the permit screen can show. */
-enum class PermitDialog { ZONE_INFO, PERMIT_DETAILS, NOTIFICATIONS_BLOCKED, PERMIT_EXPIRED }
+enum class PermitDialog { ZONE_INFO, PERMIT_DETAILS, NOTIFICATIONS_BLOCKED, PERMIT_EXPIRED, REMINDER_PASSED }
 
 data class PermitUiState(
     val zone: ParkingZone = SamplePermit.zone,
@@ -51,7 +51,8 @@ class PermitViewModel(
     private val loadZones: (suspend () -> com.example.mobileapplication.data.remote.PermitZoneDataset)? = null,
     savedPostcode: kotlinx.coroutines.flow.Flow<String?> = kotlinx.coroutines.flow.flowOf(null),
     private val postcodeLookup: suspend (String) -> com.example.mobileapplication.ui.parking.GeoPoint? = com.example.mobileapplication.data.remote.PostcodeLookupApi::find,
-    savedVehicle: kotlinx.coroutines.flow.Flow<String?> = kotlinx.coroutines.flow.flowOf(null)
+    savedVehicle: kotlinx.coroutines.flow.Flow<String?> = kotlinx.coroutines.flow.flowOf(null),
+    private val maySchedule: suspend () -> Boolean = { true }
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PermitUiState(liveZones = loadZones != null))
     private var locationVersion = 0
@@ -123,6 +124,11 @@ class PermitViewModel(
         viewModelScope.launch {
             combine(store.permit, store.reminderEnabled, ::Pair).collect { (permit, enabled) ->
                 _uiState.update { it.copy(permit = permit, reminderEnabled = enabled, isLoading = false) }
+                // Re-arm stored preferences after an update/reopen; never retain a past scheduled date.
+                if (enabled && permit != null && maySchedule() && !scheduler.schedule(permit)) {
+                    scheduler.cancel()
+                    store.setReminderEnabled(false)
+                }
             }
         }
     }
@@ -135,7 +141,7 @@ class PermitViewModel(
                 store.setReminderEnabled(true)
             } else {
                 store.setReminderEnabled(false)
-                _uiState.update { it.copy(dialog = PermitDialog.PERMIT_EXPIRED) }
+                _uiState.update { it.copy(dialog = if (permit.isExpired(java.time.LocalDate.now())) PermitDialog.PERMIT_EXPIRED else PermitDialog.REMINDER_PASSED) }
             }
         }
     }

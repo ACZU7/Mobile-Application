@@ -119,7 +119,8 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         Column(Modifier.bringIntoViewRequester(locationRequester), verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
         Text(stringResource(R.string.street_report_location), style = MaterialTheme.typography.titleSmall)
         OutlinedCard {
-            StreetMap(state.latitude, state.longitude, onTap = if (state.addressNotFound) onMovePin else null)
+            StreetMap(state.latitude, state.longitude, onTap = onMovePin)
+            Text(stringResource(R.string.street_adjust_pin), Modifier.padding(horizontal = Dimens.CardSpacing), style = MaterialTheme.typography.bodySmall)
             Text(state.locationLabel, Modifier.padding(Dimens.CardSpacing), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = { draft = state.locationLabel; editing = true }) {
                 Icon(Icons.Default.Edit, null)

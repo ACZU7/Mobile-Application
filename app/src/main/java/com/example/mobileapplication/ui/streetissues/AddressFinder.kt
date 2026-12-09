@@ -19,6 +19,16 @@ fun interface AddressFinder {
     suspend fun find(address: String): GeoPoint?
 }
 
+/** A nearby postal area is not proof that the requested street exists. */
+internal fun addressMatchesQuery(query: String, street: String?, postcode: String?): Boolean {
+    fun normalise(value: String) = value.lowercase(Locale.UK).replace(Regex("[^a-z0-9]+"), " ").trim()
+    val requested = normalise(query)
+    val road = street?.let(::normalise)?.takeIf { it.isNotBlank() }
+    val postal = postcode?.let(::normalise)?.takeIf { it.isNotBlank() }
+    return (road != null && Regex("\\b${Regex.escape(road)}\\b").containsMatchIn(requested)) ||
+        (postal != null && requested.removeSuffix(" bristol").replace(" ", "") == postal.replace(" ", ""))
+}
+
 /** A few main streets (approximate middle points), so the pin still moves with no internet connection. */
 object BristolStreets {
     private val streets = mapOf(
@@ -66,7 +76,8 @@ class BristolAddressFinder(context: Context) : AddressFinder {
             geocoder.getFromLocationName(query, MAX_RESULTS, SOUTH, WEST, NORTH, EAST).orEmpty()
         }
         // A result with no street is only "Bristol" itself: the address was not really found.
-        return found.firstOrNull { it.latitude in SOUTH..NORTH && it.longitude in WEST..EAST && (it.thoroughfare != null || it.postalCode != null) }
+        return found.firstOrNull { it.latitude in SOUTH..NORTH && it.longitude in WEST..EAST &&
+            addressMatchesQuery(address, it.thoroughfare, it.postalCode) }
             ?.let { GeoPoint(it.latitude, it.longitude) }
     }
 

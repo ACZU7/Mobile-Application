@@ -427,4 +427,5 @@
 <string name="caz_live_detail_row">%1$s: %2$s</string>
 <string name="caz_live_charge_unknown">Vehicle details do not confirm a Clean Air Zone charge or exemption. Use the official checker for the charge decision.</string>
 <string name="profile_postcode_hint">Used for nearby parking and permit-zone checks. Your postcode is sent to Postcodes.io when these screens open; locations are approximate.</string>
+    <string name="profile_sign_out_retention">Signing out keeps your saved details on this phone. Use Clear my details to delete them.</string>
 </resources>

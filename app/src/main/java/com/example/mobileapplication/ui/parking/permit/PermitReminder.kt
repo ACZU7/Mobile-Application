@@ -25,6 +25,8 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 /** When the expiry reminder fires. Free of Android types so it can be unit tested. */
 object ReminderTiming {
@@ -34,14 +36,18 @@ object ReminderTiming {
     fun reminderTime(expiry: LocalDate): LocalDateTime =
         expiry.minusDays(DAYS_BEFORE_EXPIRY).atTime(REMINDER_HOUR, 0)
 
-    /**
-     * How long to wait before reminding. Fires straight away if the reminder time has already passed
-     * but the permit is still valid; returns null once the permit has expired.
-     */
+    /** Missed reminders move to the next 9am before expiry, never to an immediate notification. */
+    fun scheduledTime(now: LocalDateTime, expiry: LocalDate): LocalDateTime? {
+        if (now.toLocalDate().isAfter(expiry)) return null
+        val original = reminderTime(expiry)
+        if (original.isAfter(now)) return original
+        val morning = now.toLocalDate().atTime(REMINDER_HOUR, 0)
+        val next = if (morning.isAfter(now)) morning else morning.plusDays(1)
+        return next.takeIf { !it.toLocalDate().isAfter(expiry) }
+    }
+
     fun delayUntilReminder(now: LocalDateTime, expiry: LocalDate): Duration? {
-        if (!now.toLocalDate().isBefore(expiry.plusDays(1))) return null
-        val delay = Duration.between(now, reminderTime(expiry))
-        return if (delay.isNegative) Duration.ZERO else delay
+        return scheduledTime(now, expiry)?.let { Duration.between(now, it) }
     }
 }
 
@@ -88,9 +94,12 @@ class PermitReminderWorker(context: Context, params: WorkerParameters) : Worker(
         val context = applicationContext
         // Permission may have been withdrawn since the reminder was set; then there is nothing to show.
         if (!canPostNotifications(context)) return Result.success()
+        val session = runBlocking { com.example.mobileapplication.data.repository.AuthRepository.getInstance(context).session.first() }
+        if (session?.role != com.example.mobileapplication.data.model.Role.RESIDENT) return Result.success()
         val zone = inputData.getString(WorkManagerPermitReminderScheduler.KEY_ZONE) ?: return Result.success()
         val expiry = inputData.getString(WorkManagerPermitReminderScheduler.KEY_EXPIRY)
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return Result.success()
+        if (LocalDate.now().isAfter(expiry)) return Result.success()
 
         createChannel(context)
         val openApp = PendingIntent.getActivity(

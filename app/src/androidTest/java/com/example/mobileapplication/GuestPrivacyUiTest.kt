@@ -47,7 +47,7 @@ class GuestPrivacyUiTest {
         waitFor("Signed in as resident@example.com (Resident)")
         ui.onNodeWithText("Sign out").performScrollTo().performClick()
         waitFor("Continue as guest")
-        assertTrue(runBlocking { profile.profile.first() }.isEmpty)
+        assertTrue(runBlocking { profile.profile.first() }.name == "Aisha Khan")
         ui.onNodeWithText("Continue as guest").performScrollTo().performClick()
 
         // Home: the sign-in card instead of Aisha's name and repair.
