@@ -334,7 +334,7 @@ private fun PhotosStep(state: RepairFormState, onAddPhoto: () -> Unit, onRemoveP
     StepHeader(R.string.housing_photos_title, R.string.housing_photos_skip_hint.takeIf { state.photos.isEmpty() })
     // The photo row ends with its own hint; the spacing keeps that off the photos.
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
-        StreetPhotoRow(state.photos, state.canAddPhoto, onAddPhoto, onRemovePhoto)
+        StreetPhotoRow(state.photos, state.canAddPhoto, onAddPhoto, onRemovePhoto, R.string.housing_photo_description)
     }
 }
 
