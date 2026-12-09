@@ -1,5 +1,7 @@
 # UI spec – Bristol City Companion
 
+> **Current status (9 December 2026):** the screens below are the original approved targets. Later changes are recorded in the design document. Notably, screen 3 now uses real Bristol City Council car parks without staff editing, screen 4 now draws the council's real permit-zone boundaries instead of the fictional "Zone CM", screen 8 shows DVLA vehicle details instead of a sample result, and screen 11's staff area has Reports, Repairs, Analytics and Account tabs. The refinement notes at the end of this file give the details.
+
 > The mockups say "Bristol Connect"; the team agreed on 26 Nov 2026 to call the app **Bristol City Companion** everywhere.
 
 The original visual reference is `docs/design/ui-mockups.png`. The template-aligned design report and the implementation refinements below supersede unsupported concepts in that historical board. Preserve the shared layout hierarchy, colours, spacing and controls. Do not implement language switching, payments or official Council decisions merely because an old concept depicts them. Colours below were sampled from the original board.

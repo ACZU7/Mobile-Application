@@ -1,5 +1,7 @@
 # Initial Android project setup
 
+> **Historical document:** this records the starter project from October 2026. For the current app, see the [README](../README.md), [technical decisions](technical-decisions.md) and [implementation plan](implementation-plan.md). The package name `com.example.mobileapplication` was kept to avoid breaking stored data, tests and links late in the project.
+
 ## Current baseline
 
 The repository contains the native Android starter app and a shared Compose navigation shell.

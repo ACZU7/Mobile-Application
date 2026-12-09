@@ -2,7 +2,9 @@
 
 ## Test approach
 
-Latest Omar handover: [25 November final verification](evidence/finalization/README.md). This adds Home/Profile/Staff, persisted report status changes, parking sample management and the main-thread gallery-return fix. It supersedes the earlier Home-placeholder and unrefreshed-gallery gaps for this branch. Human review, signatures and video remain open. The Housing-photo gap was closed on 2 December 2026 (see below).
+**Current results (9 December 2026, merged main):** 337 unit tests pass, debug and release builds pass, lint reports no errors, and 45 emulator test cases pass; 8 cases that need special set-up are reported as skipped, not passed. See the [integration verification record](evidence/github-finalization-2026-12-09/README.md) and the summary at the end of this file. GitHub Actions runs the build, unit tests, lint and emulator tests on every push.
+
+The dated sections below are kept as history. Each one applies to the version tested on that date, so earlier sample-data and staff-parking-editor results are superseded by the live-data integration of 8–9 December.
 
 Test every acceptance criterion manually on the primary emulator. Repeat key tests on a second Android screen size and, if available, a physical Android device. Keep screenshots or short screen recordings as evidence.
 
@@ -17,7 +19,7 @@ Test every acceptance criterion manually on the primary emulator. Repeat key tes
 | T05 | Submit an incomplete street report. | Required-field validation clearly explains what must be corrected. | Omar Abdelatty |
 | T06 | Submit a valid housing repair. | The repair is confirmed with selected room, problem, optional photos (up to 3) and appointment preference. | Mohammad AlAbwah |
 | T07 | Open housing repair progress. | Saved repair data and demonstration status are shown. | Mohammad AlAbwah |
-| T08 | Enter valid and invalid CAZ registrations. | Validation is clear; every result states that it is a prototype result and provides an official-checker action. | Mohammad AlAbwah |
+| T08 | Enter valid and invalid CAZ registrations. | Validation is clear; a valid plate shows DVLA vehicle details when the backend is configured, or a clear unavailable message when it is not; the official-checker action is always offered. (Earlier dated results below tested the prototype rules used before 8 December.) | Mohammad AlAbwah |
 | T09 | Test large font size and a second screen size. | Core labels/actions remain visible, usable and not clipped. | Omar Abdelatty + Mohammad AlAbwah |
 | T10 | Deny camera/notification permissions. | The affected flow remains usable and gives an appropriate explanation. | Omar Abdelatty + Mohammad AlAbwah |
 

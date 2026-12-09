@@ -67,7 +67,7 @@ Each screen follows the same pattern: the composable shows state, the ViewModel 
 | Emulator (instrumented) tests | `app/src/androidTest/` | `./gradlew :app:connectedDebugAndroidTest` with an emulator running |
 | Vehicle server tests | `vehicle-api/server.test.mjs` | `node --test vehicle-api/server.test.mjs` |
 
-Latest results on the merged version (9 December 2026): 337 unit tests pass, 45 emulator cases pass, and 8 cases that need special set-up are reported as skipped. Details: [test plan](docs/test-plan.md) and [verification record](docs/evidence/github-finalization-2026-12-09/README.md). On Windows, use `gradlew.bat`.
+Latest results on the merged version (9 December 2026): 337 unit tests pass, 45 emulator cases pass, and 8 cases that need special set-up are reported as skipped. GitHub Actions (`.github/workflows/android.yml`) runs the build, unit tests, lint and emulator tests on every push and pull request. Details: [test plan](docs/test-plan.md) and [verification record](docs/evidence/github-finalization-2026-12-09/README.md). On Windows, use `gradlew.bat`.
 
 ### 6. Documents
 
@@ -84,6 +84,8 @@ Latest results on the merged version (9 December 2026): 337 unit tests pass, 45 
 | Contributions and AI assistance | [contributions.md](contributions.md) |
 
 The signed mini report and the video link are in the submitted zip, not in this public repository, because they contain student numbers.
+
+The `tools/` folder holds the scripts we used to build the documents and package the submission. They rely on private local files, so they are not needed to build, run or test the app.
 
 ## Services and data
 
