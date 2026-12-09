@@ -16,6 +16,8 @@ Minimum Android version: 8.0 (API 26). Target and compile SDK: 36.
 
 Build toolchain: Android Gradle Plugin 9.0.1 and Gradle 9.1.0, with built-in Kotlin and Compose compiler plugin 2.2.10. Use Android Studio Otter 3 Feature Drop (2025.2.3), Panda 1 (2025.3.1), or another release whose compatibility table includes AGP 9.0. The Gradle wrapper selects the project Gradle version; no global Gradle installation is required. JDK 17 is the AGP minimum; use a JDK supported by Gradle 9.1.0.
 
+The [compatibility verification](docs/evidence/toolchain-compatibility/README.md) records 345 passing unit tests, 47 passing emulator cases, eight skips and successful builds/lint with this toolchain. Sync in a separate older Android Studio installation still needs confirmation on that machine.
+
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
