@@ -90,22 +90,34 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun fiveWrongAttempts_blockSignInForThirtySeconds() {
-        repeat(4) {
+    fun fourthWrongAttempt_warnsThatOneTryIsLeft() {
+        repeat(3) {
             attempt("admin@example.com", "wrong")
             assertEquals(LoginError.InvalidCredentials, viewModel.state.value.error)
         }
 
         attempt("admin@example.com", "wrong")
-        assertEquals(LoginError.LockedOut(30), viewModel.state.value.error)
 
-        // Even the right password is refused while blocked.
+        assertEquals(LoginError.LastAttemptLeft, viewModel.state.value.error)
+        assertTrue(viewModel.state.value.canSignIn)
+    }
+
+    @Test
+    fun fiveWrongAttempts_blockSignInForThirtySeconds_andTheButtonIsOff() = runTest(mainDispatcherRule.dispatcher) {
+        repeat(5) { attempt("admin@example.com", "wrong") }
+        assertEquals(LoginError.LockedOut(30), viewModel.state.value.error)
+        assertFalse(viewModel.state.value.canSignIn)
+
+        // Even the right password does nothing while blocked.
         nowMillis += 12_000
+        advanceTimeBy(12_001)
         attempt("admin@example.com", "Admin-Demo-2026")
         assertEquals(LoginError.LockedOut(18), viewModel.state.value.error)
         assertNull(store.current.session)
 
         nowMillis += 18_000
+        advanceTimeBy(18_000)
+        assertTrue(viewModel.state.value.canSignIn)
         attempt("admin@example.com", "Admin-Demo-2026")
         assertEquals(Session("admin@example.com", Role.ADMIN), store.current.session)
     }

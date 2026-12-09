@@ -53,6 +53,9 @@ sealed interface SignInResult {
     /** The email or password is wrong. Deliberately does not say which. */
     data object InvalidCredentials : SignInResult
 
+    /** Wrong again, and the next wrong attempt will block sign-in: one try left. */
+    data object LastAttemptLeft : SignInResult
+
     /** Too many wrong attempts; sign-in is blocked for [secondsLeft] more seconds. */
     data class LockedOut(val secondsLeft: Int) : SignInResult
 }
@@ -123,8 +126,13 @@ class AuthRepository(
                 state.copy(failedAttempts = attempts)
             }
         }
-        val lockedAfter = store.state.first().lockedUntilMillis - failedAt
-        return if (lockedAfter > 0) SignInResult.LockedOut(ceilSeconds(lockedAfter)) else SignInResult.InvalidCredentials
+        val after = store.state.first()
+        val lockedAfter = after.lockedUntilMillis - failedAt
+        return when {
+            lockedAfter > 0 -> SignInResult.LockedOut(ceilSeconds(lockedAfter))
+            after.failedAttempts == MAX_FAILED_ATTEMPTS - 1 -> SignInResult.LastAttemptLeft
+            else -> SignInResult.InvalidCredentials
+        }
     }
 
     /** Saves a guest session ("Continue as guest"). Guests see no saved profile and change none. */

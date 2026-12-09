@@ -3,12 +3,14 @@ package com.example.mobileapplication.ui.auth
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,6 +37,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -87,15 +91,20 @@ fun LoginScreen(
         focusManager.clearFocus()
         onContinueAsGuest()
     }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.extendedColors.surfaceTint)
             .imePadding()
             // A gap that doesn't scroll, so text never touches the clock and battery icons.
             .padding(top = Dimens.GroupSpacing)
+    ) {
+    // At least the screen's height, so the landscape picture sits at the very bottom.
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
             .verticalScroll(rememberScrollState())
+            .heightIn(min = maxHeight)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -113,7 +122,8 @@ fun LoginScreen(
             TealButton(
                 text = stringResource(if (state.isSigningIn) R.string.login_signing_in else R.string.login_sign_in),
                 onClick = signIn,
-                enabled = !state.isSigningIn
+                // Also off during the lock countdown, so it doesn't look like it will work.
+                enabled = state.canSignIn
             )
             OrDivider()
             SecondaryButton(
@@ -125,6 +135,10 @@ fun LoginScreen(
             Spacer(Modifier.height(Dimens.GroupSpacing))
             DemoAccountsNote()
         }
+        // Full width, at the very bottom (mockup screen 1).
+        Spacer(Modifier.weight(1f))
+        LoginLandscape()
+    }
     }
 }
 
@@ -237,6 +251,7 @@ private fun loginFieldColors() = OutlinedTextFieldDefaults.colors(
 private fun GeneralError(error: LoginError) {
     val text = when (error) {
         LoginError.InvalidCredentials -> stringResource(R.string.login_error_invalid_credentials)
+        LoginError.LastAttemptLeft -> stringResource(R.string.login_error_one_try_left)
         is LoginError.LockedOut -> pluralStringResource(R.plurals.login_error_locked_out, error.secondsLeft, error.secondsLeft)
     }
     Row(
@@ -283,9 +298,34 @@ private fun DemoAccountsNote() = DemoNotice {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text(stringResource(R.string.login_demo_resident), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.login_demo_admin), style = MaterialTheme.typography.bodyMedium)
+        // Email and password on their own lines, so neither breaks in the middle.
+        DemoAccount(R.string.login_demo_resident, R.string.login_demo_resident_password)
+        DemoAccount(R.string.login_demo_admin, R.string.login_demo_admin_password)
     }
+}
+
+/** One demo account: "Resident: email" and, on the next line, "Password: …". */
+@Composable
+private fun DemoAccount(@StringRes account: Int, @StringRes password: Int) {
+    Column(Modifier.padding(top = 4.dp)) {
+        Text(stringResource(account), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(password), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/**
+ * A simple Bristol landscape (hills, houses, a tower and a balloon) at the bottom of
+ * Login, as in the design. Decorative, so screen readers skip it.
+ */
+@Composable
+private fun LoginLandscape() {
+    Image(
+        painter = painterResource(R.drawable.illustration_bristol_landscape),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+        contentScale = ContentScale.FillWidth,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable
@@ -322,6 +362,12 @@ private fun LoginFieldErrorsPreview() = LoginPreview(
 @Composable
 private fun LoginInvalidPreview() =
     LoginPreview(LoginUiState(email = "resident@example.com", error = LoginError.InvalidCredentials))
+
+/** One try left before sign-in is blocked. */
+@Preview(showBackground = true, heightDp = 1000)
+@Composable
+private fun LoginLastAttemptPreview() =
+    LoginPreview(LoginUiState(email = "resident@example.com", error = LoginError.LastAttemptLeft))
 
 /** Blocked after too many attempts. */
 @Preview(showBackground = true, heightDp = 1000)

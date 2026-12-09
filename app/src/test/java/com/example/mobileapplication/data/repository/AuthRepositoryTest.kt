@@ -34,7 +34,8 @@ class AuthRepositoryTest {
 
     @Test
     fun fifthWrongAttempt_blocksForThirtySeconds_evenWithTheRightPassword() = runTest {
-        repeat(4) { assertEquals(SignInResult.InvalidCredentials, repository.signIn("admin@example.com", "wrong")) }
+        repeat(3) { assertEquals(SignInResult.InvalidCredentials, repository.signIn("admin@example.com", "wrong")) }
+        assertEquals(SignInResult.LastAttemptLeft, repository.signIn("admin@example.com", "wrong"))
 
         assertEquals(SignInResult.LockedOut(30), repository.signIn("admin@example.com", "wrong"))
 
