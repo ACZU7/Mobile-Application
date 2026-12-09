@@ -193,7 +193,7 @@ fun CleanAirZoneScreen(
                 } else {
                     PrimaryButton(text = checkText, onClick = onCheck, enabled = !state.loading)
                 }
-                state.lookupError?.let { error ->
+                state.lookupError?.takeIf { showsLookupError(it, lookupNotSetUp) }?.let { error ->
                     val message = when (error) {
                         com.example.mobileapplication.data.remote.VehicleLookupError.NOT_CONFIGURED -> R.string.caz_live_not_configured
                         com.example.mobileapplication.data.remote.VehicleLookupError.NOT_FOUND -> R.string.caz_live_not_found
@@ -547,3 +547,12 @@ private fun CleanAirZoneUnknownPreview() {
         CleanAirZoneState(registration = "AB12 CDE", result = CazRulesEngine.check("AB12 CDE", null))
     )
 }
+
+/**
+ * Whether to show a lookup [error] under the button. "Not connected yet" is skipped when the
+ * notice at the top already says it, so the same message isn't on the screen twice.
+ */
+internal fun showsLookupError(
+    error: com.example.mobileapplication.data.remote.VehicleLookupError,
+    lookupNotSetUp: Boolean
+): Boolean = !(lookupNotSetUp && error == com.example.mobileapplication.data.remote.VehicleLookupError.NOT_CONFIGURED)
