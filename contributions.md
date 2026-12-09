@@ -16,6 +16,7 @@ Git commits and merged pull requests retain individual implementation history. T
 - **2 December:** integration of Mohammad's three-photo repairs, schema-v3 migration and bridge assets; bounded private photo import, failed-save recovery, Street coordinates, parking search, backup exclusions and regression verification.
 - **6 December:** Mohammad's first-time-user fixes and related integration: guest privacy, Home/Profile organisation, service menus, repair details and camera readiness. Parking/Streets refinements include editable personal permits, address-to-pin updates, discard confirmation, validation scrolling and distinct staff map pins. Details remain in the merged commit history and dated test evidence.
 - **8-9 December:** Council parking layer 180 and permit-boundary layer 204, provider/cache/error handling, selected map/zone details, saved postcode/registration personalisation, removal of staff parking editing and the separate private DVLA backend.
+- **9 December profile consistency:** shared registration across Profile, permits and CAZ, live updates and clearing, save-failure handling and guest greeting privacy; regression tests are in commit `3862dd1`. These changes are included in main through PR #14.
 - **9 December publication preparation:** reconciliation with the newer main branch, repository documentation cleanup, removal of obsolete review/instruction files and integration verification. Final combined-version results are recorded separately from earlier local checks.
 
 ## AI assistance
@@ -24,4 +25,4 @@ OpenAI Codex assisted Omar with implementation, debugging, automated testing, in
 
 ## Verification
 
-Dated results are in [the test plan](docs/test-plan.md), [2 December integration evidence](docs/evidence/template-alignment/README.md), [first-time-user review](docs/first-time-user-review.md) and [9 December local verification](docs/evidence/final-check-2026-12-09/README.md). The 9 December local results preceded reconciliation with the newer GitHub history and do not certify the combined version. Test execution is distinct from peer approval and coursework submission.
+Latest combined-source results are in [profile consistency verification](docs/evidence/profile-consistency-2026-12-09/README.md): 345 unit tests passed, 47 emulator cases passed, eight fixture cases skipped, and builds/lint passed. Earlier dated results remain in [the test plan](docs/test-plan.md), [2 December integration evidence](docs/evidence/template-alignment/README.md), [first-time-user review](docs/first-time-user-review.md) and [publication verification](docs/evidence/github-finalization-2026-12-09/README.md). Test execution is distinct from student agreement and coursework submission.

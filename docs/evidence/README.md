@@ -6,8 +6,8 @@ Screenshots, test logs and verification notes, one folder per feature or check. 
 
 | Folder | What it shows |
 |---|---|
-| [github-finalization-2026-12-09](github-finalization-2026-12-09/README.md) | Final integration verification: unit, emulator, privacy and live-data test results |
-| [profile-consistency-2026-12-09](profile-consistency-2026-12-09/README.md) | Profile vehicle and postcode shared across permits and the Clean Air Zone |
+| [profile-consistency-2026-12-09](profile-consistency-2026-12-09/README.md) | **Latest results** (345 unit tests, 47 emulator cases) and the shared Profile vehicle and postcode across permits and the Clean Air Zone |
+| [github-finalization-2026-12-09](github-finalization-2026-12-09/README.md) | Integration verification of the live-data merge |
 | [final-check-2026-12-09](final-check-2026-12-09/README.md) | Local check before reconciling with main |
 
 ## User testing and reorganisation (6 December)

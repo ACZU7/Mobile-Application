@@ -2,9 +2,9 @@
 
 ## Test approach
 
-**Current results (9 December 2026, merged main):** 337 unit tests pass, debug and release builds pass, lint reports no errors, and 45 emulator test cases pass; 8 cases that need special set-up are reported as skipped, not passed. See the [integration verification record](evidence/github-finalization-2026-12-09/README.md) and the summary at the end of this file. GitHub Actions runs the build, unit tests, lint and emulator tests on every push.
+**Current results (9 December 2026, merged main):** 345 unit tests pass; debug, release and test builds and lint pass; the full emulator run passed 47 cases with 8 fixture-dependent cases skipped and no failures. See [profile consistency verification](evidence/profile-consistency-2026-12-09/README.md). These results supersede earlier totals.
 
-The dated sections below are kept as history. Each one applies to the version tested on that date, so earlier sample-data and staff-parking-editor results are superseded by the live-data integration of 8–9 December.
+The dated sections below are kept as history. Each one applies to the version tested on that date, so earlier sample-data, staff-parking-editor and prototype-geography results are superseded by the live-data integration of 8–9 December.
 
 Test every acceptance criterion manually on the primary emulator. Repeat key tests on a second Android screen size and, if available, a physical Android device. Keep screenshots or short screen recordings as evidence.
 
@@ -197,3 +197,8 @@ The current result index is [template-alignment](evidence/template-alignment/REA
 ## Integrated publication verification - 9 December 2026
 
 The current combined-version results are recorded in [integration verification](evidence/github-finalization-2026-12-09/README.md): 337 JVM tests pass, debug/release builds pass, lint has no errors, and 45 applicable distinct emulator cases pass across the full and targeted runs. Eight special-fixture cases remain skipped. These results supersede the earlier local-only checkpoint for the publication branch.
+
+
+## Profile consistency verification - 9 December 2026
+
+[Latest verification](evidence/profile-consistency-2026-12-09/README.md) covers shared registration between Profile, permits and CAZ; postcode changes in Parking and permit zones; activity recreation; cleared details; guest access; and failed-save retry. The complete emulator run discovered 55 cases: 47 passed and eight were skipped. Source is included in main through PR #14. Hosted CI was unavailable because of the account billing lock; these results are local.

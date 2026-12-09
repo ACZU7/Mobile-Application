@@ -7,7 +7,7 @@ Codex-operated checks of the integrated assessment branch, including Mohammad's 
 - Report loads the supplied Design Report Template and retains its ordered required headings and section geometry. All prompts/example content are replaced. The original template's SHA-256 remains `62ecb972c31e2d2216546427aecba4a63425e159b0187d6c5e243c403e81ac69`.
 - Three optional repair photos and schema-v3 migration from Mohammad's branch are integrated with bounded private imports, save-failure recovery and shared loading/error previews. Preview labels now remain accessible even if an attachment cannot be read.
 - Parking search resolves local name/address/area/type strings, combines terms with filters, preserves distance ordering, provides clear/empty states and dismisses the keyboard through its Search action.
-- Actual bridge launcher/notification assets are retained. The report removes unsupported translated Settings/live-service promises and explains the supported original design refinements. [Scope/source alignment](../../design/implementation-alignment.md) records each decision.
+- Actual bridge launcher/notification assets are retained. The report removes unsupported translated Settings/live-service promises and explains the supported original design refinements. Current scope and design decisions are recorded in [the implementation plan](../../implementation-plan.md) and [technical decisions](../../technical-decisions.md).
 
 ## Actual results
 
