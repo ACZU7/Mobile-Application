@@ -142,6 +142,11 @@ fun CleanAirZoneScreen(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                val lookupNotSetUp = state.liveLookup && !state.lookupConfigured
+                if (lookupNotSetUp) {
+                    Spacer(Modifier.height(Dimens.ScreenPadding))
+                    LookupNotSetUpNotice()
+                }
                 Spacer(Modifier.height(24.dp))
                 NumberPlateField(
                     value = state.registration,
@@ -162,14 +167,29 @@ fun CleanAirZoneScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = if (state.liveLookup) stringResource(R.string.caz_live_lookup_notice) else stringResource(R.string.caz_demo_hint, demoRegistrations.joinToString(", ")),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                // The DVLA promise is only shown when the lookup can actually be used.
+                if (!lookupNotSetUp) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = if (state.liveLookup) stringResource(R.string.caz_live_lookup_notice) else stringResource(R.string.caz_demo_hint, demoRegistrations.joinToString(", ")),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Spacer(Modifier.height(Dimens.ScreenPadding))
-                PrimaryButton(text = stringResource(if (state.loading) R.string.caz_live_loading else R.string.caz_check_button), onClick = onCheck, enabled = !state.loading)
+                val checkText = stringResource(if (state.loading) R.string.caz_live_loading else R.string.caz_check_button)
+                if (lookupNotSetUp) {
+                    // The lookup can't work, so the official checker is the main action.
+                    PrimaryButton(stringResource(R.string.caz_official_checker_button), onOpenOfficialChecker)
+                    state.officialCheckerFallbackUrl?.let {
+                        Spacer(Modifier.height(Dimens.GroupSpacing))
+                        LinkFallbackMessage(it)
+                    }
+                    Spacer(Modifier.height(Dimens.CardSpacing))
+                    SecondaryButton(text = checkText, onClick = onCheck, enabled = !state.loading)
+                } else {
+                    PrimaryButton(text = checkText, onClick = onCheck, enabled = !state.loading)
+                }
                 state.lookupError?.let { error ->
                     val message = when (error) {
                         com.example.mobileapplication.data.remote.VehicleLookupError.NOT_CONFIGURED -> R.string.caz_live_not_configured
@@ -201,7 +221,7 @@ fun CleanAirZoneScreen(
                     }
                     Text(stringResource(R.string.caz_live_charge_unknown), style = MaterialTheme.typography.bodySmall)
                 }
-                if (state.liveLookup) {
+                if (state.liveLookup && !lookupNotSetUp) {
                     Spacer(Modifier.height(Dimens.CardSpacing))
                     SecondaryButton(stringResource(R.string.caz_official_checker_button), onOpenOfficialChecker)
                     state.officialCheckerFallbackUrl?.let { LinkFallbackMessage(it) }
@@ -363,6 +383,26 @@ private fun SavedVehicleChip(registration: String, onClick: () -> Unit) {
     )
 }
 
+/**
+ * Shown at the top when the DVLA lookup isn't set up, so people know before they
+ * tap anything that only the official checker can give an answer.
+ */
+@Composable
+private fun LookupNotSetUpNotice() {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(Modifier.padding(Dimens.CardSpacing), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Info, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(Dimens.GroupSpacing))
+            Text(stringResource(R.string.caz_live_not_configured), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
 /** Width of the bridge illustration next to the intro text. */
 private val IllustrationWidth = 136.dp
 
@@ -443,6 +483,13 @@ private fun CleanAirZonePreview(state: CleanAirZoneState, darkTheme: Boolean = f
             onBack = {}
         )
     }
+}
+
+/** Preview when the DVLA lookup isn't set up: the notice at the top and the official checker first. */
+@Preview(showBackground = true, heightDp = 700)
+@Composable
+private fun CleanAirZoneLookupNotSetUpPreview() {
+    CleanAirZonePreview(CleanAirZoneState(liveLookup = true, lookupConfigured = false))
 }
 
 /** Preview before anything is typed, showing the placeholder plate. */

@@ -14,16 +14,30 @@ data class VehicleDetails(
 
 enum class VehicleLookupError { NOT_CONFIGURED, NOT_FOUND, RATE_LIMITED, UNAVAILABLE }
 class VehicleLookupException(val reason: VehicleLookupError) : Exception()
-fun interface VehicleLookup { suspend fun find(registration: String): VehicleDetails }
+fun interface VehicleLookup {
+    suspend fun find(registration: String): VehicleDetails
+
+    /** False when the lookup can't work at all (no server address or token), so screens can say so before anyone taps. */
+    val isConfigured: Boolean get() = true
+}
+
+/**
+ * True when [endpoint] and [token] can be used: an https address (or http on this
+ * computer, for testing) and a token. They come from local.properties through BuildConfig.
+ */
+fun isVehicleLookupConfigured(endpoint: String, token: String): Boolean {
+    val uri = runCatching { URI(endpoint) }.getOrNull() ?: return false
+    val local = uri.host in listOf("127.0.0.1", "10.0.2.2", "localhost")
+    return !uri.host.isNullOrBlank() && (uri.scheme == "https" || (uri.scheme == "http" && local)) && token.isNotBlank()
+}
 
 /** Calls our server, which holds the DVLA API key. Never calls DVLA with a key in the APK. */
 class VehicleLookupApi(private val endpoint: String, private val token: String) : VehicleLookup {
+    override val isConfigured: Boolean = isVehicleLookupConfigured(endpoint, token)
+
     override suspend fun find(registration: String): VehicleDetails = withContext(Dispatchers.IO) {
-        val uri = runCatching { URI(endpoint) }.getOrNull()
-        val local = uri?.host in listOf("127.0.0.1", "10.0.2.2", "localhost")
-        if (uri == null || uri.host.isNullOrBlank() || (uri.scheme != "https" && !(uri.scheme == "http" && local)) || token.isBlank()) {
-            throw VehicleLookupException(VehicleLookupError.NOT_CONFIGURED)
-        }
+        if (!isConfigured) throw VehicleLookupException(VehicleLookupError.NOT_CONFIGURED)
+        val uri = URI(endpoint)
         val connection = uri.toURL().openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "POST"
