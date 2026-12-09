@@ -18,6 +18,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -88,19 +91,14 @@ fun Stepper(items: List<StepperItem>, modifier: Modifier = Modifier) {
                     )
                 }
                 Spacer(Modifier.height(Dimens.GroupSpacing))
-                Text(
+                StepperLabel(
                     text = item.label,
-                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (item.state == StepperState.CURRENT) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (item.state == StepperState.UPCOMING) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
                         MaterialTheme.colorScheme.onSurface
-                    },
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 2.dp)
+                    }
                 )
             }
         }
@@ -184,3 +182,43 @@ private fun StepperPreview() {
         }
     }
 }
+
+/**
+ * A step's label. It wraps only at spaces: if one word is wider than the step (at the
+ * largest font sizes), the text is made a little smaller instead of splitting the word.
+ */
+@Composable
+private fun StepperLabel(text: String, fontWeight: FontWeight, color: Color) {
+    val base = MaterialTheme.typography.labelMedium.copy(fontWeight = fontWeight)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(
+        contentAlignment = Alignment.TopCenter,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 2.dp)
+    ) {
+        val available = constraints.maxWidth.toFloat()
+        val widest = remember(text, base) {
+            text.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { word ->
+                measurer.measure(word, base, maxLines = 1, softWrap = false).size.width.toFloat()
+            } ?: 0f
+        }
+        val scale = wordFitScale(widest, available)
+        Text(
+            text = text,
+            style = base.copy(fontSize = base.fontSize * scale, lineHeight = base.lineHeight * scale),
+            color = color,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * How much to shrink a label so its widest word fits in [availableWidth]: 1 when it already
+ * fits, otherwise the ratio of the two, but never below [minimum] so it stays readable.
+ */
+internal fun wordFitScale(widestWord: Float, availableWidth: Float, minimum: Float = 0.6f): Float =
+    if (widestWord <= 0f || availableWidth <= 0f || widestWord <= availableWidth) 1f
+    else (availableWidth / widestWord).coerceIn(minimum, 1f)
