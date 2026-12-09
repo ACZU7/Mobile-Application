@@ -1,0 +1,511 @@
+[
+  {
+    "run": "full-shard-0-and-followups",
+    "source_runs": [
+      "full-shard-0.txt",
+      "map-caz-followup.txt",
+      "staff-pin-final.txt"
+    ],
+    "passed": 18,
+    "skipped": 4,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.AdminRepairsUiTest",
+        "test": "adminTabsOnly_andARepairStatusChangeReachesMyRepairs",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.AssessmentImprovementsUiTest",
+        "test": "repairCameraPhotoIsSavedAndShownOnConfirmationAndProgress",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.BackAndReminderUiTest",
+        "test": "afterOpeningRentFromHome_theHousingTabStillShowsItsFirstScreen",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.BackAndReminderUiTest",
+        "test": "openedFromHome_backReturnsHome",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.BackAndReminderUiTest",
+        "test": "reminderTapped_asAGuest_showsTheSignInCardOnly",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.BackAndReminderUiTest",
+        "test": "demoLineOnHome_staysDismissed",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.DashboardUiTest",
+        "test": "aStaffMapPinOpensTheMatchingReport",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.LiveDataSmokeTest",
+        "test": "realPlateLookupExplainsMissingConfiguration",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.ParkingAndStreetsUiTest",
+        "test": "tappingATabAgain_returnsToItsMenu",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ParkingAndStreetsUiTest",
+        "test": "changingTheAddress_movesThePinThatIsSaved",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourSharedServicesTest",
+        "test": "cazValidationAndEveryOutcomeOffersTheOfficialChecker",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "parkingFiltersDetailsAndPermitRemainReachable",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "sharedNavigationAndRentIntegration",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "cameraCaptureAndRemoval",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "deniedPermissionsKeepCoreFlowsUsable",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "streetValidationSubmissionAndStatus",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ProfilePersonalisationUiTest",
+        "test": "savedProfilePersonalisesParkingAndVehicleTab",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.RepairPhotosUiTest",
+        "test": "photosStep_addsUpToThree_andRemovesThem",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ReviewSmallScreenUiTest",
+        "test": "finderAndPermitRemainFullWidthAndReachableOnNarrowScreens",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.StreetPersistenceTest",
+        "test": "versionOneMigrationKeepsHousingAndAllowsStreetReports",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.StreetPersistenceTest",
+        "test": "repairPhotoSurvivesDatabaseReopen",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.StreetPersistenceTest",
+        "test": "importedPhotoRemainsReadableAfterSourceRemovalAndRejectsInvalidContent",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "full-shard-1",
+    "passed": 14,
+    "skipped": 4,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.BackAndReminderUiTest",
+        "test": "rentOpenedFromTheHousingTab_backReturnsToHousing",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.BackAndReminderUiTest",
+        "test": "reminderTapped_whenSignedOut_opensRentAccountAfterSigningIn",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ExampleInstrumentedTest",
+        "test": "useAppContext",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ExternalFlowUiTest",
+        "test": "systemGalleryPhotoIsCopiedAndCanBeRemoved",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.ExternalFlowUiTest",
+        "test": "directionsHandOffAndNoHandlerFallback",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.LiveParkingParserTest",
+        "test": "partialServiceResponsesAreRejected",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.LiveParkingParserTest",
+        "test": "capacityIsTotalCapacityAndUntimestampedOccupancyIsIgnored",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ParkingAndStreetsUiTest",
+        "test": "aGuestWhoOpensMyReports_seesTheSignInCard",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ParkingAndStreetsUiTest",
+        "test": "permitForm_checksTheFieldsThenSavesThePermit",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ParkingAndStreetsUiTest",
+        "test": "backOnAHalfFilledReport_asksBeforeDiscardingIt",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.PermitZonesLiveUiTest",
+        "test": "councilBoundariesAndSavedPostcodeWorkWithoutAnApiKey",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "permittedLocationSortsResults",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.ProfileConsistencyUiTest",
+        "test": "profileChangesReachHomeParkingPermitAndCaz_andClearNeverRestoresOldVehicle",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ReviewRegressionUiTest",
+        "test": "signOutAndGuestEntryPreserveDetailsButHideThemUntilResidentSignsBackIn",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ReviewRegressionUiTest",
+        "test": "guestSubmissionNeverAppearsInResidentHomeOrMyReports",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.StaffParkingRemovalUiTest",
+        "test": "staffHaveFourTabsAndNoParkingEditor",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.StreetLocationUiTest",
+        "test": "currentLocationMatchesSavedReport",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.StreetPersistenceTest",
+        "test": "reportsAndPhotoReferencesSurviveDatabaseReopen",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "full-shard-2",
+    "passed": 17,
+    "skipped": 3,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.AssessmentImprovementsUiTest",
+        "test": "parkingSearchCombinesWithFiltersAndCanBeCleared",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.AssessmentImprovementsUiTest",
+        "test": "streetFormOffersLocationWithoutBlockingManualReporting",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.BackAndReminderUiTest",
+        "test": "reminderTapped_whileTheAppIsOpen_opensRentAccount",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.BackAndReminderUiTest",
+        "test": "remindersOnProfile_openTheirScreens_andBackReturnsToProfile",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.DashboardUiTest",
+        "test": "staffStatusUpdatesReachResidentsAndParkingEditingIsAbsent",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.GuestPrivacyUiTest",
+        "test": "aGuestWhoReportsARepair_seesTheSignInCard_fromHomeAndHousing",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.GuestPrivacyUiTest",
+        "test": "theSignInCardOnHome_opensLogin",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.GuestPrivacyUiTest",
+        "test": "afterAResidentSignsOut_aGuestSeesOnlyTheSignInCards",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.HomeProfileIntegrationTest",
+        "test": "homeServicesAndProfileEditorStayInTheResidentTabs",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.LiveDataSmokeTest",
+        "test": "councilParkingLoadsAndCanBeSearched",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.LiveDataSmokeTest",
+        "test": "parkingMapPinOpensSelectedCarParkDetails",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.LiveParkingParserTest",
+        "test": "missingFieldsStayUnknownAndCouncilCoordinatesArePreserved",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ParkingAndStreetsUiTest",
+        "test": "aGuestOnPermitZones_seesTheSignInCardInsteadOfAPermit",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ParkingAndStreetsUiTest",
+        "test": "aFailedSubmit_scrollsToTheFirstError",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourSharedServicesTest",
+        "test": "housingRepairSubmissionAndProgress",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "permitReminderAcrossReboot",
+        "code": -4
+      },
+      {
+        "class": "com.example.mobileapplication.ProfileConsistencyUiTest",
+        "test": "permitFormPrefillsLateProfileChanges_butPreservesAnExplicitVehicleEdit",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.RepairPhotosMigrationTest",
+        "test": "versionTwoRepairs_areKept_andAnOldPhotoBecomesTheFirstPhoto",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.RepairPhotosUiTest",
+        "test": "confirmation_showsTheAttachedPhotos",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.StreetPersistenceTest",
+        "test": "versionThreeMigrationKeepsUnownedReportsAndPersistsNewAccountOwnership",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "small-portrait",
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.ReviewSmallScreenUiTest",
+        "test": "finderAndPermitRemainFullWidthAndReachableOnNarrowScreens",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.GuestPrivacyUiTest",
+        "test": "theSignInCardOnHome_opensLogin",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "small-landscape",
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.ReviewSmallScreenUiTest",
+        "test": "finderAndPermitRemainFullWidthAndReachableOnNarrowScreens",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.GuestPrivacyUiTest",
+        "test": "theSignInCardOnHome_opensLogin",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "wide-landscape",
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.ReviewSmallScreenUiTest",
+        "test": "finderAndPermitRemainFullWidthAndReachableOnNarrowScreens",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.GuestPrivacyUiTest",
+        "test": "theSignInCardOnHome_opensLogin",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "tablet",
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.ReviewSmallScreenUiTest",
+        "test": "finderAndPermitRemainFullWidthAndReachableOnNarrowScreens",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.GuestPrivacyUiTest",
+        "test": "theSignInCardOnHome_opensLogin",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "large-font",
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.ReviewSmallScreenUiTest",
+        "test": "finderAndPermitRemainFullWidthAndReachableOnNarrowScreens",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.GuestPrivacyUiTest",
+        "test": "theSignInCardOnHome_opensLogin",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "dark-small-landscape",
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.ReviewSmallScreenUiTest",
+        "test": "finderAndPermitRemainFullWidthAndReachableOnNarrowScreens",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.GuestPrivacyUiTest",
+        "test": "theSignInCardOnHome_opensLogin",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "live-parking",
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.LiveDataSmokeTest",
+        "test": "councilParkingLoadsAndCanBeSearched",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.LiveDataSmokeTest",
+        "test": "parkingMapPinOpensSelectedCarParkDetails",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "external-flows",
+    "passed": 2,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.ExternalFlowUiTest",
+        "test": "systemGalleryPhotoIsCopiedAndCanBeRemoved",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.ExternalFlowUiTest",
+        "test": "directionsHandOffAndNoHandlerFallback",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "allowed-permissions",
+    "passed": 3,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "permittedLocationSortsResults",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "cameraCaptureAndRemoval",
+        "code": 0
+      },
+      {
+        "class": "com.example.mobileapplication.StreetLocationUiTest",
+        "test": "currentLocationMatchesSavedReport",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "run": "denied-permissions-settings-return",
+    "passed": 1,
+    "skipped": 0,
+    "failed": 0,
+    "cases": [
+      {
+        "class": "com.example.mobileapplication.PhaseFourUiTest",
+        "test": "deniedPermissionsKeepCoreFlowsUsable",
+        "code": 0
+      }
+    ]
+  }
+]

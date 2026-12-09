@@ -152,3 +152,31 @@ What worked well: sign-in errors and the 5-try lockout; all form validation; the
 - **Emulator noise.** At start-up the emulator showed "System UI isn't responding". This is not the app.
 
 The emulator is still running. I set font size, dark mode, rotation and screen size back to normal. The app is signed in as the resident, and the internet is on.
+
+## Follow-up changes
+
+The original findings above are retained as the review record. The following changes address all 74 findings and 31 text entries. Design clarifications are recorded in `docs/design/ui-spec.md`.
+
+| Review IDs | Resolution |
+|---|---|
+| 1-4 | Full-width compact map layouts; retained profiles with guest privacy; account-owned street reports and Room migration. |
+| 5-12 | Future-only reminders; corrected separator and plurals; one Back action; honest zone controls/attribution; unsupported filters disabled; verified addresses and explicit map placement. |
+| 13-20 | Eight-second location timeout; accurate guest tracking notice; no assumed address; lookup availability shown before checking; official emergency contacts; interactive status-coloured staff pins; temporary save snackbar; clearly scoped analytics groups. |
+| 21-29 | Large-text map space; landscape rail and compact portrait labels; scrollable repair actions; readable parking results; guest sign-in Back; unavailable-payment explanation; hidden pseudo-addresses; real council-zone selection. |
+| 30-38 | Rounded report filters, attachments and chevrons; transparent CAZ illustration; login landscape; separate account/password lines; lockout button and final-attempt warning; documented grouped Home layout; shorter search labels; one provider notice. |
+| 39-47 | Map loading feedback; location button kept above results; wrapping filters with active area; selected-pin legend; meaningful short distances and postcode framing; car-park title before notice; named navigation; full zone names and accurate permit-notice placement. |
+| 48-56 | Documented local-permit heading and disclaimer; teal zone selection; Cancel and save confirmation; one zone disclaimer; category icons; location confirmation; live error counter; confirmation removed from status back stack; status map/photos and contextual reports action. |
+| 57-65 | Full-width camera categories with hardware-conditional flash; normally themed permission fallback and Settings; wrapping attachments; location Settings; teal repair icons; repair-specific photo descriptions; matching confirmation hierarchy; distinct status chips; full-size attachments. |
+| 66-74 | Debug reminder hidden by default; wrench repair icon; sign-out confirmation; staff account notice without duplicate heading; save snackbar; retained field guidance; large-text stepper/button spacing; consistent offline wording; separated CAZ guidance/error and neutral placeholder. |
+| T1-T8 | Zone separator, report plurals, Sep date format, Unicode ellipses, test-account wording, Staff naming, app payment message and example-data reminder wording. |
+| T9-T16 | Consistent example wording; initial DVLA availability; updated-zone message; plain map-data explanation; disabled unsupported filters; readable location label; accurate parking menu. |
+| T17-T24 | Search services; Close; permit above; normalised opening hours; no pseudo-address; honest guest tracking; consistent reference punctuation and profile-save message. |
+| T25-T31 | Use my location; OK; lowercase council outside the proper name; hidden debug action; named approximate zone match; Visit; consistent offline message. |
+
+Verification on the review branch: 354 JVM tests pass; both vehicle-server tests pass; debug/release builds pass; lint reports no errors (103 warnings). All 60 discovered emulator cases were checked across three batches and focused reruns: 49 passed and 11 required-fixture cases were skipped. Six additional layout configurations cover 720x1280, 1280x720, 2400x1080, 1600x2560, large text and dark landscape. The Android emulator system crash and launcher error were recovered before these successful batches.
+
+A further 8 opt-in checks passed for live parking, external navigation/gallery and granted/denied permission flows, including returning from camera Settings.
+
+Evidence: [build summary](evidence/review-regressions/build-summary.json), [device results](evidence/review-regressions/device-results.json), [small portrait parking](evidence/review-regressions/small-portrait-parking.png), [small landscape permit](evidence/review-regressions/small-landscape-permit.png), [large-text repair form](evidence/review-regressions/large-font-repair-room.png), [dark landscape CAZ](evidence/review-regressions/dark-small-landscape-caz.png) and [staff map selection](evidence/review-regressions/staff-map-selection.png).
+
+The tablet check uses a resized emulator viewport. Physical-device and spoken TalkBack checks, and waiting until a future reminder actually arrives, are not claimed. Reminder dates, positive delays, permission handling and persistence have automated checks. Older reports that had no account association remain in staff records; ownership is not guessed during migration.

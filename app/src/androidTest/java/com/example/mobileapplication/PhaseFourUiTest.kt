@@ -28,7 +28,12 @@ class PhaseFourUiTest {
         com.example.mobileapplication.data.repository.DataStorePermitStore(InstrumentationRegistry.getInstrumentation().targetContext)
             .savePermit(com.example.mobileapplication.data.repository.SamplePermit.permit)
     }
-    private fun tab(label: String) = ui.onNode(hasText(label) and isSelectable()).performClick()
+    private fun tab(label: String) {
+        ui.waitUntil(15_000) { runCatching {
+            ui.onAllNodes(hasText(label) and isSelectable()).fetchSemanticsNodes().isNotEmpty()
+        }.getOrDefault(false) }
+        ui.onNode(hasText(label) and isSelectable()).reveal().performClick()
+    }
     private fun tap(text: String) = ui.onNodeWithText(text).performClick()
     private fun screenshot(name: String) {
         ui.waitForIdle()
@@ -118,6 +123,9 @@ class PhaseFourUiTest {
         screenshot("12-camera-denied")
         tap("Open app settings")
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        // Allow the external Settings activity to finish its transition before changing permission.
+        android.os.SystemClock.sleep(3_000)
+        screenshot("12a-app-settings")
         android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(
             "pm grant ${instrumentation.targetContext.packageName} android.permission.CAMERA"
         )).use { it.readBytes() }
@@ -130,7 +138,8 @@ class PhaseFourUiTest {
 
     /** The shutter is enabled only once the camera preview is showing. */
     private fun waitForShutter() = ui.waitUntil(30000) {
-        ui.onAllNodes(hasContentDescription("Take photo") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        runCatching { ui.onAllNodes(hasContentDescription("Take photo") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+            .getOrDefault(false)
     }
 
     @Test fun cameraCaptureAndRemoval() {
@@ -157,8 +166,9 @@ class PhaseFourUiTest {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "allowed")
         tab("Parking"); tap("Find parking")
         ui.onNodeWithContentDescription("Use my location").performClick()
-        ui.waitUntil(10000) { ui.onAllNodesWithText("Nearest first · example prices and spaces, not live")
+        ui.waitUntil(15000) { ui.onAllNodesWithText("Nearest car parks")
             .fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Nearest car parks").reveal().assertIsDisplayed()
         screenshot("15-location-sorted")
     }
 

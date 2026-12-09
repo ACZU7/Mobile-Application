@@ -1,0 +1,21 @@
+{
+  "toolchain": {
+    "agp": "9.0.1",
+    "gradle": "9.1.0",
+    "kotlin": "2.2.10"
+  },
+  "unit": {
+    "tests": 354,
+    "failures": 0,
+    "errors": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 103
+  },
+  "sha256": {
+    "app-debug.apk": "646adafba61d94c1c272e66c490be3aa38a55b92bda8434e74703dd79a77342a",
+    "app-release-unsigned.apk": "695877045cb813e196924ed6123c170c9e3f95768babbf3b55c3c12502afac14",
+    "app-debug-androidTest.apk": "78aca8fe4885ef65f7edd17b6b137b46fece5cb40edf310d08718c0c77f322d7"
+  }
+}

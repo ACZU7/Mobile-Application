@@ -202,3 +202,8 @@ The current combined-version results are recorded in [integration verification](
 ## Profile consistency verification - 9 December 2026
 
 [Latest verification](evidence/profile-consistency-2026-12-09/README.md) covers shared registration between Profile, permits and CAZ; postcode changes in Parking and permit zones; activity recreation; cleared details; guest access; and failed-save retry. The complete emulator run discovered 55 cases: 47 passed and eight were skipped. Source is included in main through PR #14. Hosted CI was unavailable because of the account billing lock; these results are local.
+
+
+## Final review remediation
+
+The [review resolution record](final-review.md#follow-up-changes) covers all 74 findings and 31 text corrections. 354 JVM tests and both vehicle-server tests pass; debug and release builds pass, with no lint errors. Across the three emulator batches and focused reruns, 49 cases passed and 11 fixture cases were skipped. A further 8 opt-in checks passed for live parking, external navigation/gallery and granted/denied permission flows, including returning from camera Settings. Additional responsive checks cover compact portrait, two landscape sizes, tablet size, large text and dark mode. Results are local to the review branch, pending peer review and merge.

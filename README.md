@@ -75,7 +75,7 @@ Each screen follows the same pattern: the composable shows state, the ViewModel 
 | Emulator (instrumented) tests | `app/src/androidTest/` | `./gradlew :app:connectedDebugAndroidTest` with an emulator running |
 | Vehicle server tests | `vehicle-api/server.test.mjs` | `node --test vehicle-api/server.test.mjs` |
 
-Latest results on the merged version (9 December 2026): 345 unit tests pass, 47 emulator cases pass, and 8 cases that need special set-up are reported as skipped. Details: [test plan](docs/test-plan.md) and [verification record](docs/evidence/profile-consistency-2026-12-09/README.md). On Windows, use `gradlew.bat`. A GitHub Actions workflow (`.github/workflows/android.yml`) is set up to run the build, unit tests, lint and emulator tests; the latest results above were run locally.
+Latest review-branch results: 354 unit tests pass; 49 emulator cases pass, with 11 special-fixture skips. Six additional layout configurations are checked. Debug/release builds and lint pass. Details: [final review resolutions](docs/final-review.md#follow-up-changes) and [test plan](docs/test-plan.md). These fixes await peer review and merge; earlier toolchain figures above describe the previous merged snapshot.
 
 ### 6. Documents
 
