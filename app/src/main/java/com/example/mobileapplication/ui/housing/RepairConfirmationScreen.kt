@@ -51,7 +51,9 @@ import com.example.mobileapplication.ui.theme.extendedColors
 import java.time.LocalDate
 
 /**
- * Shown straight after a repair request is submitted.
+ * Shown straight after a repair request is submitted. Laid out like the street
+ * "Report received" screen: a Back arrow, the tick and heading, the details, then
+ * Done, View progress and "Report another repair".
  *
  * It displays a green success tick, the generated reference in large text with
  * its status chip, and the chosen room, problem, description and appointment
@@ -77,13 +79,8 @@ fun RepairConfirmationScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { TopBar(title = stringResource(R.string.housing_confirmation_title), onBack = null) },
-        bottomBar = {
-            // Pinned below the scrolling content so both actions are always visible.
-            if (request != null) {
-                ConfirmationActions(onViewProgress = onViewProgress, onDone = onDone)
-            }
-        }
+        // A Back arrow like the street "Report received" screen; it does the same as Done.
+        topBar = { TopBar(title = stringResource(R.string.housing_confirmation_title), onBack = onDone) }
     ) { innerPadding ->
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -137,30 +134,18 @@ fun RepairConfirmationScreen(
 
                 ReferenceCard(request)
                 RepairDetailsCard(request = request)
-                TextButton(onClick = onReportAnother, modifier = Modifier.heightIn(min = Dimens.ButtonHeight)) {
+                // Same order as the street "Report received" screen: Done, the status, then "another".
+                PrimaryButton(text = stringResource(R.string.housing_confirmation_done), onClick = onDone)
+                SecondaryButton(text = stringResource(R.string.housing_confirmation_view_progress), onClick = onViewProgress)
+                TextButton(
+                    onClick = onReportAnother,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.ButtonHeight)
+                ) {
                     Text(stringResource(R.string.housing_confirmation_another), style = MaterialTheme.typography.labelLarge)
                 }
             }
-        }
-    }
-}
-
-/** The "Done" and "View progress" buttons at the bottom of the screen. */
-@Composable
-private fun ConfirmationActions(onViewProgress: () -> Unit, onDone: () -> Unit) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(Dimens.ScreenPadding)
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing),
-            modifier = Modifier.widthIn(max = Dimens.MaxContentWidth)
-        ) {
-            PrimaryButton(text = stringResource(R.string.housing_confirmation_done), onClick = onDone)
-            SecondaryButton(text = stringResource(R.string.housing_confirmation_view_progress), onClick = onViewProgress)
         }
     }
 }
