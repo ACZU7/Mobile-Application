@@ -276,7 +276,7 @@
     <string name="home_greeting_evening">Good evening, %1$s</string>
     <string name="home_greeting_welcome">Welcome</string>
     <string name="home_subtitle">How can we help you today?</string>
-    <string name="home_search_placeholder">Search services or report an issue</string>
+    <string name="home_search_placeholder">Search services</string>
     <string name="home_search_clear">Clear search</string>
     <string name="home_search_no_results">No services match \u201c%1$s\u201d. Try parking, repair or rent.</string>
     <string name="home_activity_heading">Your activity</string>
