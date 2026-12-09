@@ -61,7 +61,7 @@ class PhaseFourUiTest {
         androidx.test.espresso.Espresso.pressBack()
         ui.onNodeWithText("Permit zones").reveal().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Remind me before it expires").fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText("Sample resident permit and reminder").reveal().assertIsDisplayed()
+        ui.onNodeWithText("Your resident's permit").reveal().assertIsDisplayed()
         screenshot("03-permit")
     }
 

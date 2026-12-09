@@ -173,7 +173,7 @@ class CleanAirZoneViewModel(
                     vehicleLookup = com.example.mobileapplication.data.remote.VehicleLookupApi(
                         com.example.mobileapplication.BuildConfig.VEHICLE_API_URL,
                         com.example.mobileapplication.BuildConfig.VEHICLE_API_TOKEN),
-                    savedVehicle = DataStoreProfileRepository(this[APPLICATION_KEY]!!).profile
+                    savedVehicle = com.example.mobileapplication.data.repository.residentProfile(this[APPLICATION_KEY]!!)
                         .map { it.vehicleRegistration }
                         .distinctUntilChanged()
                 )

@@ -37,7 +37,7 @@ class PermitZonesLiveUiTest {
             ui.onNodeWithText("Permit zones").performScrollTo().performClick()
             ui.waitUntil(45_000) { ui.onAllNodesWithText("Mapped zone at this location: CPZ").fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText("Official zone rules and permits").assertExists()
-            ui.onNodeWithText("Sample resident permit and reminder").assertExists()
+            ui.onNodeWithText("Your resident's permit").assertExists()
             ui.onNodeWithText("CM", useUnmergedTree = false).performScrollTo().performClick()
             ui.onNodeWithText("Zone code: CM").assertIsDisplayed()
             ui.onNodeWithText("Council status: In force").assertIsDisplayed()

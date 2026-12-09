@@ -60,7 +60,7 @@ class DashboardUiTest {
             // The resident screens are outside the admin section: sign out and continue as a guest to check them.
             tap("Account"); tap("Sign out")
             ui.waitUntil(10000) { ui.onAllNodesWithText("Continue as guest").fetchSemanticsNodes().isNotEmpty() }
-            tap("Continue as guest")
+            AuthRepository.getInstance(context).signIn("resident@example.com", "Resident-Demo-2026")
             ui.waitUntil(10000) { ui.onAllNodes(hasText("Streets") and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
             tap("Streets"); tap("My reports")
             ui.onAllNodesWithText(context.getString(desired.labelRes)).onFirst().assertExists()

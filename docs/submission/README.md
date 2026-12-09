@@ -6,7 +6,6 @@ The supplied coursework brief requires an individual ZIP named `MACoursework_Gro
 
 - `Bristol-City-Companion-Design-Document.pdf`: the template-aligned design with source-checked research, 24 wireframes, supported original/refined composites and current implementation boundaries. The previous PDF is preserved privately.
 - `Contribution_Mini_Report.docx`: current contribution/environment record, unsigned until both students agree. Student identifiers remain in ignored local settings and generated documents; missing identifiers await confirmation.
-- `omar-walkthrough.md`: current 7:40 group rehearsal guide, including individual code explanations and limitations.
 - `../evidence/template-alignment/README.md`: actual final checks, commands and retained device evidence.
 
 The final contribution allocation and AI assistance are recorded in [contributions.md](../../contributions.md). Current application behaviour is summarised in the root README. Identified documents and submission archives remain local.

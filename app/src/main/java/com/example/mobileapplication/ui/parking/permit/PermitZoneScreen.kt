@@ -152,7 +152,7 @@ fun PermitZoneScreen(
                         com.example.mobileapplication.ui.shared.SecondaryButton(stringResource(R.string.permit_live_official), onOpenZone)
                     } else ZoneResultCard(state, onZoneSelected)
                     Text(
-                        stringResource(if (state.liveZones) R.string.permit_demo_heading else R.string.permit_your_permit), style = MaterialTheme.typography.titleMedium,
+                        stringResource(R.string.permit_your_permit), style = MaterialTheme.typography.titleMedium,
 
                         fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }
                     )
@@ -345,4 +345,3 @@ private fun LiveZoneResult(state: PermitUiState) {
     Text(message, style = MaterialTheme.typography.titleMedium)
     Text(stringResource(if (state.fromPostcode) R.string.permit_live_approximate else R.string.permit_live_rules_notice), style = MaterialTheme.typography.bodySmall)
 }
-

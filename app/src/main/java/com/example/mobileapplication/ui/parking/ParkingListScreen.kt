@@ -292,4 +292,3 @@ internal fun feedNotice(status: com.example.mobileapplication.data.repository.Fe
     com.example.mobileapplication.data.repository.FeedStatus.CACHED -> R.string.parking_live_cached
     com.example.mobileapplication.data.repository.FeedStatus.ERROR -> R.string.parking_live_error
 }
-

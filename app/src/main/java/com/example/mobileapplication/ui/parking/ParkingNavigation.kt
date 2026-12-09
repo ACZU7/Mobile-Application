@@ -71,7 +71,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             val viewModel: ParkingViewModel = viewModel(viewModelStoreOwner = graphEntry, factory = viewModelFactory {
                 initializer {
                     ParkingViewModel(ParkingRepository.getLiveInstance(appContext),
-                        savedPostcode = DataStoreProfileRepository(appContext).profile.map { it.postcode }) { park ->
+                        savedPostcode = com.example.mobileapplication.data.repository.residentProfile(appContext).map { it.postcode }) { park ->
                         listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
                             appContext.getString(park.area.labelRes), appContext.getString(park.typeLabelRes)).joinToString(" ")
                     }
@@ -114,7 +114,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             val viewModel: ParkingViewModel = viewModel(viewModelStoreOwner = graphEntry, factory = viewModelFactory {
                 initializer {
                     ParkingViewModel(ParkingRepository.getLiveInstance(appContext),
-                        savedPostcode = DataStoreProfileRepository(appContext).profile.map { it.postcode }) { park ->
+                        savedPostcode = com.example.mobileapplication.data.repository.residentProfile(appContext).map { it.postcode }) { park ->
                         listOf(appContext.getString(park.nameRes), appContext.getString(park.addressRes),
                             appContext.getString(park.area.labelRes), appContext.getString(park.typeLabelRes)).joinToString(" ")
                     }
@@ -200,6 +200,6 @@ private fun permitViewModel(owner: NavBackStackEntry): PermitViewModel {
     return viewModel(viewModelStoreOwner = owner, factory = viewModelFactory {
         initializer { PermitViewModel(DataStorePermitStore(context), WorkManagerPermitReminderScheduler(context),
             loadZones = com.example.mobileapplication.data.remote.CouncilPermitZoneApi(context)::load,
-            savedPostcode = DataStoreProfileRepository(context).profile.map { it.postcode }) }
+            savedPostcode = com.example.mobileapplication.data.repository.residentProfile(context).map { it.postcode }) }
     })
 }
