@@ -152,3 +152,47 @@ What worked well: sign-in errors and the 5-try lockout; all form validation; the
 - **Emulator noise.** At start-up the emulator showed "System UI isn't responding". This is not the app.
 
 The emulator is still running. I set font size, dark mode, rotation and screen size back to normal. The app is signed in as the resident, and the internet is on.
+
+## 5. Fixed by Mohammad
+
+Fixed on branch `fix/mohammad-review` (9 December 2026). Screenshots are in [evidence/fixes-mohammad](evidence/fixes-mohammad/), named after the item number.
+
+| # | Fix |
+| --- | --- |
+| 3 | Each account keeps its own profile. Signing out and back in, or switching resident → staff → resident, keeps the name, postcode and vehicle. A guest sees an empty profile and cannot change it. "Clear my details" clears only the current account. A profile saved by an older version, with no account attached, is removed once when the app updates. |
+| 16 | When the vehicle lookup isn't set up, an info box says so at the top. The official checker becomes the main button, and the DVLA promise is hidden (T11). |
+| 17 | The emergency box has two tappable numbers, 0117 922 2200 (8.30am to 6pm) and 0117 922 2050 (6pm to 8.30am), which open the dialler. It also links to the council's "Report a repair" page. |
+| 22, 23 | In landscape the tabs move to a side rail and the headers are smaller. On narrow screens the tab labels shrink to fit. |
+| 24 | On short screens the whole repair step scrolls, Next included. The last step is now called "Visit" (T30). |
+| 26 | "Sign in" from a guest screen opens Login on top. Back returns to that screen as a guest. |
+| 27 | "Pay rent" is a secondary button, with "Payments aren't available in this app." under it. |
+| 31 | The dark-mode bridge picture has no grey box. |
+| 32–34 | Login has a Bristol skyline picture at the bottom. The sample email and password are on separate lines. "1 try left" shows before the last attempt, and Sign in is off during the 30-second lock. |
+| 35, 36 | The Clean Air Zone tile is under Parking on Home. The search placeholder is "Search services" (T17). When Clean Air Zone is opened from Home, the Parking tab is highlighted; opened from the Streets menu, Streets stays highlighted. |
+| 59, 62 | Photos wrap onto a second row when they don't fit, on both the repair and the street report screens. Repair photos are read out as "Photo 1 of the repair problem". |
+| 61 | Room and problem icons on Report a repair are teal. |
+| 63 | The repair confirmation has a Back arrow and the street "Report received" layout. |
+| 64 | In My repairs the status chip is on its own line. "Appointment booked" is purple, so it looks different from "Repair in progress". |
+| 65 | Tapping a repair photo opens it full screen, on the resident's progress screen and the staff repair screen. |
+| 66 / T28 | "Debug: show test reminder now" only appears when a developer setting is on. It is off by default, even in debug builds. |
+| 67 | "Report a repair" on Rent account uses the wrench icon. |
+| 68 | Sign out asks "Sign out?" first, on Profile and staff Account. |
+| 69 | Staff Account has no second "Account" label and shows the staff notice. |
+| 71 | The postcode error and the Postcodes.io help text show together. |
+| 72 | At the largest font, step labels shrink a little instead of splitting a word. The demo notice has padding, and buttons grow taller when the text needs it. |
+| 74 | Clean Air Zone has space above the error, a gap before the DVLA notice (shown only when the lookup is set up), and the plate placeholder "Enter registration". |
+| T3 | One date pattern everywhere: "14 Sep 2026". |
+| T5–T8, T10 | New wording, as suggested in section 3. |
+| T6 | "Admin" is now "Staff" in the text. The code, the roles and the admin@example.com login are unchanged. |
+| T4, T9, T23–T27 | Applied in Mohammad's string file. The places left in Omar's files are listed in [fixes-for-omar.md](fixes-for-omar.md). |
+
+Also fixed while testing:
+
+- Clean Air Zone no longer shows "not connected yet" twice.
+- Signed-in device tests now start with an empty profile, so details saved earlier can't change their result.
+
+Tests after the fixes:
+
+- **Unit tests:** 385 passed.
+- **Emulator:** 45 cases passed; the 11 opt-in cases were skipped as designed; none failed.
+- **Builds:** the release build and lint pass (0 lint errors).
