@@ -2,7 +2,9 @@
 
 ## Test approach
 
-Latest combined-source verification: [9 December profile consistency](evidence/profile-consistency-2026-12-09/README.md). All 345 unit tests passed; debug/release and test assemblies and lint passed. The full emulator run passed 47 cases, skipped eight fixture-dependent cases and had no failures. These results supersede earlier totals. Dated sections below describe their tested versions; obsolete sample-parking editing and prototype-only geography are historical features.
+**Current results (9 December 2026, merged main):** 345 unit tests pass; debug, release and test builds and lint pass; the full emulator run passed 47 cases with 8 fixture-dependent cases skipped and no failures. See [profile consistency verification](evidence/profile-consistency-2026-12-09/README.md). These results supersede earlier totals.
+
+The dated sections below are kept as history. Each one applies to the version tested on that date, so earlier sample-data, staff-parking-editor and prototype-geography results are superseded by the live-data integration of 8–9 December.
 
 Test every acceptance criterion manually on the primary emulator. Repeat key tests on a second Android screen size and, if available, a physical Android device. Keep screenshots or short screen recordings as evidence.
 
@@ -17,7 +19,7 @@ Test every acceptance criterion manually on the primary emulator. Repeat key tes
 | T05 | Submit an incomplete street report. | Required-field validation clearly explains what must be corrected. | Omar Abdelatty |
 | T06 | Submit a valid housing repair. | The repair is confirmed with selected room, problem, optional photos (up to 3) and appointment preference. | Mohammad AlAbwah |
 | T07 | Open housing repair progress. | Saved repair data and demonstration status are shown. | Mohammad AlAbwah |
-| T08 | Enter valid and invalid CAZ registrations. | Validation is clear; every result states that it is a prototype result and provides an official-checker action. | Mohammad AlAbwah |
+| T08 | Enter valid and invalid CAZ registrations. | Validation is clear; a valid plate shows DVLA vehicle details when the backend is configured, or a clear unavailable message when it is not; the official-checker action is always offered. (Earlier dated results below tested the prototype rules used before 8 December.) | Mohammad AlAbwah |
 | T09 | Test large font size and a second screen size. | Core labels/actions remain visible, usable and not clipped. | Omar Abdelatty + Mohammad AlAbwah |
 | T10 | Deny camera/notification permissions. | The affected flow remains usable and gives an appropriate explanation. | Omar Abdelatty + Mohammad AlAbwah |
 
