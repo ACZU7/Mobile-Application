@@ -4,6 +4,17 @@ import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -66,7 +77,8 @@ import com.example.mobileapplication.ui.theme.extendedColors
 import kotlinx.coroutines.launch
 
 /**
- * The app shell: the bottom navigation and the navigation host.
+ * The app shell: the tabs and the navigation host. The tabs are a bottom bar, or a side
+ * NavigationRail on wide landscape windows ([AdaptiveLayout.usesNavigationRail]).
  *
  * There is no app-wide top bar. Every screen draws its own [com.example.mobileapplication.ui.shared.TopBar],
  * and Home has its own teal header, so the status bar area is teal on Home only.
@@ -124,6 +136,15 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
     }
     StatusBarIcons(onTealHeader = isHome)
 
+    // Mockup 5: the camera (street issues and housing repairs) is full screen, so the tabs are hidden there.
+    // They are hidden on Login too, because nothing behind it is open until someone signs in.
+    val showNavigation = currentDestination != null && currentDestination.route !in fullScreenRoutes && !isLogin
+    // Admins get the admin section's tabs; everyone else gets the resident tabs.
+    val tabs: List<BottomTab> = if (role == Role.ADMIN) AdminDestination.entries else AppDestination.bottomNavigation
+    val configuration = LocalConfiguration.current
+    val useRail = AdaptiveLayout.usesNavigationRail(configuration.screenWidthDp, configuration.screenHeightDp)
+    val compactLabels = AdaptiveLayout.usesCompactTabLabels(configuration.screenWidthDp, tabs.size)
+
     Scaffold(
         // Behind the status bar: teal on Home so its header reaches the top of the screen,
         // and the Login background on Login.
@@ -134,12 +155,7 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            // Mockup 5: the camera (street issues and housing repairs) is full screen, so the bottom bar is hidden there.
-            // It is hidden on Login too, because nothing behind it is open until someone signs in.
-            val showBar = currentDestination != null && currentDestination.route !in fullScreenRoutes && !isLogin
-            // Admins get the admin section's tabs; everyone else gets the resident tabs.
-            val tabs: List<BottomTab> = if (role == Role.ADMIN) AdminDestination.entries else AppDestination.bottomNavigation
-            if (showBar) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            if (showNavigation && !useRail) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 tabs.forEach { destination ->
                     val label = stringResource(destination.labelRes)
                     NavigationBarItem(
@@ -155,69 +171,124 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                         onClick = { navController.onTabTapped(destination, currentDestination) },
                         // The label below already names the tab, so the icon has no description of its own.
                         icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { TabLabel(label) }
+                        label = { TabLabel(label, compact = compactLabels) }
                     )
                 }
             }
         }
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = startDestination,
+        Row(
             // consumeWindowInsets tells screens with their own Scaffold that the system bars
             // are already handled here, so they don't add the same space again.
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
-                // Every screen shrinks to fit above the keyboard, so its top bar and buttons stay visible.
-                .imePadding()
         ) {
-            loginScreen(navController)
-            homeScreen(
-                onServiceSelected = { navController.openService(it) },
-                onSignIn = sessionViewModel::onGuestSignIn,
-                onLatestRepairSelected = { request ->
-                    navController.openInTab(
-                        AppDestination.Housing,
-                        tabStartRoute = HousingRoutes.HOME,
-                        screenRoute = HousingRoutes.progressFor(request.reference)
-                    )
-                },
-                onStreetReportSelected = { report ->
-                    navController.openInTab(
-                        AppDestination.Streets,
-                        tabStartRoute = StreetRoutes.MENU,
-                        screenRoute = StreetRoutes.statusFor(report.reference)
+            // Phones on their side and tablets: the tabs go down the side, so the screens keep their height.
+            if (showNavigation && useRail) NavigationRail(
+                containerColor = MaterialTheme.colorScheme.surface,
+                windowInsets = WindowInsets(0, 0, 0, 0)
+            ) {
+                Spacer(Modifier.weight(1f))
+                tabs.forEach { destination ->
+                    NavigationRailItem(
+                        selected = destination.isSelected(currentDestination),
+                        colors = NavigationRailItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        onClick = { navController.onTabTapped(destination, currentDestination) },
+                        icon = { Icon(destination.icon, contentDescription = null) },
+                        label = { TabLabel(stringResource(destination.labelRes), compact = false) }
                     )
                 }
-            )
-            parkingGraph(navController)
-            streetIssuesGraph(navController)
-            housingGraph(navController)
-            cleanAirZoneGraph(navController)
-            profileGraph(
-                navController,
-                // On top of Profile, so Back returns there.
-                onRentReminder = { navController.navigate(HousingRoutes.RENT_ACCOUNT) { launchSingleTop = true } },
-                onPermitReminder = { navController.navigate(ParkingRoutes.PERMIT) { launchSingleTop = true } }
-            )
-            adminGraph(navController)
+                Spacer(Modifier.weight(1f))
+            }
+            NavHost(
+                navController = navController,
+                startDestination = startDestination,
+                modifier = Modifier
+                    .weight(1f)
+                    // Every screen shrinks to fit above the keyboard, so its top bar and buttons stay visible.
+                    .imePadding()
+            ) {
+                loginScreen(navController)
+                homeScreen(
+                    onServiceSelected = { navController.openService(it) },
+                    onSignIn = sessionViewModel::onGuestSignIn,
+                    onLatestRepairSelected = { request ->
+                        navController.openInTab(
+                            AppDestination.Housing,
+                            tabStartRoute = HousingRoutes.HOME,
+                            screenRoute = HousingRoutes.progressFor(request.reference)
+                        )
+                    },
+                    onStreetReportSelected = { report ->
+                        navController.openInTab(
+                            AppDestination.Streets,
+                            tabStartRoute = StreetRoutes.MENU,
+                            screenRoute = StreetRoutes.statusFor(report.reference)
+                        )
+                    }
+                )
+                parkingGraph(navController)
+                streetIssuesGraph(navController)
+                housingGraph(navController)
+                cleanAirZoneGraph(navController)
+                profileGraph(
+                    navController,
+                    // On top of Profile, so Back returns there.
+                    onRentReminder = { navController.navigate(HousingRoutes.RENT_ACCOUNT) { launchSingleTop = true } },
+                    onPermitReminder = { navController.navigate(ParkingRoutes.PERMIT) { launchSingleTop = true } }
+                )
+                adminGraph(navController)
+            }
         }
     }
 }
 
 /**
- * A bottom bar label. Five labels share the width of the phone, so they grow with
- * the system font only up to [MAX_TAB_FONT_SCALE]; any larger and they are cut off.
+ * A tab label. Five labels share the width of the phone, so they grow with
+ * the system font only up to [MAX_TAB_FONT_SCALE].
+ *
+ * On narrow screens ([compact]) the label uses a smaller style and shrinks further
+ * until it fits, so it is never cut off ("Parki…").
  */
 @Composable
-private fun TabLabel(text: String) {
+private fun TabLabel(text: String, compact: Boolean) {
     val density = LocalDensity.current
     val capped = Density(density.density, density.fontScale.coerceAtMost(MAX_TAB_FONT_SCALE))
     CompositionLocalProvider(LocalDensity provides capped) {
-        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (!compact) {
+            Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            return@CompositionLocalProvider
+        }
+        val start = MaterialTheme.typography.labelSmall
+        var fontSize by remember(text) { mutableStateOf(start.fontSize) }
+        var fits by remember(text) { mutableStateOf(false) }
+        Text(
+            text = text,
+            style = start.copy(fontSize = fontSize),
+            maxLines = 1,
+            softWrap = false,
+            onTextLayout = { layout ->
+                if (layout.hasVisualOverflow && fontSize.value > MIN_TAB_LABEL_SP) {
+                    fontSize = (fontSize.value * 0.9f).coerceAtLeast(MIN_TAB_LABEL_SP).sp
+                } else {
+                    fits = true
+                }
+            },
+            // Not drawn until it fits, so a cut-off label never flashes up.
+            modifier = Modifier.drawWithContent { if (fits) drawContent() }
+        )
     }
 }
+
+/** The smallest a narrow-screen tab label shrinks to. */
+private const val MIN_TAB_LABEL_SP = 8f
 
 private const val MAX_TAB_FONT_SCALE = 1.2f
 
