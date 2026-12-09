@@ -69,7 +69,7 @@
     <string name="housing_step_room">Room</string>
     <string name="housing_step_problem">Problem</string>
     <string name="housing_step_photos">Photos</string>
-    <string name="housing_step_appointment">Appointment</string>
+    <string name="housing_step_appointment">Visit</string>
     <string name="housing_room_title">Which room is the problem in?</string>
     <string name="housing_room_subtitle">Select the room where the repair is needed.</string>
     <string name="housing_problem_title">What is the problem?</string>
@@ -77,6 +77,8 @@
     <string name="housing_emergency_title">Is this an emergency?</string>
     <string name="housing_emergency_body">Call the council\'s emergency repairs line. Don\'t wait for this form.</string>
     <string name="housing_emergency_sample">Find the phone number on the council\'s website.</string>
+    <string name="housing_emergency_link">Open the council website</string>
+    <string name="housing_emergency_link_fallback">No app on this phone can open web links. Go to %1$s</string>
     <string name="housing_photos_title">Add photos of the problem</string>
     <string name="housing_photos_skip_hint">Photos are optional. Tap Next to continue without them.</string>
     <string name="housing_photos_continue_without">Continue without photos</string>

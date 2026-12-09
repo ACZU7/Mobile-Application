@@ -43,6 +43,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -82,6 +91,8 @@ import com.example.mobileapplication.ui.theme.extendedColors
  * @param onAddPhoto Called when the user taps "Add photo" on step 3 (opens the camera).
  * @param onRemovePhoto Called with a photo's URI when the user removes it on step 3.
  * @param onNext Called when the user taps "Next" (or "Submit" on the last step).
+ * @param onOpenCouncilWebsite Called when the user taps the link in the emergency box.
+ * Returns false when no app on the phone can open web links; the address is then shown as text.
  * @param onPreviousStep Called when the user goes back from any step after the first.
  * @param onExit Called when the user taps the back arrow on the first step. Pass
  * null when there is nowhere to go back to; the arrow is then hidden on that step.
@@ -98,7 +109,8 @@ fun RepairFormScreen(
     onNext: () -> Unit,
     onPreviousStep: () -> Unit,
     onExit: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenCouncilWebsite: () -> Boolean = { false }
 ) {
     val isFirstStep = state.step.ordinal == 0
 
@@ -107,6 +119,19 @@ fun RepairFormScreen(
 
     // The system back button steps back through the wizard before leaving it.
     BackHandler(enabled = !isFirstStep, onBack = onPreviousStep)
+
+    // Below this height a fixed Next button hides most of the step, so the whole step scrolls.
+    val shortScreen = LocalConfiguration.current.screenHeightDp < ShortScreenHeightDp
+    val nextButton = @Composable {
+        PrimaryButton(
+            text = stringResource(if (state.isLastStep) R.string.housing_form_submit else R.string.housing_form_next),
+            onClick = {
+                nextTaps++
+                onNext()
+            },
+            modifier = Modifier.widthIn(max = Dimens.MaxContentWidth)
+        )
+    }
 
     Scaffold(
         modifier = modifier,
@@ -118,21 +143,15 @@ fun RepairFormScreen(
             )
         },
         bottomBar = {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(Dimens.ScreenPadding)
-            ) {
-                PrimaryButton(
-                    text = stringResource(if (state.isLastStep) R.string.housing_form_submit else R.string.housing_form_next),
-                    onClick = {
-                        nextTaps++
-                        onNext()
-                    },
-                    modifier = Modifier.widthIn(max = Dimens.MaxContentWidth)
-                )
+            // On short screens (small phones, landscape) the button scrolls with the step instead.
+            if (!shortScreen) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(Dimens.ScreenPadding)
+                ) { nextButton() }
             }
         }
     ) { innerPadding ->
@@ -159,11 +178,15 @@ fun RepairFormScreen(
                     Spacer(Modifier.height(24.dp))
                     when (state.step) {
                         RepairStep.ROOM -> RoomStep(state, nextTaps, onRoomSelected)
-                        RepairStep.PROBLEM -> ProblemStep(state, nextTaps, onIssueTypeSelected, onDescriptionChanged)
+                        RepairStep.PROBLEM -> ProblemStep(state, nextTaps, onIssueTypeSelected, onDescriptionChanged, onOpenCouncilWebsite)
                         RepairStep.PHOTOS -> PhotosStep(state, onAddPhoto, onRemovePhoto)
                         RepairStep.APPOINTMENT -> AppointmentStep(state, nextTaps, onAppointmentSelected)
                     }
                     Spacer(Modifier.height(Dimens.ScreenPadding))
+                    if (shortScreen) {
+                        nextButton()
+                        Spacer(Modifier.height(Dimens.ScreenPadding))
+                    }
                 }
             }
         }
@@ -190,7 +213,8 @@ private fun ProblemStep(
     state: RepairFormState,
     nextTaps: Int,
     onIssueTypeSelected: (IssueType) -> Unit,
-    onDescriptionChanged: (String) -> Unit
+    onDescriptionChanged: (String) -> Unit,
+    onOpenCouncilWebsite: () -> Boolean
 ) {
     StepHeader(R.string.housing_problem_title, R.string.housing_problem_subtitle)
     TileGrid(
@@ -203,7 +227,7 @@ private fun ProblemStep(
     state.issueTypeError?.let { FieldError(it, nextTaps, Modifier.padding(top = Dimens.GroupSpacing)) }
     if (state.mayBeEmergency) {
         Spacer(Modifier.height(Dimens.CardSpacing))
-        EmergencyNotice()
+        EmergencyNotice(onOpenCouncilWebsite)
     }
 
     Spacer(Modifier.height(Dimens.ScreenPadding))
@@ -226,11 +250,13 @@ private fun ProblemStep(
 }
 
 /**
- * "Is this an emergency?", for leaks and electrical faults. Sample advice only, so it
- * gives no phone number. Screen readers announce it when it appears.
+ * "Is this an emergency?", for leaks and electrical faults. It gives no phone number
+ * (we don't make one up); instead it links to the council website. Screen readers
+ * announce it when it appears.
  */
 @Composable
-private fun EmergencyNotice() {
+private fun EmergencyNotice(onOpenCouncilWebsite: () -> Boolean) {
+    var showAddress by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.extendedColors.statusInProgress
     Row(
         modifier = Modifier
@@ -262,6 +288,27 @@ private fun EmergencyNotice() {
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.content
             )
+            TextButton(
+                onClick = { showAddress = !onOpenCouncilWebsite() },
+                contentPadding = PaddingValues(0.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = colors.content)
+            ) {
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(Dimens.GroupSpacing))
+                Text(
+                    text = stringResource(R.string.housing_emergency_link),
+                    textDecoration = TextDecoration.Underline
+                )
+            }
+            if (showAddress) {
+                SelectionContainer {
+                    Text(
+                        text = stringResource(R.string.housing_emergency_link_fallback, COUNCIL_WEBSITE_URL),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.content
+                    )
+                }
+            }
         }
     }
 }
@@ -409,6 +456,16 @@ private fun FieldError(
         )
     }
 }
+
+/** Screens shorter than this (in dp) scroll the Next button with the step. */
+private const val ShortScreenHeightDp = 700
+
+/**
+ * The council website, opened from the emergency box.
+ * TODO: replace with the council's emergency housing repairs page once its address is confirmed;
+ * no such link exists in the app yet, so this is the council home page.
+ */
+const val COUNCIL_WEBSITE_URL = "https://www.bristol.gov.uk"
 
 /** Preview of step 1 with the kitchen selected, as in the mockup. */
 @Preview(showBackground = true, heightDp = 800)

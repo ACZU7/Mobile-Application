@@ -21,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.example.mobileapplication.ui.auth.canSeePersonalData
+import com.example.mobileapplication.ui.cleanairzone.BrowserLinkOpener
 import com.example.mobileapplication.ui.auth.sharedSessionViewModel
 import com.example.mobileapplication.ui.shared.SignInRequiredScreen
 
@@ -169,6 +170,7 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
                 },
                 onPreviousStep = { viewModel.onPreviousStep() },
                 onExit = if (canLeave) ({ navController.popBackStack() }) else null,
+                onOpenCouncilWebsite = { BrowserLinkOpener(context).open(COUNCIL_WEBSITE_URL) },
                 onNext = {
                     if (viewModel.onNext()) {
                         // Remove the form from the back stack so pressing Back on the
