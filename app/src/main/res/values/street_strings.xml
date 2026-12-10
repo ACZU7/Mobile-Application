@@ -67,7 +67,7 @@
     <string name="street_received_reference">Keep this reference to track your report.</string>
     <string name="street_done">Done</string>
     <string name="street_finding_address">Finding the address…</string>
-    <string name="street_address_not_found">We can\'t find a street name. Enter a street address, or choose another map point.</string>
+    <string name="street_address_not_found">We can\'t find an address for this point. Enter a street address, or choose another map point.</string>
     <string name="street_error_pin">Tap the map to show where the issue is.</string>
     <string name="street_discard_title">Discard this report?</string>
     <string name="street_discard_text">Your answers and photos will be lost.</string>

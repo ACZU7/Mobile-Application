@@ -31,6 +31,32 @@ internal fun addressMatchesQuery(query: String, street: String?, postcode: Strin
         (postal != null && requested.removeSuffix(" bristol").replace(" ", "") == postal.replace(" ", ""))
 }
 
+/** The parts of a geocoder result that a map point's label is made from. */
+internal data class PlaceParts(
+    val houseNumber: String? = null,
+    val street: String? = null,
+    val area: String? = null,
+    val town: String? = null,
+    val postcode: String? = null
+)
+
+/**
+ * The label for a map point, from the geocoder's results (nearest first).
+ * A main road often comes back without a street name, so this falls back in order:
+ * the nearest street, then the area or town, then the postcode. Null only when none of
+ * the results has any of them, which is the only case that should block a report.
+ */
+internal fun placeLabel(results: List<PlaceParts>): String? {
+    fun String?.clean() = this?.trim()?.takeIf { it.isNotEmpty() }
+    results.firstOrNull { it.street.clean() != null }?.let {
+        return listOfNotNull(it.houseNumber.clean(), it.street.clean(), it.town.clean(), it.postcode.clean()).joinToString(", ")
+    }
+    results.firstOrNull { it.area.clean() != null || it.town.clean() != null }?.let {
+        return listOfNotNull(it.area.clean(), it.town.clean(), it.postcode.clean()).distinct().joinToString(", ")
+    }
+    return results.firstNotNullOfOrNull { it.postcode.clean() }
+}
+
 /** A few main streets (approximate middle points), so the pin still moves with no internet connection. */
 object BristolStreets {
     private val streets = mapOf(
@@ -68,20 +94,16 @@ class BristolAddressFinder(context: Context) : AddressFinder {
             val geocoder = Geocoder(appContext, Locale.UK)
             val found = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 suspendCancellableCoroutine<List<Address>> { continuation ->
-                    geocoder.getFromLocation(latitude, longitude, 1, object : Geocoder.GeocodeListener {
+                    geocoder.getFromLocation(latitude, longitude, MAX_RESULTS, object : Geocoder.GeocodeListener {
                         override fun onGeocode(addresses: MutableList<Address>) { if (continuation.isActive) continuation.resume(addresses) }
                         override fun onError(errorMessage: String?) { if (continuation.isActive) continuation.resume(emptyList()) }
                     })
                 }
             } else withContext(Dispatchers.IO) {
                 @Suppress("DEPRECATION")
-                geocoder.getFromLocation(latitude, longitude, 1).orEmpty()
+                geocoder.getFromLocation(latitude, longitude, MAX_RESULTS).orEmpty()
             }
-            found.firstOrNull()?.let { address ->
-                address.thoroughfare?.takeIf { it.isNotBlank() }?.let { street ->
-                    listOfNotNull(address.subThoroughfare, street, address.locality, address.postalCode).joinToString(", ")
-                }
-            }
+            placeLabel(found.map { PlaceParts(it.subThoroughfare, it.thoroughfare, it.subLocality, it.locality, it.postalCode) })
         }
     } catch (cancelled: CancellationException) { throw cancelled }
     catch (_: Exception) { null }
