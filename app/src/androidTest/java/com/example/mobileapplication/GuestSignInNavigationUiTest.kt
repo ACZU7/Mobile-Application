@@ -30,9 +30,10 @@ import org.junit.Test
 import org.junit.rules.RuleChain
 
 /**
- * A guest signing in from inside Housing: the old back stack is cleared and the app moves
- * to Home. A Housing screen still drawn at that moment used to crash with
+ * A guest signing in from inside a tab: the old back stack is cleared and the app moves
+ * to Home. A screen still drawn at that moment used to crash with, for example,
  * "No destination with route housing is on the NavController's back stack".
+ * Housing, Parking and Streets are each checked: no crash, Home shows, and the tab then works.
  */
 class GuestSignInNavigationUiTest {
     val ui = createAndroidComposeRule<MainActivity>()
@@ -51,16 +52,7 @@ class GuestSignInNavigationUiTest {
         ui.onNodeWithText("Report a repair").performScrollTo().performClick()
         waitFor("Sign in to report a repair")
 
-        ui.onNodeWithText("Sign in").performClick()
-        waitFor("Continue as guest")
-        ui.onNode(hasSetTextAction() and hasText("Email")).performTextInput("resident@example.com")
-        ui.onNode(hasSetTextAction() and hasText("Password")).performTextInput("Resident-Demo-2026")
-        ui.onAllNodesWithText("Sign in")[0].performScrollTo().performClick()
-
-        // Home, with Login and the guest's Housing screens gone.
-        waitFor("How can we help you today?")
-        ui.waitForIdle()
-        assertEquals(Role.RESIDENT, runBlocking { AuthRepository.getInstance(context).session.first() }?.role)
+        signInAsResidentFromHere()
         ui.onAllNodesWithText("Sign in to report a repair").assertCountEquals(0)
 
         // Housing opens normally for the resident, and so does the repair form.
@@ -68,6 +60,77 @@ class GuestSignInNavigationUiTest {
         waitFor("What would you like to do?")
         ui.onNodeWithText("Report a repair").performScrollTo().performClick()
         waitFor("Which room is the problem in?")
+    }
+
+    @Test
+    fun guestSignsInFromParking_landsOnHome_andParkingStillWorks() {
+        tab("Parking")
+        waitFor("What would you like to do?")
+        // Find parking keeps its ViewModel on the parking graph; leave it on the back stack.
+        ui.onNodeWithText("Find parking").performScrollTo().performClick()
+        waitFor("Search car parks")
+        pressBack()
+        waitFor("Permit zones")
+        ui.onNodeWithText("Permit zones").performScrollTo().performClick()
+        waitFor("Sign in to see your permit")
+
+        signInAsResidentFromHere()
+        ui.onAllNodesWithText("Sign in to see your permit").assertCountEquals(0)
+
+        tab("Parking")
+        waitFor("What would you like to do?")
+        ui.onNodeWithText("Find parking").performScrollTo().performClick()
+        waitFor("Search car parks")
+        pressBack()
+        waitFor("Permit zones")
+        ui.onNodeWithText("Permit zones").performScrollTo().performClick()
+        waitFor("Your resident's permit")
+        ui.onAllNodesWithText("Sign in to see your permit").assertCountEquals(0)
+    }
+
+    @Test
+    fun guestSignsInFromStreets_landsOnHome_andStreetsStillWorks() {
+        tab("Streets")
+        waitFor("What would you like to do?")
+        // The report form keeps its ViewModel on the streets graph; leave it on the back stack.
+        ui.onNodeWithText("Report a street issue").performScrollTo().performClick()
+        waitFor("Issue type (required)")
+        pressBack()
+        waitFor("My reports")
+        ui.onNodeWithText("My reports").performScrollTo().performClick()
+        waitFor("Sign in to see your reports")
+
+        signInAsResidentFromHere()
+        ui.onAllNodesWithText("Sign in to see your reports").assertCountEquals(0)
+
+        tab("Streets")
+        waitFor("What would you like to do?")
+        ui.onNodeWithText("My reports").performScrollTo().performClick()
+        ui.waitForIdle()
+        ui.onAllNodesWithText("Sign in to see your reports").assertCountEquals(0)
+        pressBack()
+        waitFor("Report a street issue")
+        ui.onNodeWithText("Report a street issue").performScrollTo().performClick()
+        waitFor("Issue type (required)")
+    }
+
+    /** Taps the screen's Sign in button, signs in as the resident and waits for Home. */
+    private fun signInAsResidentFromHere() {
+        ui.onNodeWithText("Sign in").performScrollTo().performClick()
+        waitFor("Continue as guest")
+        ui.onNode(hasSetTextAction() and hasText("Email")).performTextInput("resident@example.com")
+        ui.onNode(hasSetTextAction() and hasText("Password")).performTextInput("Resident-Demo-2026")
+        ui.onAllNodesWithText("Sign in")[0].performScrollTo().performClick()
+
+        // Home, with Login and the guest's screens gone.
+        waitFor("How can we help you today?")
+        ui.waitForIdle()
+        assertEquals(Role.RESIDENT, runBlocking { AuthRepository.getInstance(context).session.first() }?.role)
+    }
+
+    private fun pressBack() {
+        ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        ui.waitForIdle()
     }
 }
 
