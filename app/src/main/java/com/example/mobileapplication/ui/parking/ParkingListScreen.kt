@@ -102,7 +102,9 @@ fun ParkingListScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = state.searchQuery, onValueChange = onSearchChanged,
-                    label = { Text(stringResource(R.string.parking_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    // On narrow screens (720×1280 and smaller) "Search car parks" doesn't fit beside the filter button.
+                    label = { Text(stringResource(if (availableWidth < 320.dp) R.string.parking_search_hint_short else R.string.parking_search_hint),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus(); if (scrollPage) scope.launch { pageScroll.animateScrollTo(with(density) { (contentHeight - sheetHeight).roundToPx() }) } }),
