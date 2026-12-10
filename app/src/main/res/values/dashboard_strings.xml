@@ -6,10 +6,13 @@
     <string name="staff_parking">Parking</string>
     <string name="staff_all_status">All statuses</string>
     <string name="staff_all_types">All types</string>
-    <string name="staff_count">%1$d reports</string>
+    <plurals name="staff_count">
+        <item quantity="one">%1$d report</item>
+        <item quantity="other">%1$d reports</item>
+    </plurals>
     <string name="staff_status">Change status</string>
     <string name="staff_update">Update</string>
-    <string name="staff_saved">Saved on this device.</string>
+    <string name="staff_saved">Saved on this phone.</string>
     <string name="staff_error">Could not load or save local data. Your changes have not been saved. Try again.</string>
     <string name="staff_retry">Retry</string>
     <string name="staff_loading">Loading local data…</string>

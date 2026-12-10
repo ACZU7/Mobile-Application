@@ -18,9 +18,8 @@ class LiveDataSmokeTest {
         assumeTrue(InstrumentationRegistry.getArguments().getString("liveDataSmoke") == "true")
         ui.waitUntil(10_000) { ui.onAllNodesWithText("Find parking").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Find parking").performScrollTo().performClick()
-        ui.waitUntil(45_000) { ui.onAllNodesWithText("Bristol City Council parking data.", substring = true).fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText("Search car parks or addresses").performTextInput("Trenchard")
-        ui.onNodeWithText("Search car parks or addresses").performImeAction()
+        ui.onNodeWithText("Search car parks").performTextInput("Trenchard")
+        ui.onNodeWithText("Search car parks").performImeAction()
         ui.waitUntil(10_000) { ui.onAllNodesWithText("Trenchard Street").fetchSemanticsNodes().isNotEmpty() }
         androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom(org.osmdroid.views.MapView::class.java))
             .perform(androidx.test.espresso.action.GeneralClickAction(
@@ -45,14 +44,11 @@ class LiveDataSmokeTest {
         assumeTrue(InstrumentationRegistry.getArguments().getString("liveDataSmoke") == "true")
         ui.waitUntil(10_000) { ui.onAllNodesWithText("Find parking").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Find parking").performScrollTo().performClick()
-        ui.waitUntil(60_000) {
-            ui.onAllNodesWithText("Bristol City Council parking data.", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        ui.onNodeWithText("Search car parks or addresses").performTextInput("Trenchard")
+        ui.onNodeWithText("Search car parks").performTextInput("Trenchard")
         ui.waitUntil(10_000) { ui.onAllNodesWithText("Trenchard Street").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Trenchard Street").performClick()
         ui.onNodeWithText("Capacity and availability").performScrollTo().assertIsDisplayed()
-        ui.onNodeWithText("Council-listed total capacity:", substring = true).assertExists()
+        ui.onNodeWithText("council-listed total capacity:", substring = true, ignoreCase = true).assertExists()
     }
 
     @Test fun realPlateLookupExplainsMissingConfiguration() {
@@ -62,7 +58,7 @@ class LiveDataSmokeTest {
         ui.onNodeWithText("Clean Air Zone").performScrollTo().performClick()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         ui.onNodeWithContentDescription(context.getString(R.string.caz_plate_label)).performTextInput("AB12CDE")
-        ui.onNodeWithText(context.getString(R.string.caz_check_button)).performScrollTo().performClick()
+        ui.onNodeWithText(context.getString(R.string.caz_check_button)).assertDoesNotExist()
         ui.onNodeWithText(context.getString(R.string.caz_live_not_configured)).performScrollTo().assertIsDisplayed()
         ui.onNodeWithText(context.getString(R.string.caz_official_checker_button)).assertExists()
     }

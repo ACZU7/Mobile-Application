@@ -2,11 +2,15 @@
 
 Screenshots, test logs and verification notes, one folder per feature or check. Each folder applies to the version tested on its date. **Start with the two most recent folders**; older folders are kept to show how the app developed.
 
-## Current (merged main)
+## Current review branch
+
+[Final review resolutions](../final-review.md#follow-up-changes) link the updated screenshots and machine-readable results in [review-regressions](review-regressions/). These changes are not merged yet.
+
+## Previous merged snapshots
 
 | Folder | What it shows |
 |---|---|
-| [profile-consistency-2026-12-09](profile-consistency-2026-12-09/README.md) | **Latest results** (345 unit tests, 47 emulator cases) and the shared Profile vehicle and postcode across permits and the Clean Air Zone |
+| [profile-consistency-2026-12-09](profile-consistency-2026-12-09/README.md) | Previous results (345 unit tests, 47 emulator cases) and the shared Profile vehicle and postcode across permits and the Clean Air Zone |
 | [github-finalization-2026-12-09](github-finalization-2026-12-09/README.md) | Integration verification of the live-data merge |
 | [final-check-2026-12-09](final-check-2026-12-09/README.md) | Local check before reconciling with main |
 

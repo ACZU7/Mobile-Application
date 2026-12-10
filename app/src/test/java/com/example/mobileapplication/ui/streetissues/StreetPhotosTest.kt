@@ -14,6 +14,7 @@ class StreetPhotosTest {
     private val vm = StreetIssuesViewModel(repo)
 
     private fun fillValidForm() {
+        vm.coordinates(51.45, -2.59, "Park Street")
         vm.category(StreetCategory.POTHOLE)
         vm.description("A fictional pothole by the crossing.")
     }

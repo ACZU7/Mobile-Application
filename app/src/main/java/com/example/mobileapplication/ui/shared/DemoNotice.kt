@@ -55,6 +55,7 @@ fun DemoNotice(
             } else {
                 Modifier.padding(start = Dimens.CardSpacing, top = Dimens.GroupSpacing, bottom = Dimens.GroupSpacing)
             }
+
         ) {
             Icon(
                 imageVector = Icons.Filled.Info,

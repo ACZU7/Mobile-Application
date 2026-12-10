@@ -14,6 +14,7 @@ import java.io.IOException
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class StreetStorageTest {
+    @get:org.junit.Rule val dispatcher = com.example.mobileapplication.testutil.MainDispatcherRule()
     private class FakeDao : StreetReportDao {
         val rows = mutableListOf<StreetReportEntity>()
         var failWrites = false
@@ -73,11 +74,10 @@ class StreetStorageTest {
         val repo = StreetReportRepository(seedSamples = false, dao = dao)
         // Loading the repository before constructing the VM avoids a background initialization in this test.
         repo.load()
-        val ruleDispatcher = kotlinx.coroutines.test.StandardTestDispatcher(testScheduler)
-        kotlinx.coroutines.Dispatchers.setMain(ruleDispatcher)
-        try {
+        run {
             val vm = StreetIssuesViewModel(repo)
-            vm.category(StreetCategory.POTHOLE); vm.description("Fictional road damage")
+            vm.coordinates(51.45, -2.59, "Park Street")
+        vm.category(StreetCategory.POTHOLE); vm.description("Fictional road damage")
             vm.addPhoto("file:///photo.jpg")
             assertFalse(vm.submit())
             assertNull(vm.selectedReport.value)
@@ -87,7 +87,7 @@ class StreetStorageTest {
             dao.failWrites = false
             assertTrue(vm.submit())
             assertEquals(1, repo.reports.value.size)
-        } finally { kotlinx.coroutines.Dispatchers.resetMain() }
+        }
     }
 
     @Test fun statusChangePersistsAndFailedChangeIsNotPublished() = runTest {

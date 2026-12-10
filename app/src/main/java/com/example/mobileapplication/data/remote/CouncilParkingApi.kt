@@ -61,8 +61,9 @@ object CouncilParkingApi {
                         else -> ParkingCategory.UNKNOWN
                     },
                     hasEvCharging = false,
-                    realName = name, realAddress = tags.optString("AREA_NAME").takeIf { it.isNotBlank() && it != "null" },
-                    realOpeningHours = tags.optString("OPERATING_TIMES").takeIf { it.isNotBlank() && it != "null" },
+                    realName = name, realAddress = null, // AREA_NAME is a dataset grouping, not a street address.
+                    realOpeningHours = tags.optString("OPERATING_TIMES").takeIf { it.isNotBlank() && it != "null" }
+                        ?.replace(Regex("24hrs?\\s+7\\s+days?\\s+a\\s+week", RegexOption.IGNORE_CASE), "24 hours, 7 days a week"),
                     capacity = tags.optDouble("SPACES", Double.NaN).takeIf { it.isFinite() && it > 0 }?.toInt(),
                     fee = tags.optString("TYPE_DESCRIPTION").takeIf { it.isNotBlank() && it != "null" },
                     isReal = true

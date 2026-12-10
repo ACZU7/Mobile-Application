@@ -1,5 +1,7 @@
 # Text fixes for Omar's screens
 
+Applied on `fix/review-regressions` on 10 December 2026. Existing equivalent wording was retained where earlier fixes had already addressed the item; the tables below preserve the original handover.
+
 From the final review's text items T4, T9 and T23–T27 ([final-review.md](final-review.md)). Mohammad applied them in his own string file (`app/src/main/res/values/strings.xml`). The places below are in Omar's string files, so they were left alone. Paths are under `app/src/main/res/values/`, and line numbers are from branch `fix/mohammad-review`.
 
 The words chosen in Mohammad's screens, so both halves of the app match:

@@ -14,6 +14,7 @@
 
     <!-- The one "Demo" notice (the line on Home) -->
     <string name="demo_notice">Example app: nothing is sent to the council.</string>
+
     <string name="demo_notice_dismiss">Dismiss</string>
 
     <!-- Housing: rooms -->
@@ -134,12 +135,14 @@
     <!-- Housing: rent account screen (all sample data) -->
     <string name="rent_title">Rent account</string>
     <string name="rent_not_real">This is an example. The balance is not real.</string>
+
     <string name="rent_up_to_date">You\'re up to date</string>
     <string name="rent_amount_owed">You owe %1$s</string>
     <string name="rent_balance_description">Rent balance %1$s. %2$s.</string>
     <string name="rent_next_payment">Next payment</string>
     <string name="rent_pay_rent">Pay rent</string>
     <string name="rent_pay_note">Payments aren\'t available in this app.</string>
+
     <string name="rent_payment_unavailable">Payments aren\'t available in this app. No money has been taken.</string>
     <string name="rent_history_title">Payment history</string>
     <string name="rent_history_subtitle">Last 6 months</string>
@@ -166,6 +169,7 @@
     <string name="rent_ok">OK</string>
     <string name="rent_notification_channel">Rent reminders</string>
     <string name="rent_notification_channel_description">Reminders before your rent is due (example data)</string>
+
     <string name="rent_notification_title">Rent due soon</string>
     <string name="rent_notification_text">Your rent of %1$s is due on %2$s. This is example data, not your real rent account.</string>
 
@@ -204,6 +208,7 @@
     <string name="caz_result_charge_body">Your vehicle does not meet the emission standard for Bristol\'s Clean Air Zone, so a charge applies for each day you drive in the zone.</string>
     <string name="caz_result_unknown_title">We couldn\'t find this vehicle in the example data</string>
     <string name="caz_result_unknown_body">This app can only find the example registrations listed above. Check the registration is typed correctly, or use the official checker.</string>
+
 
     <string name="caz_example_result">Example result only – use the official checker for a real answer.</string>
 
@@ -252,6 +257,7 @@
     <string name="profile_clear_dialog_confirm">Clear details</string>
     <string name="profile_clear_dialog_cancel">Cancel</string>
     <string name="profile_message_saved">Profile saved on this phone.</string>
+
     <string name="profile_message_nothing_to_save">There were no details to save</string>
     <string name="profile_message_cleared">Your details have been cleared</string>
     <string name="profile_message_save_failed">Your profile couldn\'t be saved. Please try again.</string>
@@ -304,7 +310,7 @@
 
     <!-- Login (local demo accounts only) -->
     <string name="login_title">Bristol City Companion</string>
-    <string name="login_subtitle">Council services for a cleaner, fairer Bristol</string>
+    <string name="login_subtitle">council services for a cleaner, fairer Bristol</string>
     <string name="login_email_label">Email</string>
     <string name="login_email_placeholder">Email address</string>
     <string name="login_password_label">Password</string>
@@ -330,6 +336,7 @@
     <string name="login_demo_resident_password">Password: Resident-Demo-2026</string>
     <string name="login_demo_admin">Staff: admin@example.com</string>
     <string name="login_demo_admin_password">Password: Admin-Demo-2026</string>
+
 
     <!-- Guests: shown instead of personal data -->
     <string name="guest_sign_in_title">Sign in to see your repairs and rent</string>
@@ -398,6 +405,7 @@
     <string name="housing_photo_remove">Remove photo</string>
     <string name="street_use_location">Use my location</string>
     <string name="street_current_location">Current location</string>
+
     <string name="street_locating">Finding your location…</string>
     <string name="street_location_unavailable">We couldn\'t find your location. Enter the address instead.</string>
     <string name="street_location_denied">Location is not allowed. Enter the address instead.</string>
@@ -427,6 +435,7 @@
 <string name="caz_live_lookup_notice">Look up real DVLA vehicle details. Your registration is sent to the vehicle lookup service when you tap Check vehicle.</string>
 <string name="caz_live_loading">Looking up vehicle…</string>
 <string name="caz_live_not_configured">Vehicle lookup isn\'t available in this app. Use the official checker below.</string>
+
 <string name="caz_live_not_found">No vehicle was found for this registration. Check the plate and try again.</string>
 <string name="caz_live_rate_limited">Too many lookups. Wait a minute and try again.</string>
 <string name="caz_live_unavailable">Vehicle lookup is unavailable. Try again or use the official checker.</string>
@@ -441,4 +450,20 @@
 <string name="caz_live_detail_row">%1$s: %2$s</string>
 <string name="caz_live_charge_unknown">Vehicle details do not confirm a Clean Air Zone charge or exemption. Use the official checker for the charge decision.</string>
 <string name="profile_postcode_hint">Used for nearby parking and permit-zone checks. Your postcode is sent to Postcodes.io when these screens open; locations are approximate.</string>
+    <string name="profile_sign_out_retention">Signing out keeps your saved details on this device. Use Clear my details to delete them.</string>
+    <string name="staff_street_filter_scope">These filters apply to street reports only. Housing repair totals include every repair.</string>
+    <string name="staff_by_category">By category</string>
+
+    <string name="rent_payment_not_available">Payments are not available in this app.</string>
+    <string name="street_check_pin">Location updated. Check the pin before submitting.</string>
+    <string name="app_open_settings">Open app settings</string>
+    <string name="housing_emergency_official">Council emergency repair contacts</string>
+    <string name="housing_emergency_url" translatable="false">https://www.bristol.gov.uk/residents/housing/council-tenants/repairs-and-maintenance/report-a-repair</string>
+    <string name="sign_out_confirm_title">Sign out?</string>
+    <string name="sign_out_confirm">Confirm sign out</string>
+    <string name="map_loading_tiles">Loading map…</string>
+    <string name="map_tiles_unavailable">Map tiles unavailable. Check your connection.</string>
+    <string name="login_last_attempt">One attempt left before sign-in is temporarily blocked.</string>
+    <string name="street_open_report">Open report details</string>
+    <string name="shared_step_current_label">%1$d of %2$d: %3$s</string>
 </resources>

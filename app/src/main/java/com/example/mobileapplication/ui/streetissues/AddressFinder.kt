@@ -17,6 +17,18 @@ import kotlin.coroutines.resume
 fun interface AddressFinder {
     /** Null when the address can't be found in Bristol. */
     suspend fun find(address: String): GeoPoint?
+
+    suspend fun streetAt(latitude: Double, longitude: Double): String? = null
+}
+
+/** A nearby postal area is not proof that the requested street exists. */
+internal fun addressMatchesQuery(query: String, street: String?, postcode: String?): Boolean {
+    fun normalise(value: String) = value.lowercase(Locale.UK).replace(Regex("[^a-z0-9]+"), " ").trim()
+    val requested = normalise(query)
+    val road = street?.let(::normalise)?.takeIf { it.isNotBlank() }
+    val postal = postcode?.let(::normalise)?.takeIf { it.isNotBlank() }
+    return (road != null && Regex("\\b${Regex.escape(road)}\\b").containsMatchIn(requested)) ||
+        (postal != null && requested.removeSuffix(" bristol").replace(" ", "") == postal.replace(" ", ""))
 }
 
 /** A few main streets (approximate middle points), so the pin still moves with no internet connection. */
@@ -50,6 +62,30 @@ class BristolAddressFinder(context: Context) : AddressFinder {
         null // No connection, or the phone has no address search.
     } ?: BristolStreets.find(address)
 
+    override suspend fun streetAt(latitude: Double, longitude: Double): String? = try {
+        withTimeoutOrNull(TIMEOUT_MILLIS) {
+            if (!Geocoder.isPresent()) return@withTimeoutOrNull null
+            val geocoder = Geocoder(appContext, Locale.UK)
+            val found = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                suspendCancellableCoroutine<List<Address>> { continuation ->
+                    geocoder.getFromLocation(latitude, longitude, 1, object : Geocoder.GeocodeListener {
+                        override fun onGeocode(addresses: MutableList<Address>) { if (continuation.isActive) continuation.resume(addresses) }
+                        override fun onError(errorMessage: String?) { if (continuation.isActive) continuation.resume(emptyList()) }
+                    })
+                }
+            } else withContext(Dispatchers.IO) {
+                @Suppress("DEPRECATION")
+                geocoder.getFromLocation(latitude, longitude, 1).orEmpty()
+            }
+            found.firstOrNull()?.let { address ->
+                address.thoroughfare?.takeIf { it.isNotBlank() }?.let { street ->
+                    listOfNotNull(address.subThoroughfare, street, address.locality, address.postalCode).joinToString(", ")
+                }
+            }
+        }
+    } catch (cancelled: CancellationException) { throw cancelled }
+    catch (_: Exception) { null }
+
     private suspend fun search(address: String): GeoPoint? {
         if (!Geocoder.isPresent()) return null
         val geocoder = Geocoder(appContext, Locale.UK)
@@ -66,7 +102,8 @@ class BristolAddressFinder(context: Context) : AddressFinder {
             geocoder.getFromLocationName(query, MAX_RESULTS, SOUTH, WEST, NORTH, EAST).orEmpty()
         }
         // A result with no street is only "Bristol" itself: the address was not really found.
-        return found.firstOrNull { it.latitude in SOUTH..NORTH && it.longitude in WEST..EAST && (it.thoroughfare != null || it.postalCode != null) }
+        return found.firstOrNull { it.latitude in SOUTH..NORTH && it.longitude in WEST..EAST &&
+            addressMatchesQuery(address, it.thoroughfare, it.postalCode) }
             ?.let { GeoPoint(it.latitude, it.longitude) }
     }
 

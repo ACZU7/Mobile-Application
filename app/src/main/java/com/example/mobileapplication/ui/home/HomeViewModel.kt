@@ -11,6 +11,7 @@ import com.example.mobileapplication.data.model.RepairRequest
 import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.model.Session
 import com.example.mobileapplication.data.model.StreetReport
+import com.example.mobileapplication.data.model.belongsTo
 import com.example.mobileapplication.data.model.UpcomingRentPayment
 import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.data.repository.AuthRepository
@@ -102,7 +103,7 @@ class HomeViewModel(
     val uiState: StateFlow<HomeUiState> = combine(
         profileRepository.profile.catchAsEmpty(UserProfile()),
         repairRequests.map { it.firstOrNull() }.catchAsEmpty(null),
-        streetReports.map { reports -> reports.maxWithOrNull(newestLast) }.catchAsEmpty(null),
+        streetReports.catchAsEmpty(emptyList()),
         session,
         combine(query, demoNotice.dismissed.catchAsEmpty(false), ::Pair)
     ) { profile, latest, street, current, (text, demoDismissed) ->
@@ -114,7 +115,7 @@ class HomeViewModel(
             services = HomeService.entries.filter { HomeSearch.matches(text, searchableText(it)) },
             isGuest = current?.role == Role.GUEST,
             latestRepair = latest.takeIf { isResident },
-            latestStreetReport = street.takeIf { isResident },
+            latestStreetReport = street.filter { it.belongsTo(current) }.maxWithOrNull(newestLast),
             nextRentPayment = if (isResident) nextRentPayment() else null,
             showDemoNotice = !demoDismissed
         )

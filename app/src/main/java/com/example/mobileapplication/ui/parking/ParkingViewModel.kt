@@ -56,6 +56,14 @@ data class ParkingUiState(
 ) {
     val isEmpty: Boolean get() = filteredCarParks.isEmpty()
 
+    val availableFilters: List<ParkingFinderFilter> get() = ParkingFinderFilter.entries.filter { option ->
+        feedStatus == com.example.mobileapplication.data.repository.FeedStatus.SAMPLE || when (option) {
+            ParkingFinderFilter.PARK_AND_RIDE -> allCarParks.any { it.type == ParkingType.PARK_AND_RIDE }
+            ParkingFinderFilter.EV_CHARGING -> allCarParks.any { it.hasEvCharging }
+            else -> true
+        }
+    }
+
     /** Real distance from the user when known, otherwise the fixed sample distance. */
     fun distanceMiles(carPark: CarPark): Double = distancesMiles[carPark.id] ?: carPark.sampleDistanceMiles
 }
@@ -126,6 +134,7 @@ class ParkingViewModel(
     }
 
     fun onFinderFilterSelected(filter: ParkingFinderFilter) {
+        if (filter !in _uiState.value.availableFilters) return
         _uiState.update { filter(it.copy(finderFilter = filter)) }
     }
 

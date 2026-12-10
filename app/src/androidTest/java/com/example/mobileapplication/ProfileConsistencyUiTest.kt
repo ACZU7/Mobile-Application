@@ -35,6 +35,15 @@ class ProfileConsistencyUiTest {
         field("Saved vehicle registration").performScrollTo().performTextReplacement(plate)
         tap("Save"); waitFor("Your details")
     }
+    private fun parkingNotice(text: String) {
+        ui.waitUntil(45_000) {
+            runCatching {
+                ui.onNodeWithTag("parking_results_list").performScrollToNode(hasText(text, substring = true))
+                true
+            }.getOrDefault(false)
+        }
+        waitFor(text)
+    }
     private fun openPermit() { tab("Home"); waitFor("Permit zones"); tap("Permit zones"); waitFor("Your resident's permit") }
     private fun openCaz() { tab("Home"); waitFor("Clean Air Zone"); tap("Clean Air Zone"); waitFor("Check vehicle") }
     private fun plateValue(): String = ui.onNodeWithContentDescription(context.getString(R.string.caz_plate_label))
@@ -55,13 +64,14 @@ class ProfileConsistencyUiTest {
         editProfile("Casey Morgan", "BS1 5TR", "ZZ99ZZZ")
         assertEquals("ZZ99ZZZ", profiles.profile.first().vehicleRegistration)
         tab("Home"); waitFor("Casey")
-        tap("Find parking"); waitFor("Nearest to saved postcode BS1 5TR")
+        tap("Find parking"); parkingNotice("Nearest to saved postcode BS1 5TR")
         openPermit(); waitFor("ZZ99 ZZZ")
         ui.onAllNodesWithText("SA25 MPL").assertCountEquals(0)
         assertEquals(expiry, raw.permit.first()!!.expiryDate)
         tap("Change my permit")
         field("Vehicle registration").assertTextContains("ZZ99 ZZZ")
         field("Vehicle registration").performScrollTo().performTextReplacement("YY88YYY")
+        waitForPermitZones(ui)
         tap("Save"); waitFor("Your resident's permit"); waitFor("YY88 YYY")
         assertEquals("YY88YYY", profiles.profile.first().vehicleRegistration)
         assertEquals("Casey Morgan", profiles.profile.first().name)
@@ -83,7 +93,7 @@ class ProfileConsistencyUiTest {
         tab("Home"); waitFor("Find parking")
         ui.onAllNodesWithText("Taylor", substring = true).assertCountEquals(0)
         tap("Find parking")
-        waitFor("Save a postcode in Profile")
+        parkingNotice("Save a postcode in Profile")
         ui.onAllNodesWithText("Nearest to saved postcode", substring = true).assertCountEquals(0)
         assertEquals(originalReports, reports.reports.value)
         tab("Profile"); tap("Sign out"); tap("Yes, sign out"); waitFor("Continue as guest"); tap("Continue as guest")
@@ -103,6 +113,7 @@ class ProfileConsistencyUiTest {
         field("Vehicle registration").performTextReplacement("YY88YYY")
         profiles.updateVehicleRegistration("ZZ99ZZZ")
         field("Vehicle registration").assertTextContains("YY88YYY")
+        waitForPermitZones(ui)
         tap("Save"); waitFor("Your resident's permit"); waitFor("YY88 YYY")
         assertEquals("YY88YYY", profiles.profile.first().vehicleRegistration)
         assertEquals("Casey", profiles.profile.first().name)

@@ -28,7 +28,12 @@ class PhaseFourUiTest {
         com.example.mobileapplication.data.repository.DataStorePermitStore(InstrumentationRegistry.getInstrumentation().targetContext)
             .savePermit(com.example.mobileapplication.data.repository.SamplePermit.permit)
     }
-    private fun tab(label: String) = ui.onNode(hasText(label) and isSelectable()).performClick()
+    private fun tab(label: String) {
+        ui.waitUntil(15_000) { runCatching {
+            ui.onAllNodes(hasText(label) and isSelectable()).fetchSemanticsNodes().isNotEmpty()
+        }.getOrDefault(false) }
+        ui.onNode(hasText(label) and isSelectable()).reveal().performClick()
+    }
     private fun tap(text: String) = ui.onNodeWithText(text).performClick()
     private fun screenshot(name: String) {
         ui.waitForIdle()
@@ -44,12 +49,13 @@ class PhaseFourUiTest {
 
     @Test fun parkingFiltersDetailsAndPermitRemainReachable() {
         tab("Parking"); tap("Find parking")
-        ui.onNodeWithText("Search car parks or addresses").assertExists()
-        ui.onNodeWithText("EV charging").reveal().performClick()
+        ui.onNodeWithText("Search car parks").assertExists()
+        ui.waitUntil(45_000) { com.example.mobileapplication.data.repository.ParkingRepository.getLiveInstance(InstrumentationRegistry.getInstrumentation().targetContext).carParks.isNotEmpty() }
+        ui.onNodeWithText("EV charging").reveal().assertIsNotEnabled()
         screenshot("01-parking-ev")
         ui.onNode(hasText("All") and isSelectable()).performClick()
-        ui.onNodeWithText("Search car parks or addresses").performTextInput("Trenchard")
-        ui.onNodeWithText("Search car parks or addresses").performImeAction()
+        ui.onNodeWithText("Search car parks").performTextInput("Trenchard")
+        ui.onNodeWithText("Search car parks").performImeAction()
         ui.waitUntil(45_000) { ui.onAllNodesWithText("Trenchard Street").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Trenchard Street").performScrollTo().performClick()
         screenshot("01b-parking-details-transition")
@@ -74,6 +80,8 @@ class PhaseFourUiTest {
         ui.onNodeWithText("Pothole").reveal().performClick()
         ui.onNode(hasSetTextAction() and hasText("Description (required)")).reveal()
             .performTextInput("Fictional Phase 4 regression report near a sample crossing.")
+        ui.onNodeWithTag("street-map-tap").reveal().performTouchInput { click(center) }
+        ui.waitUntil(15_000) { ui.onAllNodes(hasText("Submit report") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Submit report").reveal().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Your street report has been received").fetchSemanticsNodes().isNotEmpty() }
         screenshot("05-street-saved")
@@ -99,11 +107,12 @@ class PhaseFourUiTest {
 
     @Test fun deniedPermissionsKeepCoreFlowsUsable() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "denied")
+        kotlinx.coroutines.runBlocking { com.example.mobileapplication.data.repository.DataStorePermitStore(InstrumentationRegistry.getInstrumentation().targetContext).setReminderEnabled(false) }
         tab("Parking"); tap("Find parking")
-        ui.onNodeWithContentDescription("Find my location").performClick()
+        ui.onNodeWithContentDescription("Use my location").performClick()
         ui.onNodeWithText("Location not allowed").assertIsDisplayed()
         screenshot("10-location-denied")
-        tap("Understood")
+        tap("OK")
         ui.onNodeWithText("Permit zones").reveal().performClick()
         ui.onNodeWithText("Remind me before it expires").reveal().performClick()
         ui.onNodeWithText("Notifications are off").assertIsDisplayed()
@@ -113,13 +122,25 @@ class PhaseFourUiTest {
         ui.onNodeWithText("Add photo").reveal().performClick()
         ui.onNodeWithText("Camera not allowed").assertIsDisplayed()
         screenshot("12-camera-denied")
-        tap("Continue without photo")
+        tap("Open app settings")
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        // Allow the external Settings activity to finish its transition before changing permission.
+        android.os.SystemClock.sleep(3_000)
+        screenshot("12a-app-settings")
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(
+            "pm grant ${instrumentation.targetContext.packageName} android.permission.CAMERA"
+        )).use { it.readBytes() }
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input keyevent 4")).use { it.readBytes() }
+        waitForShutter()
+        screenshot("12b-camera-settings-return")
+        ui.onNodeWithContentDescription(instrumentation.targetContext.getString(R.string.street_camera_close)).performClick()
         ui.onNodeWithText("Submit report").assertExists()
     }
 
     /** The shutter is enabled only once the camera preview is showing. */
     private fun waitForShutter() = ui.waitUntil(30000) {
-        ui.onAllNodes(hasContentDescription("Take photo") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        runCatching { ui.onAllNodes(hasContentDescription("Take photo") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+            .getOrDefault(false)
     }
 
     @Test fun cameraCaptureAndRemoval() {
@@ -145,9 +166,10 @@ class PhaseFourUiTest {
     @Test fun permittedLocationSortsResults() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("permissionMode") == "allowed")
         tab("Parking"); tap("Find parking")
-        ui.onNodeWithContentDescription("Find my location").performClick()
-        ui.waitUntil(10000) { ui.onAllNodesWithText("Nearest first · example prices and spaces, not live")
+        ui.onNodeWithContentDescription("Use my location").performClick()
+        ui.waitUntil(15000) { ui.onAllNodesWithText("Nearest car parks")
             .fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Nearest car parks").reveal().assertIsDisplayed()
         screenshot("15-location-sorted")
     }
 

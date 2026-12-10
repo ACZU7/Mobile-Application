@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.example.mobileapplication.AdminRepairsUiTest" tests="60" failures="5" errors="0" skipped="11" time="396.227" timestamp="2026-12-10T01:17:45" hostname="localhost">
+  <properties>
+    <property name="device" value="Medium_Phone_API_37.0(AVD) - 17" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="adminTabsOnly_andARepairStatusChangeReachesMyRepairs" classname="com.example.mobileapplication.AdminRepairsUiTest" time="18.888">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+at com.example.mobileapplication.AdminRepairsUiTest.waitFor(AdminRepairsUiTest.kt:42)
+at com.example.mobileapplication.AdminRepairsUiTest.waitFor$default(AdminRepairsUiTest.kt:41)
+at com.example.mobileapplication.AdminRepairsUiTest$adminTabsOnly_andARepairStatusChangeReachesMyRepairs$1.invokeSuspend(AdminRepairsUiTest.kt:85)
+at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:99)
+at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+at kotlinx.coroutines.BuildersKt.runBlocking(dex-id-bad1e8b613f82867232d2c1259832c7ea78bbe04:1)
+at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)
+at kotlinx.coroutines.BuildersKt.runBlocking$default(dex-id-bad1e8b613f82867232d2c1259832c7ea78bbe04:1)
+at com.example.mobileapplication.AdminRepairsUiTest.adminTabsOnly_andARepairStatusChangeReachesMyRepairs(AdminRepairsUiTest.kt:53)
+</failure>
+  </testcase>
+  <testcase name="repairCameraPhotoIsSavedAndShownOnConfirmationAndProgress" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="12.612" />
+  <testcase name="parkingSearchCombinesWithFiltersAndCanBeCleared" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="9.423" />
+  <testcase name="streetFormOffersLocationWithoutBlockingManualReporting" classname="com.example.mobileapplication.AssessmentImprovementsUiTest" time="4.548" />
+  <testcase name="reminderTapped_whileTheAppIsOpen_opensRentAccount" classname="com.example.mobileapplication.BackAndReminderUiTest" time="4.885" />
+  <testcase name="remindersOnProfile_openTheirScreens_andBackReturnsToProfile" classname="com.example.mobileapplication.BackAndReminderUiTest" time="6.523" />
+  <testcase name="rentOpenedFromTheHousingTab_backReturnsToHousing" classname="com.example.mobileapplication.BackAndReminderUiTest" time="4.687" />
+  <testcase name="afterOpeningRentFromHome_theHousingTabStillShowsItsFirstScreen" classname="com.example.mobileapplication.BackAndReminderUiTest" time="5.007" />
+  <testcase name="openedFromHome_backReturnsHome" classname="com.example.mobileapplication.BackAndReminderUiTest" time="6.823" />
+  <testcase name="reminderTapped_asAGuest_showsTheSignInCardOnly" classname="com.example.mobileapplication.BackAndReminderUiTest" time="3.514" />
+  <testcase name="demoLineOnHome_staysDismissed" classname="com.example.mobileapplication.BackAndReminderUiTest" time="4.008" />
+  <testcase name="reminderTapped_whenSignedOut_opensRentAccountAfterSigningIn" classname="com.example.mobileapplication.BackAndReminderUiTest" time="3.302" />
+  <testcase name="staffStatusUpdatesReachResidentsAndParkingEditingIsAbsent" classname="com.example.mobileapplication.DashboardUiTest" time="9.275" />
+  <testcase name="useAppContext" classname="com.example.mobileapplication.ExampleInstrumentedTest" time="0.007" />
+  <testcase name="systemGalleryPhotoIsCopiedAndCanBeRemoved" classname="com.example.mobileapplication.ExternalFlowUiTest" time="3.072">
+    <skipped />
+  </testcase>
+  <testcase name="directionsHandOffAndNoHandlerFallback" classname="com.example.mobileapplication.ExternalFlowUiTest" time="2.181">
+    <skipped />
+  </testcase>
+  <testcase name="aGuestWhoReportsARepair_seesTheSignInCard_fromHomeAndHousing" classname="com.example.mobileapplication.GuestPrivacyUiTest" time="4.203" />
+  <testcase name="theSignInCardOnHome_opensLogin_andBackReturnsAsAGuest" classname="com.example.mobileapplication.GuestPrivacyUiTest" time="3.126" />
+  <testcase name="residentThenStaffThenResident_keepsTheResidentsProfile" classname="com.example.mobileapplication.GuestPrivacyUiTest" time="4.473" />
+  <testcase name="afterAResidentSignsOut_aGuestSeesOnlyTheSignInCards" classname="com.example.mobileapplication.GuestPrivacyUiTest" time="5.958" />
+  <testcase name="homeServicesAndProfileEditorStayInTheResidentTabs" classname="com.example.mobileapplication.HomeProfileIntegrationTest" time="13.888">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+at com.example.mobileapplication.HomeProfileIntegrationTest.visible(HomeProfileIntegrationTest.kt:23)
+at com.example.mobileapplication.HomeProfileIntegrationTest.homeServicesAndProfileEditorStayInTheResidentTabs(HomeProfileIntegrationTest.kt:45)
+</failure>
+  </testcase>
+  <testcase name="councilParkingLoadsAndCanBeSearched" classname="com.example.mobileapplication.LiveDataSmokeTest" time="1.719">
+    <skipped />
+  </testcase>
+  <testcase name="parkingMapPinOpensSelectedCarParkDetails" classname="com.example.mobileapplication.LiveDataSmokeTest" time="1.822">
+    <skipped />
+  </testcase>
+  <testcase name="realPlateLookupExplainsMissingConfiguration" classname="com.example.mobileapplication.LiveDataSmokeTest" time="2.876">
+    <skipped />
+  </testcase>
+  <testcase name="missingFieldsStayUnknownAndCouncilCoordinatesArePreserved" classname="com.example.mobileapplication.LiveParkingParserTest" time="0.011" />
+  <testcase name="partialServiceResponsesAreRejected" classname="com.example.mobileapplication.LiveParkingParserTest" time="0.01" />
+  <testcase name="capacityIsTotalCapacityAndUntimestampedOccupancyIsIgnored" classname="com.example.mobileapplication.LiveParkingParserTest" time="0.009" />
+  <testcase name="aGuestOnPermitZones_seesTheSignInCardInsteadOfAPermit" classname="com.example.mobileapplication.ParkingAndStreetsUiTest" time="3.475" />
+  <testcase name="aGuestWhoOpensMyReports_seesTheSignInCard" classname="com.example.mobileapplication.ParkingAndStreetsUiTest" time="3.923" />
+  <testcase name="aFailedSubmit_scrollsToTheFirstError" classname="com.example.mobileapplication.ParkingAndStreetsUiTest" time="2.795" />
+  <testcase name="tappingATabAgain_returnsToItsMenu" classname="com.example.mobileapplication.ParkingAndStreetsUiTest" time="5.513" />
+  <testcase name="permitForm_checksTheFieldsThenSavesThePermit" classname="com.example.mobileapplication.ParkingAndStreetsUiTest" time="8.684" />
+  <testcase name="changingTheAddress_movesThePinThatIsSaved" classname="com.example.mobileapplication.ParkingAndStreetsUiTest" time="6.355" />
+  <testcase name="backOnAHalfFilledReport_asksBeforeDiscardingIt" classname="com.example.mobileapplication.ParkingAndStreetsUiTest" time="5.977" />
+  <testcase name="councilBoundariesAndSavedPostcodeWorkWithoutAnApiKey" classname="com.example.mobileapplication.PermitZonesLiveUiTest" time="2.094">
+    <skipped />
+  </testcase>
+  <testcase name="cazValidationAndEveryOutcomeOffersTheOfficialChecker" classname="com.example.mobileapplication.PhaseFourSharedServicesTest" time="33.842">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 30000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+at com.example.mobileapplication.PhaseFourSharedServicesTest.cazValidationAndEveryOutcomeOffersTheOfficialChecker(PhaseFourSharedServicesTest.kt:58)
+</failure>
+  </testcase>
+  <testcase name="housingRepairSubmissionAndProgress" classname="com.example.mobileapplication.PhaseFourSharedServicesTest" time="8.26" />
+  <testcase name="parkingFiltersDetailsAndPermitRemainReachable" classname="com.example.mobileapplication.PhaseFourUiTest" time="11.883" />
+  <testcase name="sharedNavigationAndRentIntegration" classname="com.example.mobileapplication.PhaseFourUiTest" time="10.002" />
+  <testcase name="permitReminderAcrossReboot" classname="com.example.mobileapplication.PhaseFourUiTest" time="4.261">
+    <skipped />
+  </testcase>
+  <testcase name="permittedLocationSortsResults" classname="com.example.mobileapplication.PhaseFourUiTest" time="3.222">
+    <skipped />
+  </testcase>
+  <testcase name="cameraCaptureAndRemoval" classname="com.example.mobileapplication.PhaseFourUiTest" time="4.092">
+    <skipped />
+  </testcase>
+  <testcase name="deniedPermissionsKeepCoreFlowsUsable" classname="com.example.mobileapplication.PhaseFourUiTest" time="6.532">
+    <skipped />
+  </testcase>
+  <testcase name="streetValidationSubmissionAndStatus" classname="com.example.mobileapplication.PhaseFourUiTest" time="10.997" />
+  <testcase name="permitFormPrefillsLateProfileChanges_butPreservesAnExplicitVehicleEdit" classname="com.example.mobileapplication.ProfileConsistencyUiTest" time="9.608" />
+  <testcase name="profileChangesReachHomeParkingPermitAndCaz_andClearNeverRestoresOldVehicle" classname="com.example.mobileapplication.ProfileConsistencyUiTest" time="62.273">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 45000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+at com.example.mobileapplication.ProfileConsistencyUiTest.waitFor(ProfileConsistencyUiTest.kt:22)
+at com.example.mobileapplication.ProfileConsistencyUiTest.access$waitFor(ProfileConsistencyUiTest.kt:17)
+at com.example.mobileapplication.ProfileConsistencyUiTest$profileChangesReachHomeParkingPermitAndCaz_andClearNeverRestoresOldVehicle$1.invokeSuspend(ProfileConsistencyUiTest.kt:58)
+at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:99)
+at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+at kotlinx.coroutines.BuildersKt.runBlocking(dex-id-bad1e8b613f82867232d2c1259832c7ea78bbe04:1)
+at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)
+at kotlinx.coroutines.BuildersKt.runBlocking$default(dex-id-bad1e8b613f82867232d2c1259832c7ea78bbe04:1)
+at com.example.mobileapplication.ProfileConsistencyUiTest.profileChangesReachHomeParkingPermitAndCaz_andClearNeverRestoresOldVehicle(ProfileConsistencyUiTest.kt:48)
+</failure>
+  </testcase>
+  <testcase name="savedProfilePersonalisesParkingAndVehicleTab" classname="com.example.mobileapplication.ProfilePersonalisationUiTest" time="3.697">
+    <skipped />
+  </testcase>
+  <testcase name="versionTwoRepairs_areKept_andAnOldPhotoBecomesTheFirstPhoto" classname="com.example.mobileapplication.RepairPhotosMigrationTest" time="0.238" />
+  <testcase name="confirmation_showsTheAttachedPhotos" classname="com.example.mobileapplication.RepairPhotosUiTest" time="2.987" />
+  <testcase name="photosStep_addsUpToThree_andRemovesThem" classname="com.example.mobileapplication.RepairPhotosUiTest" time="3.888" />
+  <testcase name="signOutAndGuestEntryPreserveDetailsButHideThemUntilResidentSignsBackIn" classname="com.example.mobileapplication.ReviewRegressionUiTest" time="7.405" />
+  <testcase name="guestSubmissionNeverAppearsInResidentHomeOrMyReports" classname="com.example.mobileapplication.ReviewRegressionUiTest" time="10.487" />
+  <testcase name="finderAndPermitRemainFullWidthAndReachableOnNarrowScreens" classname="com.example.mobileapplication.ReviewSmallScreenUiTest" time="14.365">
+    <failure>java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
+at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:97)
+at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:82)
+at com.example.mobileapplication.ReviewSmallScreenUiTest.finderAndPermitRemainFullWidthAndReachableOnNarrowScreens(ReviewRegressionUiTest.kt:126)
+</failure>
+  </testcase>
+  <testcase name="staffHaveFourTabsAndNoParkingEditor" classname="com.example.mobileapplication.StaffParkingRemovalUiTest" time="2.898" />
+  <testcase name="currentLocationMatchesSavedReport" classname="com.example.mobileapplication.StreetLocationUiTest" time="5.528" />
+  <testcase name="reportsAndPhotoReferencesSurviveDatabaseReopen" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.236" />
+  <testcase name="versionOneMigrationKeepsHousingAndAllowsStreetReports" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.184" />
+  <testcase name="repairPhotoSurvivesDatabaseReopen" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.059" />
+  <testcase name="importedPhotoRemainsReadableAfterSourceRemovalAndRejectsInvalidContent" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.007" />
+  <testcase name="versionThreeMigrationKeepsUnownedReportsAndPersistsNewAccountOwnership" classname="com.example.mobileapplication.StreetPersistenceTest" time="0.158" />
+</testsuite>

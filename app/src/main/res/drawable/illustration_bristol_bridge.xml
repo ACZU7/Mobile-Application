@@ -10,28 +10,6 @@
     android:viewportWidth="160"
     android:viewportHeight="96">
 
-    <!-- Distant hills -->
-    <path
-        android:fillColor="#FF000000"
-        android:fillAlpha="0.12"
-        android:pathData="M0,88 L0,60 Q20,44 40,56 Q60,36 84,52 Q104,34 126,50 Q146,40 160,54 L160,88 Z" />
-
-    <!-- River in the gorge -->
-    <path
-        android:fillColor="#FF000000"
-        android:fillAlpha="0.2"
-        android:pathData="M46,80 L114,80 L110,88 L50,88 Z" />
-
-    <!-- Gorge sides -->
-    <path
-        android:fillColor="#FF000000"
-        android:fillAlpha="0.35"
-        android:pathData="M0,66 L40,62 L50,88 L0,88 Z" />
-    <path
-        android:fillColor="#FF000000"
-        android:fillAlpha="0.35"
-        android:pathData="M160,66 L120,62 L110,88 L160,88 Z" />
-
     <!-- Trees on both sides -->
     <path
         android:fillColor="#FF000000"
