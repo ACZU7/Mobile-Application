@@ -21,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.example.mobileapplication.ui.auth.canSeePersonalData
+import com.example.mobileapplication.ui.navigation.rememberGraphEntry
 import com.example.mobileapplication.ui.cleanairzone.BrowserLinkOpener
 import com.example.mobileapplication.ui.auth.sharedSessionViewModel
 import com.example.mobileapplication.ui.shared.SignInRequiredScreen
@@ -250,12 +251,14 @@ fun NavGraphBuilder.housingGraph(navController: NavHostController) {
  * Normally `viewModel()` gives each screen its own ViewModel. Here we tie it to
  * the back-stack entry of the whole Housing graph instead, so all three screens
  * get the same instance, and it is cleared when the user leaves the Housing section.
+ * A screen still drawn after the section has left the back stack gets its own
+ * instance instead of crashing (see [rememberGraphEntry]).
  */
 @Composable
 private fun housingViewModel(
     navController: NavHostController,
     entry: NavBackStackEntry
 ): HousingViewModel {
-    val graphEntry = remember(entry) { navController.getBackStackEntry(HOUSING_GRAPH_ROUTE) }
+    val graphEntry = rememberGraphEntry(navController, entry, HOUSING_GRAPH_ROUTE)
     return viewModel(viewModelStoreOwner = graphEntry, factory = HousingViewModel.Factory)
 }
