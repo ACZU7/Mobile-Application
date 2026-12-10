@@ -20,6 +20,7 @@ import com.example.mobileapplication.data.repository.StreetReportRepository
 import com.example.mobileapplication.ui.auth.canSeePersonalData
 import com.example.mobileapplication.ui.auth.sharedSessionViewModel
 import com.example.mobileapplication.ui.cleanairzone.CLEAN_AIR_ZONE_GRAPH_ROUTE
+import com.example.mobileapplication.ui.navigation.rememberGraphEntry
 import com.example.mobileapplication.ui.shared.MenuItem
 import com.example.mobileapplication.ui.shared.MenuScreen
 import com.example.mobileapplication.ui.shared.SignInRequiredScreen
@@ -135,7 +136,7 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
 
 @Composable
 private fun streetViewModel(navController: NavHostController, entry: NavBackStackEntry): StreetIssuesViewModel {
-    val graph = remember(entry) { navController.getBackStackEntry(STREET_GRAPH_ROUTE) }
+    val graph = rememberGraphEntry(navController, entry, STREET_GRAPH_ROUTE)
     val context = LocalContext.current.applicationContext
     val vm: StreetIssuesViewModel = viewModel(viewModelStoreOwner = graph, factory = viewModelFactory {
         initializer { StreetIssuesViewModel(StreetReportRepository.getInstance(context),

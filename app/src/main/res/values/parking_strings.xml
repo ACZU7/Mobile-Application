@@ -74,6 +74,7 @@
     <string name="parking_address_07">South Approach, Bristol</string>
     <string name="parking_address_08">East Approach, Bristol</string>
     <string name="parking_search_hint">Search car parks</string>
+    <string name="parking_search_hint_short">Search</string>
     <string name="parking_clear_search">Clear parking search</string>
 
 <string name="parking_category_unknown">Type not provided</string>

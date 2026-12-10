@@ -408,7 +408,7 @@
 
     <string name="street_locating">Finding your location…</string>
     <string name="street_location_unavailable">We couldn\'t find your location. Enter the address instead.</string>
-    <string name="street_location_denied">Location is not allowed. Enter the address instead.</string>
+    <string name="street_location_denied">Location is not allowed. Enter the address instead, or allow location in the app settings.</string>
     <string name="street_report_location">Location</string>
     <string name="photo_unavailable">Photo unavailable on this phone.</string>
     <string name="photo_attachment_description">Attached photo</string>

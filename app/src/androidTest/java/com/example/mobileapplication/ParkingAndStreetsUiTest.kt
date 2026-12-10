@@ -42,6 +42,14 @@ class ParkingAndStreetsUiTest {
     private fun waitFor(text: String) = ui.waitUntil(10_000) { ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     private fun tap(text: String) = ui.onNodeWithText(text).performScrollTo().performClick()
     private fun tab(label: String) = ui.onNode(hasText(label) and isSelectable()).performClick()
+    private fun keyboardShown(): Boolean {
+        var shown = false
+        ui.runOnUiThread {
+            shown = androidx.core.view.ViewCompat.getRootWindowInsets(ui.activity.window.decorView)
+                ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
+        }
+        return shown
+    }
     private fun openStreetForm() {
         waitFor("Find parking")
         tab("Streets")
@@ -158,7 +166,9 @@ class ParkingAndStreetsUiTest {
         openStreetForm()
         tap("Graffiti")
         ui.onNodeWithText("Description (required)").performScrollTo().performTextInput("Half a report")
+        // Back must reach the form, not just close the keyboard: wait until the keyboard has gone.
         androidx.test.espresso.Espresso.closeSoftKeyboard()
+        ui.waitUntil(10_000) { !keyboardShown() }
         pressBack()
         waitFor("Discard this report?")
         ui.onNodeWithText("Keep editing").performClick()

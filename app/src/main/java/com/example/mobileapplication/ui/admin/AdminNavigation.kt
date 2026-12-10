@@ -8,10 +8,10 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.ReportProblem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,6 +32,7 @@ import com.example.mobileapplication.ui.dashboard.ReportsScreen
 import com.example.mobileapplication.ui.dashboard.StaffFilters
 import com.example.mobileapplication.ui.navigation.ADMIN_GRAPH_ROUTE
 import com.example.mobileapplication.ui.navigation.BottomTab
+import com.example.mobileapplication.ui.navigation.rememberGraphEntry
 
 /** The routes of the admin section's screens. */
 object AdminRoutes {
@@ -135,10 +136,10 @@ fun NavGraphBuilder.adminGraph(navController: NavHostController) {
     }
 }
 
-/** The back-stack entry of the whole admin graph, which owns the shared ViewModels. */
+/** The admin graph's back-stack entry, which owns the shared ViewModels (see [rememberGraphEntry]). */
 @Composable
-private fun adminGraphEntry(navController: NavHostController, entry: NavBackStackEntry): NavBackStackEntry =
-    remember(entry) { navController.getBackStackEntry(ADMIN_GRAPH_ROUTE) }
+private fun adminGraphEntry(navController: NavHostController, entry: NavBackStackEntry): ViewModelStoreOwner =
+    rememberGraphEntry(navController, entry, ADMIN_GRAPH_ROUTE)
 
 /** Omar's [DashboardViewModel], created the same way as on the original staff route, shared by the admin tabs. */
 @Composable

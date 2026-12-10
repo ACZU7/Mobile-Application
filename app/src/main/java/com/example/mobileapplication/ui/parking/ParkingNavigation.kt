@@ -20,7 +20,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.NavBackStackEntry
+import androidx.lifecycle.ViewModelStoreOwner
+import com.example.mobileapplication.ui.navigation.rememberGraphEntry
 import com.example.mobileapplication.R
 import com.example.mobileapplication.data.repository.DataStorePermitStore
 import com.example.mobileapplication.data.repository.ParkingRepository
@@ -67,7 +68,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             )
         }
         composable(ParkingRoutes.LIST) { entry ->
-            val graphEntry = remember(entry) { navController.getBackStackEntry(PARKING_GRAPH_ROUTE) }
+            val graphEntry = rememberGraphEntry(navController, entry, PARKING_GRAPH_ROUTE)
             val appContext = LocalContext.current.applicationContext
             val viewModel: ParkingViewModel = viewModel(viewModelStoreOwner = graphEntry, factory = viewModelFactory {
                 initializer {
@@ -110,7 +111,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             )
         }
         composable(ParkingRoutes.DETAILS) { entry ->
-            val graphEntry = remember(entry) { navController.getBackStackEntry(PARKING_GRAPH_ROUTE) }
+            val graphEntry = rememberGraphEntry(navController, entry, PARKING_GRAPH_ROUTE)
             val appContext = LocalContext.current.applicationContext
             val viewModel: ParkingViewModel = viewModel(viewModelStoreOwner = graphEntry, factory = viewModelFactory {
                 initializer {
@@ -175,7 +176,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
             )
         }
         composable(ParkingRoutes.PERMIT_FORM) { entry ->
-            val permitEntry = remember(entry) { navController.getBackStackEntry(ParkingRoutes.PERMIT) }
+            val permitEntry = rememberGraphEntry(navController, entry, ParkingRoutes.PERMIT)
             val viewModel = permitViewModel(permitEntry)
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             // Wait for the saved permit, so the form starts with its values.
@@ -203,7 +204,7 @@ fun NavGraphBuilder.parkingGraph(navController: NavHostController) {
 
 /** The permit screen's ViewModel, which the "Add my permit" form shares. */
 @Composable
-private fun permitViewModel(owner: NavBackStackEntry): PermitViewModel {
+private fun permitViewModel(owner: ViewModelStoreOwner): PermitViewModel {
     val context = LocalContext.current.applicationContext
     return viewModel(viewModelStoreOwner = owner, factory = viewModelFactory {
         initializer { PermitViewModel(
