@@ -49,7 +49,13 @@ fun DemoNotice(
         Row(
             verticalAlignment = if (onDismiss == null) Alignment.Top else Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing),
-            modifier = if (onDismiss == null) Modifier.padding(Dimens.CardSpacing) else Modifier.padding(start = Dimens.CardSpacing, top = Dimens.GroupSpacing, bottom = Dimens.GroupSpacing)
+            // Room above and below the text too, so large text doesn't touch the border.
+            modifier = if (onDismiss == null) {
+                Modifier.padding(Dimens.CardSpacing)
+            } else {
+                Modifier.padding(start = Dimens.CardSpacing, top = Dimens.GroupSpacing, bottom = Dimens.GroupSpacing)
+            }
+
         ) {
             Icon(
                 imageVector = Icons.Filled.Info,

@@ -11,6 +11,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
+import com.example.mobileapplication.ui.navigation.AdaptiveLayout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -20,7 +23,7 @@ import com.example.mobileapplication.ui.theme.MobileApplicationTheme
 
 /**
  * The app's top bar: plain surface colour (no fill), a back arrow on the left and
- * a left-aligned title.
+ * a left-aligned title. On short windows (a phone on its side) it is lower, with a smaller title.
  *
  * @param title The screen title.
  * @param onBack Called when the back arrow is tapped. Pass null to hide the arrow.
@@ -32,11 +35,14 @@ fun TopBar(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
+    // Phones on their side: a lower bar, so the screen keeps more of its height.
+    val short = AdaptiveLayout.isShortHeight(LocalConfiguration.current.screenHeightDp)
     TopAppBar(
+        expandedHeight = if (short) ShortTopBarHeight else TopAppBarDefaults.TopAppBarExpandedHeight,
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
+                style = if (short) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() }
             )
         },
@@ -60,6 +66,9 @@ fun TopBar(
         modifier = modifier
     )
 }
+
+/** The top bar's height on short (landscape phone) windows. */
+private val ShortTopBarHeight = 48.dp
 
 @Preview(showBackground = true)
 @Composable

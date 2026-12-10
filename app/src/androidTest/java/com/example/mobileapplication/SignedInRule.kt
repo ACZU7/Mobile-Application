@@ -3,6 +3,7 @@ package com.example.mobileapplication
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.repository.AuthRepository
+import com.example.mobileapplication.data.repository.DataStoreProfileRepository
 import com.example.mobileapplication.data.repository.SignInResult
 import kotlinx.coroutines.runBlocking
 import org.junit.rules.TestRule
@@ -30,14 +31,17 @@ class SignedInRule(private val role: Role) : TestRule {
     }
 
     private fun signIn() = runBlocking {
-        val repository = AuthRepository.getInstance(InstrumentationRegistry.getInstrumentation().targetContext)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val repository = AuthRepository.getInstance(context)
         repository.signOut()
-        com.example.mobileapplication.data.repository.DataStoreProfileRepository(InstrumentationRegistry.getInstrumentation().targetContext).clear()
         when (role) {
             Role.GUEST -> repository.continueAsGuest()
             Role.RESIDENT -> check(repository.signIn("resident@example.com", "Resident-Demo-2026"))
             Role.ADMIN -> check(repository.signIn("admin@example.com", "Admin-Demo-2026"))
         }
+        // Each account keeps its own profile between sign-ins, so start every test with an
+        // empty one: details saved by an earlier test or by hand must not change the result.
+        if (role != Role.GUEST) DataStoreProfileRepository(context).clear()
     }
 
     private fun check(result: SignInResult) {

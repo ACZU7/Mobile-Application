@@ -30,12 +30,17 @@ class ReviewRegressionUiTest {
         profiles.save(saved)
         DataStorePermitStore(context).savePermit(SamplePermit.permit)
         waitFor("Casey")
-        tab("Profile"); tap("Sign out"); tap("Confirm sign out"); waitFor("Continue as guest")
-        assertEquals(saved, profiles.profile.first())
+        tab("Profile"); tap("Sign out"); tap("Yes, sign out"); waitFor("Continue as guest")
+        assertTrue(profiles.profile.first().isEmpty)
         tap("Continue as guest"); waitFor("Find parking")
         ui.onAllNodesWithText("Casey", substring = true).assertCountEquals(0)
-        assertEquals(saved, profiles.profile.first())
+        assertTrue(profiles.profile.first().isEmpty)
         val auth = AuthRepository.getInstance(context)
+        auth.signOut(); waitFor("Continue as guest")
+        auth.signIn("admin@example.com", "Admin-Demo-2026")
+        waitFor("Reports")
+        assertNotEquals(saved, profiles.profile.first())
+        profiles.save(UserProfile(name = "Staff Separate"))
         auth.signOut(); waitFor("Continue as guest")
         auth.signIn("resident@example.com", "Resident-Demo-2026")
         waitFor("Casey")
@@ -50,7 +55,10 @@ class ReviewRegressionUiTest {
         tap("Pothole")
         val description = "Private guest issue regression ${System.nanoTime()}"
         ui.onNode(hasSetTextAction() and hasText("Description (required)")).performScrollTo().performTextReplacement(description)
-        ui.onNodeWithTag("street-map-tap").performScrollTo().performTouchInput { click(center) }
+        tap("Edit address")
+        ui.onNode(hasSetTextAction() and hasText("Address")).performTextReplacement("Nelson Street, Bristol")
+        tap("Save")
+        ui.waitUntil(15_000) { ui.onAllNodes(hasText("Submit report") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         tap("Submit report"); waitFor("Your street report has been received")
         val repo = StreetReportRepository.getInstance(context)
         val guest = repo.reports.value.single { it.description == description }
@@ -112,12 +120,12 @@ class ReviewSmallScreenUiTest {
         housingTab.performClick()
         tap("Report a repair")
         waitFor(context.getString(R.string.housing_room_title))
-        ui.onNodeWithText(context.getString(R.string.housing_room_kitchen)).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText(context.getString(R.string.housing_room_kitchen)).let { if (!it.isDisplayed()) it.performScrollTo(); it.assertIsDisplayed() }
         screenshot("repair-room")
         tap(context.getString(R.string.housing_room_kitchen))
-        ui.onNodeWithText(context.getString(R.string.housing_form_next)).performScrollTo().performClick()
+        tap(context.getString(R.string.housing_form_next))
         waitFor(context.getString(R.string.housing_problem_title))
-        ui.onNodeWithText(context.getString(R.string.housing_issue_leak)).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText(context.getString(R.string.housing_issue_leak)).let { if (!it.isDisplayed()) it.performScrollTo(); it.assertIsDisplayed() }
         screenshot("repair-problem")
         runBlocking { DataStoreProfileRepository(context).updateVehicleRegistration("") }
         val streetsTab = ui.onNode(hasText("Streets") and isSelectable())

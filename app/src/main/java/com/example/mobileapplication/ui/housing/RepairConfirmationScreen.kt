@@ -51,7 +51,9 @@ import com.example.mobileapplication.ui.theme.extendedColors
 import java.time.LocalDate
 
 /**
- * Shown straight after a repair request is submitted.
+ * Shown straight after a repair request is submitted. Laid out like the street
+ * "Report received" screen: a Back arrow, the tick and heading, the details, then
+ * Done, View progress and "Report another repair".
  *
  * It displays a green success tick, the generated reference in large text with
  * its status chip, and the chosen room, problem, description and appointment
@@ -74,10 +76,10 @@ fun RepairConfirmationScreen(
     modifier: Modifier = Modifier,
     saveStatus: SaveStatus = SaveStatus.IDLE
 ) {
-    androidx.activity.compose.BackHandler(onBack = onDone)
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
+        // A Back arrow like the street "Report received" screen; it does the same as Done.
         topBar = { TopBar(title = stringResource(R.string.housing_confirmation_title), onBack = onDone) }
     ) { innerPadding ->
         Column(
@@ -132,9 +134,15 @@ fun RepairConfirmationScreen(
 
                 ReferenceCard(request)
                 RepairDetailsCard(request = request)
+                // Same order as the street "Report received" screen: Done, the status, then "another".
                 PrimaryButton(text = stringResource(R.string.housing_confirmation_done), onClick = onDone)
                 SecondaryButton(text = stringResource(R.string.housing_confirmation_view_progress), onClick = onViewProgress)
-                TextButton(onClick = onReportAnother, modifier = Modifier.heightIn(min = Dimens.ButtonHeight)) {
+                TextButton(
+                    onClick = onReportAnother,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.ButtonHeight)
+                ) {
                     Text(stringResource(R.string.housing_confirmation_another), style = MaterialTheme.typography.labelLarge)
                 }
             }

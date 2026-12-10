@@ -1,0 +1,24 @@
+{
+  "unit": {
+    "passed": 392,
+    "skipped": 0,
+    "failed": 0
+  },
+  "release": "passed",
+  "lint": {
+    "errors": 0,
+    "warnings": 107
+  },
+  "full_device": {
+    "total": 60,
+    "passed": 44,
+    "skipped": 11,
+    "failed": 5
+  },
+  "focused_device": {
+    "total": 10,
+    "passed": 10,
+    "skipped": 0,
+    "failed": 0
+  }
+}

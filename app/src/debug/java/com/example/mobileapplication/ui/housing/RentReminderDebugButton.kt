@@ -3,7 +3,9 @@ package com.example.mobileapplication.ui.housing
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -16,7 +18,8 @@ import java.time.Duration
  * away, so it can be tested without waiting until 3 days before the due date.
  *
  * The release source set has an empty version of this function, so the button
- * and its code never exist in a release build.
+ * and its code never exist in a release build. Even in a debug build it only appears
+ * once a developer turns it on ([DeveloperSettings], off by default).
  */
 @Composable
 fun RentReminderDebugButton(
@@ -25,8 +28,8 @@ fun RentReminderDebugButton(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    if (!context.getSharedPreferences("developer_tools", android.content.Context.MODE_PRIVATE)
-            .getBoolean("reminder_test", false)) return
+    val enabled by remember(context) { DeveloperSettings(context).showTestReminder }.collectAsStateWithLifecycle(false)
+    if (!enabled) return
     val scheduler = remember(context) { WorkManagerRentReminderScheduler(context) }
     val showNow = rememberNotificationPermissionRequest(
         onAllowed = { scheduler.showTestReminderNow(payment) },

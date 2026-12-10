@@ -49,7 +49,7 @@
     <string name="parking_directions_open">Open Maps</string>
     <string name="parking_cancel">Cancel</string>
     <string name="parking_directions_unavailable_title">Directions unavailable</string>
-    <string name="parking_directions_unavailable">No maps app or web browser is available on this device, so directions could not be opened. The address is shown on this screen.</string>
+    <string name="parking_directions_unavailable">No maps app or web browser is available on this phone, so directions could not be opened. The address is shown on this screen.</string>
     <string name="parking_understood">OK</string>
     <string name="parking_missing_selection">No car park is selected. Go back and choose one.</string>
     <string name="parking_back_to_list">Back to parking list</string>
@@ -105,7 +105,7 @@
 <string name="parking_near_postcode">Nearest to saved postcode %1$s. Approximate postcode centre and straight-line distances.</string>
 <string name="parking_postcode_loading">Finding your saved postcode…</string>
 <string name="parking_postcode_unavailable">Saved postcode could not be located. Check it in Profile or tap Use my location.</string>
-<string name="parking_near_device">Nearest to your device location. Straight-line distances.</string>
+<string name="parking_near_device">Nearest to your location. Straight-line distances.</string>
 <string name="parking_add_postcode">Save a postcode in Profile for nearby parking, or tap Use my location.</string>
     <string name="parking_show_results">Show car parks</string>
     <string name="parking_distance_close">Less than 0.1 mi away</string>

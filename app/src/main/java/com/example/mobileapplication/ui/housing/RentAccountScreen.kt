@@ -25,7 +25,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.PriorityHigh
-import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -64,7 +64,7 @@ import com.example.mobileapplication.data.model.RentPayment
 import com.example.mobileapplication.data.repository.RentRepository
 import com.example.mobileapplication.ui.shared.AppCard
 import com.example.mobileapplication.ui.shared.ListRowCard
-import com.example.mobileapplication.ui.shared.PrimaryButton
+import com.example.mobileapplication.ui.shared.SecondaryButton
 import com.example.mobileapplication.ui.shared.TopBar
 import com.example.mobileapplication.ui.theme.Dimens
 import com.example.mobileapplication.ui.theme.MobileApplicationTheme
@@ -166,7 +166,7 @@ fun RentAccountScreen(
                 )
                 PaymentHistory(state.account.paymentHistory)
                 ListRowCard(
-                    icon = Icons.Outlined.Build,
+                    icon = Icons.Filled.Build,
                     title = stringResource(R.string.housing_home_report_repair),
                     supportingText = null,
                     onClick = onReportIssue,
@@ -265,8 +265,8 @@ private fun CircleIcon(
 }
 
 /**
- * The "Next payment" card with the date, the amount, the coral "Pay rent" button
- * and the "Remind me before rent is due" switch.
+ * The "Next payment" card with the date, the amount, an outlined "Pay rent" button
+ * (with a note that payments aren't available here) and the "Remind me before rent is due" switch.
  */
 @Composable
 private fun NextPaymentCard(
@@ -307,8 +307,15 @@ private fun NextPaymentCard(
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-            Text(stringResource(R.string.rent_payment_not_available), style = MaterialTheme.typography.bodySmall)
-            com.example.mobileapplication.ui.shared.SecondaryButton(text = stringResource(R.string.rent_pay_rent), onClick = onPayRent)
+            // Secondary, with a note under it: no payment can be made in this app.
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
+                SecondaryButton(text = stringResource(R.string.rent_pay_rent), onClick = onPayRent)
+                Text(
+                    text = stringResource(R.string.rent_pay_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ReminderSwitch(reminderEnabled, reminderSet, reminderDate, onReminderChanged)
             // Debug builds only: shows the notification now. Release builds draw nothing here.

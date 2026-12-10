@@ -110,6 +110,7 @@ class ParkingAndStreetsUiTest {
         tap(if (adding) "Add my permit" else "Change my permit")
         waitFor("Choose date")
         fun field(label: String) = ui.onNode(hasSetTextAction() and hasText(label))
+        waitForPermitZones(ui)
         ui.onNodeWithTag("permit_zone_select").assertExists()
         field("Vehicle registration").performTextReplacement("HELLO")
         tap("Save")

@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -153,7 +154,7 @@ fun EditProfileScreen(
     }
 }
 
-/** An outlined field with a leading icon and placeholder (the spec's OutlinedField), plus its error. */
+/** An outlined field with a leading icon and placeholder (the spec's OutlinedField), plus its error and help text. */
 @Composable
 private fun ProfileField(
     value: String,
@@ -174,12 +175,16 @@ private fun ProfileField(
         placeholder = { Text(stringResource(placeholder)) },
         leadingIcon = { Icon(icon, contentDescription = null) },
         isError = error != null,
-        supportingText = if (error != null || supporting != null) ({
-            Column {
-                if (supporting != null) Text(stringResource(supporting))
-                if (error != null) FieldError(stringResource(error))
+        // The error and the help text together, so the help doesn't vanish when there is an error.
+        supportingText = if (error == null && supporting == null) null else {
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (error != null) FieldError(stringResource(error))
+                    // Its usual grey, even when the field is red: it is help, not part of the error.
+                    if (supporting != null) Text(stringResource(supporting), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-        }) else null,
+        },
         singleLine = true,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,

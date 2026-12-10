@@ -12,7 +12,7 @@
     </plurals>
     <string name="staff_status">Change status</string>
     <string name="staff_update">Update</string>
-    <string name="staff_saved">Saved on this device.</string>
+    <string name="staff_saved">Saved on this phone.</string>
     <string name="staff_error">Could not load or save local data. Your changes have not been saved. Try again.</string>
     <string name="staff_retry">Retry</string>
     <string name="staff_loading">Loading local data…</string>

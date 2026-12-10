@@ -1,5 +1,58 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="360dp" android:height="100dp" android:viewportWidth="360" android:viewportHeight="100">
-    <path android:fillColor="#FF000000" android:fillAlpha="0.12" android:pathData="M0,80 Q60,40 120,74 Q200,35 260,68 Q310,48 360,72 L360,100 L0,100Z"/>
-    <path android:fillColor="#FF000000" android:fillAlpha="0.4" android:pathData="M12,92V54H38V92Z M42,92V42L58,30L74,42V92Z M80,92V60H106V92Z M252,92V56H280V92Z M286,92V38L300,24L314,38V92Z M320,92V62H346V92Z"/>
-    <path android:strokeColor="#FF000000" android:strokeWidth="3" android:fillColor="#00000000" android:pathData="M112,70H248 M132,70V30H140V70 M220,70V30H228V70 M136,30Q180,88 224,30 M136,30L112,70 M224,30L248,70 M152,48V70 M168,59V70 M192,59V70 M208,48V70"/>
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Simple Bristol landscape for the bottom of the Login screen (ui-spec screen 1):
+    rolling hills, a row of terraced houses, the Cabot Tower and a hot-air balloon.
+    Every shape is black with a different opacity; the screen tints it with the theme's
+    primary colour, so it works in light and dark mode.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="96dp"
+    android:viewportWidth="360"
+    android:viewportHeight="96">
+
+    <!-- Far hills -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillAlpha="0.12"
+        android:pathData="M0,96 L0,58 Q60,30 120,50 Q180,68 240,42 Q300,20 360,46 L360,96 Z" />
+
+    <!-- Cabot Tower on the far hill -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillAlpha="0.35"
+        android:pathData="M234,46 L234,24 L237,18 L240,24 L240,46 Z M232,28 h10 v2 h-10 Z" />
+
+    <!-- Near hill -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillAlpha="0.22"
+        android:pathData="M0,96 L0,76 Q90,56 180,72 Q270,88 360,68 L360,96 Z" />
+
+    <!-- Terraced houses with pitched roofs -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillAlpha="0.5"
+        android:pathData="M36,82 L36,66 L45,58 L54,66 L54,82 Z M54,82 L54,64 L63,56 L72,64 L72,82 Z M72,82 L72,66 L81,58 L90,66 L90,82 Z M90,82 L90,64 L99,56 L108,64 L108,82 Z M108,82 L108,66 L117,58 L126,66 L126,82 Z" />
+
+    <!-- Windows -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillAlpha="0.25"
+        android:pathData="M42,70 h5 v5 h-5 Z M60,68 h5 v5 h-5 Z M78,70 h5 v5 h-5 Z M96,68 h5 v5 h-5 Z M114,70 h5 v5 h-5 Z" />
+
+    <!-- Hot-air balloon -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillAlpha="0.45"
+        android:pathData="M300,6 C309,6 316,13 316,21 C316,30 307,35 303,40 L297,40 C293,35 284,30 284,21 C284,13 291,6 300,6 Z" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeAlpha="0.45"
+        android:strokeWidth="1"
+        android:pathData="M297,40 L297.5,45 M303,40 L302.5,45" />
+    <path
+        android:fillColor="#FF000000"
+        android:fillAlpha="0.6"
+        android:pathData="M296,45 h8 v5 h-8 Z" />
 </vector>

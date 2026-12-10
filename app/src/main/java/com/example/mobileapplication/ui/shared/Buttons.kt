@@ -3,6 +3,7 @@ package com.example.mobileapplication.ui.shared
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
@@ -40,12 +41,14 @@ fun PrimaryButton(
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
+        contentPadding = ButtonPadding,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.secondary,
             contentColor = MaterialTheme.colorScheme.onSecondary
         ),
         modifier = modifier
             .fillMaxWidth()
+            // At least the usual height, taller when large text needs it.
             .heightIn(min = Dimens.ButtonHeight)
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge)
@@ -67,12 +70,14 @@ fun TealButton(
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
+        contentPadding = ButtonPadding,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
         ),
         modifier = modifier
             .fillMaxWidth()
+            // At least the usual height, taller when large text needs it.
             .heightIn(min = Dimens.ButtonHeight)
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge)
@@ -97,6 +102,7 @@ fun SecondaryButton(
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
+        contentPadding = ButtonPadding,
         border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.primary),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -104,6 +110,7 @@ fun SecondaryButton(
         ),
         modifier = modifier
             .fillMaxWidth()
+            // At least the usual height, taller when large text needs it.
             .heightIn(min = Dimens.ButtonHeight)
     ) {
         if (icon != null) {
@@ -128,3 +135,6 @@ private fun ButtonsPreview() {
         }
     }
 }
+
+/** Room around the button text, so it isn't cramped at the largest font size. */
+private val ButtonPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp)

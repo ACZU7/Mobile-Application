@@ -287,8 +287,14 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun everyGroup_hasTwoTiles() {
-        HomeGroup.entries.forEach { group -> assertEquals(2, HomeService.entries.count { it.group == group }) }
+    fun cleanAirZone_isUnderParking() {
+        assertEquals(HomeGroup.PARKING, HomeService.CLEAN_AIR_ZONE.group)
+        assertEquals(
+            listOf(HomeService.FIND_PARKING, HomeService.PERMIT_ZONES, HomeService.CLEAN_AIR_ZONE),
+            HomeService.entries.filter { it.group == HomeGroup.PARKING }
+        )
+        assertEquals(listOf(HomeService.REPORT_ISSUE), HomeService.entries.filter { it.group == HomeGroup.STREETS })
+        assertEquals(2, HomeService.entries.count { it.group == HomeGroup.HOUSING })
     }
 
     @Test fun guestGreetingCannotExposeAProfileLeftBehindByFailedClearing() = runTest {

@@ -77,7 +77,10 @@ class ReviewRegressionTest {
     }
 
     @Test fun unverifiedAddressRequiresAPinAndDoesNotKeepTheInventedLabel() = runTest {
-        val vm = StreetIssuesViewModel(StreetReportRepository(seedSamples = false)) { null }
+        val vm = StreetIssuesViewModel(StreetReportRepository(seedSamples = false), addressFinder = object : com.example.mobileapplication.ui.streetissues.AddressFinder {
+            override suspend fun find(address: String): com.example.mobileapplication.ui.parking.GeoPoint? = null
+            override suspend fun streetAt(latitude: Double, longitude: Double) = "Park Street, Bristol"
+        })
         vm.coordinates(51.45, -2.59, "Park Street")
         vm.category(StreetCategory.POTHOLE); vm.description("A pothole at the crossing")
         vm.address("qqqzzz nowhere")

@@ -17,6 +17,8 @@ import kotlin.coroutines.resume
 fun interface AddressFinder {
     /** Null when the address can't be found in Bristol. */
     suspend fun find(address: String): GeoPoint?
+
+    suspend fun streetAt(latitude: Double, longitude: Double): String? = null
 }
 
 /** A nearby postal area is not proof that the requested street exists. */
@@ -59,6 +61,30 @@ class BristolAddressFinder(context: Context) : AddressFinder {
     } catch (_: Exception) {
         null // No connection, or the phone has no address search.
     } ?: BristolStreets.find(address)
+
+    override suspend fun streetAt(latitude: Double, longitude: Double): String? = try {
+        withTimeoutOrNull(TIMEOUT_MILLIS) {
+            if (!Geocoder.isPresent()) return@withTimeoutOrNull null
+            val geocoder = Geocoder(appContext, Locale.UK)
+            val found = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                suspendCancellableCoroutine<List<Address>> { continuation ->
+                    geocoder.getFromLocation(latitude, longitude, 1, object : Geocoder.GeocodeListener {
+                        override fun onGeocode(addresses: MutableList<Address>) { if (continuation.isActive) continuation.resume(addresses) }
+                        override fun onError(errorMessage: String?) { if (continuation.isActive) continuation.resume(emptyList()) }
+                    })
+                }
+            } else withContext(Dispatchers.IO) {
+                @Suppress("DEPRECATION")
+                geocoder.getFromLocation(latitude, longitude, 1).orEmpty()
+            }
+            found.firstOrNull()?.let { address ->
+                address.thoroughfare?.takeIf { it.isNotBlank() }?.let { street ->
+                    listOfNotNull(address.subThoroughfare, street, address.locality, address.postalCode).joinToString(", ")
+                }
+            }
+        }
+    } catch (cancelled: CancellationException) { throw cancelled }
+    catch (_: Exception) { null }
 
     private suspend fun search(address: String): GeoPoint? {
         if (!Geocoder.isPresent()) return null

@@ -40,7 +40,7 @@ class BackAndReminderUiTest {
 
     @Test
     fun openedFromHome_backReturnsHome() {
-        listOf("Rent account" to "Pay rent", "Clean Air Zone" to vehicleCheckActionLabel()).forEach { (tile, screen) ->
+        listOf("Rent account" to "Pay rent", "Clean Air Zone" to "Check vehicle").forEach { (tile, screen) ->
             waitFor("Find parking")
             tap(tile)
             waitFor(screen)
@@ -78,8 +78,12 @@ class BackAndReminderUiTest {
         tab("Home")
         waitFor("Find parking")
         tap("Clean Air Zone")
-        waitFor(vehicleCheckActionLabel())
-        assertTab("Streets")
+        waitFor("Check vehicle")
+        // The tile is under Parking on Home, so Parking is highlighted, and tapping it opens its menu.
+        assertTab("Parking")
+        tab("Parking")
+        waitFor("What would you like to do?")
+        assertTab("Parking")
         tab("Streets")
         waitFor("My reports")
     }

@@ -82,7 +82,7 @@ fun NavGraphBuilder.streetIssuesGraph(navController: NavHostController) {
                     form.photos.forEach { StreetPhotoStorage.delete(context, it) }
                     vm.discard()
                     navController.popBackStack()
-                }, guest = !canSeePersonalData(sharedSessionViewModel()), saving = saving, onCoordinates = vm::coordinates, onMovePin = vm::movePin)
+                }, guest = !canSeePersonalData(sharedSessionViewModel()), saving = saving, onMovePin = vm::movePin)
         }
         composable(STREET_CAMERA_ROUTE) { entry ->
             val vm = streetViewModel(navController, entry)

@@ -35,7 +35,8 @@ import com.example.mobileapplication.ui.theme.extendedColors
  * A tappable tile with an icon and a label, used to pick one option from a set
  * (for example the room picker).
  *
- * Selected tiles get a 1.5dp teal border and the `surfaceTint` background.
+ * Selected tiles get a 1.5dp teal border and the `surfaceTint` background. The icon
+ * is teal, like the other icons in the app.
  * Screen readers announce it as a radio button, so put the tiles inside a
  * `Modifier.selectableGroup()`.
  *

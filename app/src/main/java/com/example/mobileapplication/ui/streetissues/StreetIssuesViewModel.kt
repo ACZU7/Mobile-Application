@@ -99,6 +99,7 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository,
     fun location(value: String) { form.update { it.copy(locationLabel = value, locationError = null, pinPlaced = false) } }
     /** Saves a typed address and moves the pin to it. If it can't be found, the pin is placed by tapping the map. */
     suspend fun address(value: String) {
+        pinLookup?.cancel()
         val label = value.trim()
         form.update { it.copy(locationLabel = label, locationError = null, findingAddress = true, addressNotFound = false, pinPlaced = false) }
         val point = addressFinder.find(label)
@@ -111,13 +112,21 @@ class StreetIssuesViewModel(private val repository: StreetReportRepository,
             }
         }
     }
+    private var pinLookup: kotlinx.coroutines.Job? = null
     fun movePin(latitude: Double, longitude: Double) {
         require(latitude.isFinite() && latitude in -90.0..90.0 && longitude.isFinite() && longitude in -180.0..180.0)
+        pinLookup?.cancel()
         form.update { it.copy(latitude = latitude, longitude = longitude, pinPlaced = true, locationError = null,
-            findingAddress = false, addressNotFound = false,
-            locationLabel = "%.5f, %.5f".format(java.util.Locale.UK, latitude, longitude)) }
+            findingAddress = true, addressNotFound = false, locationLabel = "") }
+        pinLookup = viewModelScope.launch {
+            val label = addressFinder.streetAt(latitude, longitude)
+            form.update {
+                if (!it.findingAddress || it.latitude != latitude || it.longitude != longitude) it
+                else it.copy(locationLabel = label.orEmpty(), findingAddress = false, addressNotFound = label == null)
+            }
+        }
     }
-    fun discard() { form.value = StreetFormState() }
+    fun discard() { pinLookup?.cancel(); form.value = StreetFormState() }
     fun filter(value: StreetStatus?) { statusFilter.value = value }
     fun addPhoto(uri: String) { form.update { if (it.canAddPhoto && uri !in it.photos) it.copy(photos = it.photos + uri) else it } }
     fun removePhoto(uri: String) { form.update { it.copy(photos = it.photos - uri) } }

@@ -63,7 +63,6 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
     onDescription: (String) -> Unit, onLocation: (String) -> Unit,
     onAddPhoto: () -> Unit, onRemovePhoto: (String) -> Unit,
     onSubmit: () -> Unit, onBack: () -> Unit, saving: Boolean = false,
-    onCoordinates: (Double, Double, String) -> Unit = { _, _, _ -> },
     onMovePin: (Double, Double) -> Unit = { _, _ -> }, onDiscard: () -> Unit = {}, guest: Boolean = false) {
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     val leave = { if (state.hasChanges) confirmDiscard = true else onBack() }
@@ -84,12 +83,10 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         shownFailures = state.failedSubmits
     }
     var locationMessage by rememberSaveable { mutableStateOf<Int?>(null) }
-    val coordinateLabel = stringResource(R.string.street_current_location)
     val requestLocation = com.example.mobileapplication.ui.parking.rememberLocationRequest(
         onLocating = { locationMessage = R.string.street_locating },
         onLocation = { point ->
-            onCoordinates(point.latitude, point.longitude,
-                coordinateLabel)
+            onMovePin(point.latitude, point.longitude)
             locationMessage = null
         },
         onUnavailable = { locationMessage = R.string.street_location_unavailable },
@@ -141,7 +138,7 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         }
         state.locationError?.let { StreetError(it) }
         SecondaryButton(stringResource(R.string.street_use_location), requestLocation)
-        if (locationMessage == R.string.street_location_denied) AppSettingsButton(onOpen = { locationMessage = null })
+        if (locationMessage == R.string.street_location_denied) AppSettingsButton()
         }
         OutlinedTextField(value = state.description, onValueChange = onDescription,
             label = { Text(stringResource(R.string.street_description)) },

@@ -36,7 +36,7 @@ These are fictional demo accounts stored on the device. Passwords are stored as 
 
 | Service | Where | What to try |
 |---|---|---|
-| Find parking | Parking → Find parking | Real Bristol City Council car parks: search, filter, sort by distance, open details, get directions |
+| Find parking | Parking → Find parking | Real Bristol City Council car parks: search, filter, automatically ordered by proximity, open details, get directions |
 | Permit zones | Parking → Permit zones | Real council permit-zone boundaries; add your own permit and turn on the expiry reminder |
 | Report a street issue | Streets → Report a street issue | Take a photo, type an address and watch the map pin move, submit, then open My reports |
 | Clean Air Zone | Streets → Clean Air Zone | Enter a number plate; real DVLA details need the optional backend (see below), and the official checker is always offered |
@@ -75,7 +75,9 @@ Each screen follows the same pattern: the composable shows state, the ViewModel 
 | Emulator (instrumented) tests | `app/src/androidTest/` | `./gradlew :app:connectedDebugAndroidTest` with an emulator running |
 | Vehicle server tests | `vehicle-api/server.test.mjs` | `node --test vehicle-api/server.test.mjs` |
 
-Latest review-branch results: 354 unit tests pass; 49 emulator cases pass, with 11 special-fixture skips. Six additional layout configurations are checked. Debug/release builds and lint pass. Details: [final review resolutions](docs/final-review.md#follow-up-changes) and [test plan](docs/test-plan.md). These fixes await peer review and merge; earlier toolchain figures above describe the previous merged snapshot.
+Latest integration checks (10 December 2026): 392 JVM tests pass; release build and lint pass (0 errors, 107 warnings). The single full emulator run recorded 44 passed, 11 skipped and 5 failed; focused corrections and exact results are recorded in [PR 18 integration verification](docs/evidence/pr18-main-integration/README.md). No merge into main was performed.
+
+
 
 ### 6. Documents
 
@@ -97,7 +99,7 @@ The `tools/` folder holds the scripts we used to build the documents and package
 
 ## Services and data
 
-- **Parking:** Bristol City Council car parks (council map service, layer 180) with search, filters, postcode or device-distance sorting and external directions. The council does not publish prices or live spaces, so these are shown as unknown.
+- **Parking:** Bristol City Council car parks (council map service, layer 180) with search, filters, automatic postcode or location proximity ordering and external directions. The council does not publish prices or live spaces, so these are shown as unknown.
 - **Permit zones:** council permit-zone boundaries (layer 204), approximate postcode checks through Postcodes.io, official rules links, and locally saved permits with expiry reminders.
 - **Streets:** local issue reports with up to three private photos, address search, an adjustable map pin, validation and status tracking.
 - **Housing:** local repair requests with up to three photos, progress tracking, sample rent history and reminders.
@@ -114,3 +116,5 @@ The Clean Air Zone screen can show real vehicle details through the small server
 ## Technology
 
 Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Preferences DataStore, WorkManager, CameraX, Coil and osmdroid (OpenStreetMap). Library versions are in [gradle/libs.versions.toml](gradle/libs.versions.toml).
+
+The separate PR 18 focused correction run passed 10 cases, with 0 skips and 0 failures, including all five originally failed cases and all three permit-form cases. Full-run totals remain 44 passed, 11 skipped and 5 failed; no second full run was performed.

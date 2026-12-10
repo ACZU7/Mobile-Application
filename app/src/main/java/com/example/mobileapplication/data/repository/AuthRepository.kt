@@ -53,6 +53,9 @@ sealed interface SignInResult {
     /** The email or password is wrong. Deliberately does not say which. */
     data object InvalidCredentials : SignInResult
 
+    /** Wrong again, and the next wrong attempt will block sign-in: one try left. */
+    data object LastAttemptLeft : SignInResult
+
     /** Too many wrong attempts; sign-in is blocked for [secondsLeft] more seconds. */
     data class LockedOut(val secondsLeft: Int) : SignInResult
 }
@@ -61,7 +64,7 @@ sealed interface SignInResult {
 interface SessionManager {
     val session: Flow<Session?>
 
-    /** Ends the session. Personal screens hide retained details until resident sign-in. */
+    /** Ends the session. Each account's saved profile stays on the phone for its next sign-in. */
     suspend fun signOut()
 }
 
@@ -87,7 +90,6 @@ class AuthRepository(
 ) : SessionManager {
 
     override val session: Flow<Session?> = store.state.map { it.session }.distinctUntilChanged()
-    val attemptsRemaining: Flow<Int> = store.state.map { MAX_FAILED_ATTEMPTS - it.failedAttempts }.distinctUntilChanged()
 
     /**
      * Signs in with a demo account. The email is matched without regard to case
@@ -124,15 +126,21 @@ class AuthRepository(
                 state.copy(failedAttempts = attempts)
             }
         }
-        val lockedAfter = store.state.first().lockedUntilMillis - failedAt
-        return if (lockedAfter > 0) SignInResult.LockedOut(ceilSeconds(lockedAfter)) else SignInResult.InvalidCredentials
+        val after = store.state.first()
+        val lockedAfter = after.lockedUntilMillis - failedAt
+        return when {
+            lockedAfter > 0 -> SignInResult.LockedOut(ceilSeconds(lockedAfter))
+            after.failedAttempts == MAX_FAILED_ATTEMPTS - 1 -> SignInResult.LastAttemptLeft
+            else -> SignInResult.InvalidCredentials
+        }
     }
 
-    /** Saves a guest session ("Continue as guest"). */
+    /** Saves a guest session ("Continue as guest"). Guests see no saved profile and change none. */
     suspend fun continueAsGuest() {
         store.update { it.copy(session = Session.Guest) }
     }
 
+    /** Ends the session. Profiles are kept per account (see [DataStoreProfileRepository]). */
     override suspend fun signOut() {
         store.update { it.copy(session = null) }
     }
@@ -155,9 +163,7 @@ class AuthRepository(
         /** The repository shared by the whole app, saving to DataStore. */
         fun getInstance(context: Context): AuthRepository =
             instance ?: synchronized(this) {
-                instance ?: AuthRepository(
-                    store = DataStoreAuthStore(context)
-                ).also { instance = it }
+                instance ?: AuthRepository(store = DataStoreAuthStore(context)).also { instance = it }
             }
     }
 }

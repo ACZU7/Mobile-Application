@@ -110,14 +110,18 @@ private fun RepairRow(request: RepairRequest, onClick: () -> Unit) {
         ),
         onClick = onClick,
         extra = {
-            StatusChip(text = stringResource(request.status.labelRes), type = request.status.chipType)
             Text(
                 text = stringResource(R.string.housing_my_repairs_row_date, formatDate(request.createdDate)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        },
-        trailing = {}
+            // On its own line, so a long title has the full width.
+            StatusChip(
+                text = stringResource(request.status.labelRes),
+                type = request.status.chipType,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
     )
 }
 

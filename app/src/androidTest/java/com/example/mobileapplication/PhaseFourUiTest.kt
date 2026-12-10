@@ -81,6 +81,7 @@ class PhaseFourUiTest {
         ui.onNode(hasSetTextAction() and hasText("Description (required)")).reveal()
             .performTextInput("Fictional Phase 4 regression report near a sample crossing.")
         ui.onNodeWithTag("street-map-tap").reveal().performTouchInput { click(center) }
+        ui.waitUntil(15_000) { ui.onAllNodes(hasText("Submit report") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Submit report").reveal().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Your street report has been received").fetchSemanticsNodes().isNotEmpty() }
         screenshot("05-street-saved")

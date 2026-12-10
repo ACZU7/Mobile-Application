@@ -1,7 +1,5 @@
 package com.example.mobileapplication
 
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
@@ -15,6 +13,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
@@ -81,7 +81,7 @@ class AdminRepairsUiTest {
             ui.onNode(hasText(desiredLabel) and hasAnyAncestor(isPopup())).performClick()
             ui.onAllNodes(hasText("Update") and isEnabled()).onFirst().performClick()
             ui.waitUntil(10_000) { runBlocking { repairs.getRequest(request.reference)?.status == desired } }
-            waitFor("Saved on this device.")
+            waitFor("Saved on this phone.")
 
             tab("Analytics")
             ui.onNodeWithTag("staff_analytics_list").performScrollToNode(hasText("By room"))
@@ -89,7 +89,8 @@ class AdminRepairsUiTest {
 
             tab("Account")
             waitFor("Signed in as admin@example.com (Staff)")
-            tap("Sign out"); tap("Confirm sign out")
+            tap("Sign out")
+            tap("Yes, sign out")
             waitFor("Continue as guest")
             com.example.mobileapplication.data.repository.AuthRepository.getInstance(context)
                 .signIn("resident@example.com", "Resident-Demo-2026")

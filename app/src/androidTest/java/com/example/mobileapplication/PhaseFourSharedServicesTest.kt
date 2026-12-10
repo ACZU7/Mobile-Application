@@ -54,9 +54,12 @@ class PhaseFourSharedServicesTest {
         val field = ui.onNode(hasSetTextAction())
         field.reveal().performTextReplacement("ZZ99ZZZ")
         node(R.string.caz_check_button).reveal().performClick()
-        val expected = if (BuildConfig.VEHICLE_API_URL.isBlank()) R.string.caz_live_not_configured else R.string.caz_live_not_found
-        ui.waitUntil(30_000) { ui.onAllNodesWithText(text(expected)).fetchSemanticsNodes().isNotEmpty() }
-        node(expected).reveal().assertIsDisplayed()
+        // A configured URL does not prove that the local backend is running. Both responses
+        // must preserve the official checker, without inventing a charging decision.
+        val outcomes = listOf(R.string.caz_live_not_found, R.string.caz_live_unavailable, R.string.caz_live_rate_limited)
+        ui.waitUntil(35_000) { outcomes.any { ui.onAllNodesWithText(text(it)).fetchSemanticsNodes().isNotEmpty() } }
+        val actual = outcomes.first { ui.onAllNodesWithText(text(it)).fetchSemanticsNodes().isNotEmpty() }
+        node(actual).reveal().assertIsDisplayed()
         node(R.string.caz_official_checker_button).reveal().assertIsDisplayed()
         node(R.string.caz_result_charge_title).assertDoesNotExist()
     }
