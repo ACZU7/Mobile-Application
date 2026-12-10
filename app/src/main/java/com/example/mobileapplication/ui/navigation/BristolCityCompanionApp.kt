@@ -340,7 +340,10 @@ private fun NavHostController.enforceAccess(state: SessionState, destination: Na
         area == AppArea.LOGIN && RouteAccess.leavesLogin(role, openedOnTop = previousBackStackEntry != null) -> {
             // Everything underneath goes too: a guest who opened Login and then signed in
             // must not be able to go Back into the guest's screens.
-            navigate(RouteAccess.startRouteFor(role)) { popUpTo(graph.id) { inclusive = true } }
+            navigate(RouteAccess.startRouteFor(role)) {
+                popUpTo(graph.id) { inclusive = true }
+                launchSingleTop = true
+            }
             if (role != Role.GUEST) AppDestination.bottomNavigation.forEach { clearBackStack(it.route) }
             false
         }
@@ -435,13 +438,7 @@ private fun NavHostController.openedStraightFromHome(): Boolean =
         (isOnBackStack(CLEAN_AIR_ZONE_GRAPH_ROUTE) && !isOnBackStack(AppDestination.Streets.route)) ||
         (isOnBackStack(AppDestination.Parking.route) && !isOnBackStack(ParkingRoutes.MENU))
 
-private fun NavHostController.isOnBackStack(route: String): Boolean =
-    try {
-        getBackStackEntry(route)
-        true
-    } catch (_: IllegalArgumentException) {
-        false
-    }
+private fun NavHostController.isOnBackStack(route: String): Boolean = findBackStackEntry(route) != null
 
 /** Full-screen camera routes, where the bottom bar is hidden. */
 private val fullScreenRoutes = setOf(STREET_CAMERA_ROUTE, HousingRoutes.CAMERA)

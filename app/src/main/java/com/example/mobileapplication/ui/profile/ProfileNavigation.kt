@@ -2,7 +2,7 @@ package com.example.mobileapplication.ui.profile
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import com.example.mobileapplication.ui.navigation.rememberGraphEntry
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -84,9 +84,9 @@ private fun ProfileScreenEdit(form: ProfileFormState, viewModel: ProfileViewMode
     )
 }
 
-/** The [ProfileViewModel] shared by both profile screens, cleared when the tab's back stack goes. */
+/** The [ProfileViewModel] shared by both profile screens, cleared when the tab's back stack goes (see [rememberGraphEntry]). */
 @Composable
 private fun profileViewModel(navController: NavHostController, entry: NavBackStackEntry): ProfileViewModel {
-    val graphEntry = remember(entry) { navController.getBackStackEntry(PROFILE_GRAPH_ROUTE) }
+    val graphEntry = rememberGraphEntry(navController, entry, PROFILE_GRAPH_ROUTE)
     return viewModel(viewModelStoreOwner = graphEntry, factory = ProfileViewModel.Factory)
 }
