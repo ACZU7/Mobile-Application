@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.example.mobileapplication.AdminRepairsUiTest" tests="10" failures="0" errors="0" skipped="0" time="137.878" timestamp="2026-12-10T01:21:10" hostname="localhost">
+  <properties>
+    <property name="device" value="Medium_Phone_API_37.0(AVD) - 17" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="adminTabsOnly_andARepairStatusChangeReachesMyRepairs" classname="com.example.mobileapplication.AdminRepairsUiTest" time="13.972" />
+  <testcase name="homeServicesAndProfileEditorStayInTheResidentTabs" classname="com.example.mobileapplication.HomeProfileIntegrationTest" time="16.266" />
+  <testcase name="cazValidationAndEveryOutcomeOffersTheOfficialChecker" classname="com.example.mobileapplication.PhaseFourSharedServicesTest" time="5.627" />
+  <testcase name="permitFormPrefillsLateProfileChanges_butPreservesAnExplicitVehicleEdit" classname="com.example.mobileapplication.ProfileConsistencyUiTest" time="6.85" />
+  <testcase name="profileChangesReachHomeParkingPermitAndCaz_andClearNeverRestoresOldVehicle" classname="com.example.mobileapplication.ProfileConsistencyUiTest" time="35.531" />
+  <testcase name="finderAndPermitRemainFullWidthAndReachableOnNarrowScreens" classname="com.example.mobileapplication.ReviewSmallScreenUiTest" time="21.627" />
+  <testcase name="signOutAndGuestEntryPreserveDetailsButHideThemUntilResidentSignsBackIn" classname="com.example.mobileapplication.ReviewRegressionUiTest" time="7.599" />
+  <testcase name="guestSubmissionNeverAppearsInResidentHomeOrMyReports" classname="com.example.mobileapplication.ReviewRegressionUiTest" time="10.819" />
+  <testcase name="currentLocationMatchesSavedReport" classname="com.example.mobileapplication.StreetLocationUiTest" time="6.848" />
+  <testcase name="permitForm_checksTheFieldsThenSavesThePermit" classname="com.example.mobileapplication.ParkingAndStreetsUiTest" time="11.677" />
+</testsuite>

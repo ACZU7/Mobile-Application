@@ -92,11 +92,11 @@ class PermitViewModelTest {
     }
 
     @Test
-    fun expiredPermit_cannotBeRemindedAndExplains() {
+    fun unavailableFutureReminder_cannotBeEnabledAndExplains() {
         scheduler.canSchedule = false
         viewModel.enableReminder()
         assertFalse(store.reminderEnabled.value)
-        assertEquals(PermitDialog.PERMIT_EXPIRED, viewModel.uiState.value.dialog)
+        assertEquals(PermitDialog.REMINDER_PASSED, viewModel.uiState.value.dialog)
     }
 
     @Test

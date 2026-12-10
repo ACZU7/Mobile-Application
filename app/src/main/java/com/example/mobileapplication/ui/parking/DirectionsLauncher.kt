@@ -28,9 +28,9 @@ class MapsDirectionsLauncher(private val context: Context) : DirectionsLauncher 
     override fun open(latitude: Double, longitude: Double, label: String): Boolean {
         val directionsUri = DirectionsUris.googleMapsDirections(latitude, longitude).toUri()
         val candidates = listOf(
-            Intent(Intent.ACTION_VIEW, directionsUri).setPackage(GOOGLE_MAPS_PACKAGE),
-            Intent(Intent.ACTION_VIEW, DirectionsUris.geo(latitude, longitude, Uri.encode(label)).toUri()),
-            Intent(Intent.ACTION_VIEW, directionsUri)
+            Intent(Intent.ACTION_VIEW, "google.navigation:q=${Uri.encode(label + ", Bristol")}&mode=d".toUri()).setPackage(GOOGLE_MAPS_PACKAGE),
+            Intent(Intent.ACTION_VIEW, directionsUri),
+            Intent(Intent.ACTION_VIEW, DirectionsUris.geo(latitude, longitude, Uri.encode(label)).toUri())
         )
         return candidates.any(::tryStart)
     }

@@ -103,8 +103,8 @@ class ExternalFlowUiTest {
         ui.onNode(hasText("Parking") and isSelectable()).performClick()
         ui.onNodeWithText("Find parking").performClick()
         ui.onNode(hasText("All") and isSelectable()).performClick()
-        ui.onNodeWithText("Search car parks or addresses").performTextInput("Trenchard")
-        ui.onNodeWithText("Search car parks or addresses").performImeAction()
+        ui.onNodeWithText("Search car parks").performTextInput("Trenchard")
+        ui.onNodeWithText("Search car parks").performImeAction()
         ui.waitUntil(45_000) { ui.onAllNodesWithText("Trenchard Street").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Trenchard Street").performScrollTo().performClick()
         ui.onNodeWithText("Directions").performScrollTo().performClick()

@@ -13,7 +13,7 @@ Priorities use MoSCoW (Must, Should, Could).
 | ID | Requirement | Owner | Priority | Acceptance criteria |
 |---|---|---|---|---|
 | FR01 | Browse Bristol City Council car parks in a list and on a map. | Omar Abdelatty | Must | Car parks load from the council's published data (Pinpoint layer 180) with loading, saved-copy and error states. Fields the council does not supply, such as prices and live spaces, are shown as unknown. |
-| FR02 | Search, filter and sort car parks. | Omar Abdelatty | Must | Search and filters narrow the list; results sort by distance from the device location or the saved postcode; a clear fallback appears when neither is available. |
+| FR02 | Search and filter car parks. | Omar Abdelatty | Must | Search and filters narrow the list; results are automatically ordered by proximity to the phone location or saved postcode; a clear fallback appears when neither is available. |
 | FR03 | View car park details and directions. | Omar Abdelatty | Must | Selecting a car park opens its details; Directions opens a maps app or shows a clear fallback. |
 | FR04 | Report a street issue. | Omar Abdelatty | Must | A user selects an issue type, writes a description, adds up to three optional photos, sets the location by address or map pin and submits. Invalid input is highlighted, and Back on a half-filled report asks before discarding it. |
 | FR05 | Track street reports. | Omar Abdelatty | Must | A saved report appears in My reports with a reference and status (Submitted, In progress, Fixed). |

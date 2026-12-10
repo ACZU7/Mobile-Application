@@ -37,7 +37,6 @@ fun ParkingDetailsScreen(
                     .verticalScroll(rememberScrollState()).padding(Dimens.ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)
             ) {
-                Text(stringResource(feedNotice(state.feedStatus)), style = MaterialTheme.typography.bodySmall)
 
                 val carPark = state.selectedCarPark
                 if (carPark == null) {
@@ -60,12 +59,13 @@ fun ParkingDetailsScreen(
                     }
                     ParkingDetail(R.string.parking_filter_type, carPark.typeLabelRes)
                     ParkingDetail(R.string.parking_filter_area, carPark.area.labelRes)
-                    ParkingDetailText(R.string.parking_address_label, carPark.realAddress ?: stringResource(carPark.addressRes))
+                    if (!carPark.isReal || carPark.realAddress != null) ParkingDetailText(R.string.parking_address_label, carPark.realAddress ?: stringResource(carPark.addressRes))
                     ParkingDetailText(R.string.parking_opening_label, carPark.realOpeningHours ?: stringResource(carPark.openingInformationRes))
                     ParkingDetailText(R.string.parking_price_label, if (carPark.isReal) stringResource(R.string.parking_live_tariff) else stringResource(R.string.parking_details_sample_price, carPark.sampleHourlyPrice))
                     ParkingDetailText(R.string.parking_spaces_label, if (carPark.isReal) carPark.capacity?.let { stringResource(R.string.parking_live_capacity, it) } ?: stringResource(R.string.parking_live_availability) else stringResource(R.string.parking_details_sample_spaces, carPark.sampleSpaces))
 
                     PrimaryButton(stringResource(R.string.parking_directions), onDirections)
+                    Text(stringResource(feedNotice(state.feedStatus)), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

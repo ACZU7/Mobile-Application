@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -49,16 +50,31 @@ fun AnalyticsContent(
 ) {
     val filtered = filters.apply(reports)
     Scaffold(topBar = { TopBar(title = stringResource(R.string.staff_analytics), onBack = null) }) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(Dimens.ScreenPadding),
+        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("staff_analytics_list"), contentPadding = PaddingValues(Dimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
-            staffStatusItems(busy, error, saved, onRetry)
+            staffStatusItems(busy, error, false, onRetry)
+            item { Text(stringResource(R.string.staff_street_filter_scope), style = MaterialTheme.typography.bodySmall) }
             staffFilterItems(filters, filtered.size)
             item { Text(stringResource(R.string.staff_summary), style = MaterialTheme.typography.titleMedium) }
-            items(StreetStatus.entries) { status ->
-                Text(stringResource(R.string.staff_metric, stringResource(status.labelRes), filtered.count { it.status == status }))
+            item {
+                OutlinedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(Dimens.ScreenPadding), verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
+                        Text(stringResource(R.string.admin_repairs_by_status), style = MaterialTheme.typography.titleSmall)
+                        StreetStatus.entries.forEach { status ->
+                            Text(stringResource(R.string.staff_metric, stringResource(status.labelRes), filtered.count { it.status == status }))
+                        }
+                    }
+                }
             }
-            items(StreetCategory.entries) { category ->
-                Text(stringResource(R.string.staff_metric, stringResource(category.labelRes), filtered.count { it.category == category }))
+            item {
+                OutlinedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(Dimens.ScreenPadding), verticalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing)) {
+                        Text(stringResource(R.string.staff_by_category), style = MaterialTheme.typography.titleSmall)
+                        StreetCategory.entries.forEach { category ->
+                            Text(stringResource(R.string.staff_metric, stringResource(category.labelRes), filtered.count { it.category == category }))
+                        }
+                    }
+                }
             }
             repairSummaryItems(repairCounts)
         }

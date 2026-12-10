@@ -1,5 +1,7 @@
 package com.example.mobileapplication.ui.navigation
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -206,9 +208,9 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
             // Phones on their side and tablets: the tabs go down the side, so the screens keep their height.
             if (showNavigation && useRail) NavigationRail(
                 containerColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.verticalScroll(rememberScrollState()),
                 windowInsets = WindowInsets(0, 0, 0, 0)
             ) {
-                Spacer(Modifier.weight(1f))
                 tabs.forEach { destination ->
                     NavigationRailItem(
                         selected = isTabHighlighted(destination, currentDestination, cazFromStreets),
@@ -224,7 +226,6 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                         label = { TabLabel(stringResource(destination.labelRes), compact = false) }
                     )
                 }
-                Spacer(Modifier.weight(1f))
             }
             NavHost(
                 navController = navController,

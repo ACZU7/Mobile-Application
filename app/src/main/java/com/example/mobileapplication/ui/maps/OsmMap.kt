@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import android.os.Handler
+import android.os.Looper
+import org.osmdroid.tileprovider.MapTileProviderBase
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -68,6 +71,24 @@ fun OsmMap(
             if (!interactive) setOnTouchListener { _, _ -> true }
         }
     }
+    var tilesLoading by remember { mutableStateOf(true) }
+    var tilesFailed by remember { mutableStateOf(false) }
+    DisposableEffect(mapView) {
+        val handler = Handler(Looper.getMainLooper()) { message ->
+            if (message.what == MapTileProviderBase.MAPTILE_SUCCESS_ID) {
+                tilesLoading = false; tilesFailed = false
+            }
+            false
+        }
+        mapView.tileProvider.tileRequestCompleteHandlers.add(handler)
+        onDispose { mapView.tileProvider.tileRequestCompleteHandlers.remove(handler); handler.removeCallbacksAndMessages(null) }
+    }
+    LaunchedEffect(mapView) {
+        kotlinx.coroutines.delay(1_000)
+        if (mapView.tileProvider.queueSize == 0L) tilesLoading = false
+        kotlinx.coroutines.delay(7_000)
+        if (tilesLoading) { tilesLoading = false; tilesFailed = true }
+    }
     DisposableEffect(lifecycle, mapView) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -88,6 +109,13 @@ fun OsmMap(
             // Standard OSM tiles are light; in dark mode they are turned into a neutral dark-grey map.
             view.overlayManager.tilesOverlay.setColorFilter(if (darkTheme) DarkTiles else null)
             update(view)
+        }
+        if (tilesLoading || tilesFailed) Surface(
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+            modifier = Modifier.align(Alignment.Center), shape = MaterialTheme.shapes.small
+        ) {
+            Text(stringResource(if (tilesLoading) R.string.map_loading_tiles else R.string.map_tiles_unavailable),
+                style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(8.dp))
         }
         Surface(
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),

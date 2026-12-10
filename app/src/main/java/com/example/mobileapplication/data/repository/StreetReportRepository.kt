@@ -32,7 +32,8 @@ class StreetReportRepository(private val today: () -> LocalDate = { LocalDate.no
     }
 
     suspend fun save(category: StreetCategory, description: String, locationLabel: String, imageUris: List<String> = emptyList(),
-        latitude: Double = SAMPLE_LATITUDE, longitude: Double = SAMPLE_LONGITUDE): StreetReport {
+        latitude: Double = SAMPLE_LATITUDE, longitude: Double = SAMPLE_LONGITUDE,
+        ownerEmail: String? = null): StreetReport {
         require(latitude.isFinite() && latitude in -90.0..90.0)
         require(longitude.isFinite() && longitude in -180.0..180.0)
         load()
@@ -41,7 +42,8 @@ class StreetReportRepository(private val today: () -> LocalDate = { LocalDate.no
             val sequence = records.value.filter { it.createdDate.year == date.year }
                 .mapNotNull { it.reference.substringAfterLast('-').toIntOrNull() }.maxOrNull()?.plus(1) ?: 1
             val report = StreetReport(formatReference(date.year, sequence), category, description.trim(),
-                locationLabel.trim(), latitude, longitude, imageUris = imageUris, createdDate = date, status = StreetStatus.SUBMITTED)
+                locationLabel.trim(), latitude, longitude, imageUris = imageUris, createdDate = date, status = StreetStatus.SUBMITTED,
+                ownerEmail = ownerEmail?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() })
             dao?.insert(report.toEntity())
             records.value = listOf(report) + records.value
             report

@@ -225,7 +225,7 @@ class HomeViewModelTest {
 
     private fun street(reference: String, day: Int) = StreetReport(
         reference, StreetCategory.POTHOLE, "Pothole", "Demo Nelson Street", 0.0, 0.0,
-        createdDate = LocalDate.of(2026, 12, day), status = StreetStatus.SUBMITTED
+        createdDate = LocalDate.of(2026, 12, day), status = StreetStatus.SUBMITTED, ownerEmail = resident.email
     )
 
     @Test
@@ -239,6 +239,16 @@ class HomeViewModelTest {
         val guest = viewModel(session = flowOf(Session.Guest), streetReports = reports)
         observe(guest)
         assertNull(guest.uiState.value.latestStreetReport)
+    }
+
+    @Test
+    fun newestGuestOrOtherAccountReportCannotReplaceTheResidentsOwnActivity() = runTest {
+        val own = street("SR-own", 2)
+        val guest = street("SR-guest", 8).copy(ownerEmail = null)
+        val other = street("SR-other", 9).copy(ownerEmail = "another@example.com")
+        val vm = viewModel(streetReports = flowOf(listOf(other, guest, own)))
+        observe(vm)
+        assertEquals(own, vm.uiState.value.latestStreetReport)
     }
 
     @Test

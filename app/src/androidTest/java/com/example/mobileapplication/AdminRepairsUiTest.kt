@@ -13,6 +13,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
@@ -82,6 +84,7 @@ class AdminRepairsUiTest {
             waitFor("Saved on this phone.")
 
             tab("Analytics")
+            ui.onNodeWithTag("staff_analytics_list").performScrollToNode(hasText("By room"))
             waitFor("By room")
 
             tab("Account")

@@ -21,5 +21,11 @@ data class StreetReport(
     /** Optional photos, saved in this app's private storage (file URIs). Never uploaded. */
     val imageUris: List<String> = emptyList(),
     val createdDate: LocalDate,
-    val status: StreetStatus
+    val status: StreetStatus,
+    /** Null for guest and legacy reports; never infer an owner from the current session. */
+    val ownerEmail: String? = null
 )
+
+fun StreetReport.belongsTo(session: Session?): Boolean =
+    session?.role == Role.RESIDENT && ownerEmail != null &&
+        ownerEmail.equals(session.email, ignoreCase = true)

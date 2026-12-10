@@ -41,14 +41,14 @@ class PermitZonesLiveUiTest {
             ui.onNodeWithText("CM", useUnmergedTree = false).performScrollTo().performClick()
             ui.onNodeWithText("Zone code: CM").assertIsDisplayed()
             ui.onNodeWithText("Council status: In force").assertIsDisplayed()
-            ui.onNodeWithText("Close zone details").performClick()
+            ui.onNodeWithText("Close").performClick()
             // Each code button must reveal its own real data, including when the chip row scrolls.
             data.zones.forEach { zone ->
                 ui.onNodeWithText(zone.code).performScrollTo().performClick()
                 ui.onNodeWithText(zone.name).assertIsDisplayed()
                 ui.onNodeWithText("Zone code: ${zone.code}").assertIsDisplayed()
                 ui.onNodeWithText("Council status: ${zone.status}").assertIsDisplayed()
-                ui.onNodeWithText("Close zone details").performClick()
+                ui.onNodeWithText("Close").performClick()
             }
         } finally { profiles.save(original) }
     }

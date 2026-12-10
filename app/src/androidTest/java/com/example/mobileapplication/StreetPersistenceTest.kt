@@ -79,6 +79,36 @@ class StreetPersistenceTest {
         } finally { db.close(); context.deleteDatabase(name) }
     }
 
+    @Test fun versionThreeMigrationKeepsUnownedReportsAndPersistsNewAccountOwnership() = runBlocking {
+        val name = "owner-migration-${UUID.randomUUID()}.db"
+        val path = context.getDatabasePath(name)
+        path.parentFile!!.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(path, null).use { old ->
+            old.execSQL("""CREATE TABLE repair_requests (`reference` TEXT NOT NULL PRIMARY KEY,
+                `room` TEXT NOT NULL, `issueType` TEXT NOT NULL, `description` TEXT NOT NULL,
+                `appointmentPreference` TEXT NOT NULL, `createdEpochDay` INTEGER NOT NULL,
+                `status` TEXT NOT NULL, `photoUris` TEXT NOT NULL, `isSample` INTEGER NOT NULL)""")
+            old.execSQL("""CREATE TABLE street_reports (`reference` TEXT NOT NULL PRIMARY KEY,
+                `category` TEXT NOT NULL, `description` TEXT NOT NULL, `locationLabel` TEXT NOT NULL,
+                `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `photos` TEXT NOT NULL,
+                `createdEpochDay` INTEGER NOT NULL, `status` TEXT NOT NULL)""")
+            old.execSQL("INSERT INTO street_reports VALUES ('SR-2026-0099','POTHOLE','Preserve legacy report','Park Street',51.45,-2.60,'',20779,'SUBMITTED')")
+            old.version = 3
+        }
+        var db = open(name)
+        try {
+            val repository = StreetReportRepository(seedSamples = false, dao = db.streetReportDao())
+            repository.load()
+            val legacy = repository.reports.value.single()
+            assertNull(legacy.ownerEmail)
+            assertFalse(legacy.belongsTo(Session("resident@example.com", Role.RESIDENT)))
+            val own = repository.save(StreetCategory.POTHOLE, "Owned report", "Park Street", ownerEmail = "resident@example.com")
+            db.close(); db = open(name)
+            assertEquals("resident@example.com", db.streetReportDao().getAll().single { it.reference == own.reference }.ownerEmail)
+            assertEquals(2, db.streetReportDao().getAll().size)
+        } finally { db.close(); context.deleteDatabase(name) }
+    }
+
     @Test fun versionOneMigrationKeepsHousingAndAllowsStreetReports() = runBlocking {
         val name = "migration-test-${UUID.randomUUID()}.db"
         val path = context.getDatabasePath(name)

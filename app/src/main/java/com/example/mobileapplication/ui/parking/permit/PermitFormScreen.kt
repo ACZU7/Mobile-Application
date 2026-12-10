@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +38,7 @@ import java.time.ZoneOffset
  */
 @Composable
 fun PermitFormScreen(permit: ResidentPermit?, onSave: (ResidentPermit) -> Unit, onBack: () -> Unit, today: LocalDate = LocalDate.now(),
-    savedVehicle: String = permit?.vehicleRegistration.orEmpty(), saving: Boolean = false, saveFailed: Boolean = false) {
+    savedVehicle: String = permit?.vehicleRegistration.orEmpty(), saving: Boolean = false, saveFailed: Boolean = false, zones: List<com.example.mobileapplication.data.model.CouncilPermitZone> = emptyList(), requireCouncilZones: Boolean = false) {
     var zone by rememberSaveable { mutableStateOf(permit?.zoneCode.orEmpty()) }
     var vehicle by rememberSaveable { mutableStateOf(savedVehicle) }
     var vehicleEdited by rememberSaveable { mutableStateOf(false) }
@@ -57,7 +58,24 @@ fun PermitFormScreen(permit: ResidentPermit?, onSave: (ResidentPermit) -> Unit, 
                 Modifier.widthIn(max = Dimens.MaxContentWidth).fillMaxWidth().verticalScroll(rememberScrollState()).padding(Dimens.ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)
             ) {
-                PermitField(zone, { zone = it }, R.string.permit_field_zone, errors.zone, ImeAction.Next, R.string.permit_field_zone_hint)
+                if (zones.isEmpty()) {
+                    if (requireCouncilZones) Text(stringResource(R.string.permit_zones_unavailable))
+                    else PermitField(zone, { zone = it }, R.string.permit_field_zone, errors.zone, ImeAction.Next, R.string.permit_field_zone_hint)
+                } else {
+                    var expanded by remember { mutableStateOf(false) }
+                    Text(stringResource(R.string.permit_field_zone), style = MaterialTheme.typography.labelLarge)
+                    Box {
+                        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth().then(Modifier.testTag("permit_zone_select"))) {
+                            Text(zones.find { it.code.equals(zone, true) }?.let { "${it.name} (${it.code})" } ?: zone.ifBlank { stringResource(R.string.permit_choose_zone) })
+                        }
+                        DropdownMenu(expanded, { expanded = false }) {
+                            zones.filter { it.active }.distinctBy { it.code }.sortedBy { it.name }.forEach { option ->
+                                DropdownMenuItem(text = { Text("${option.name} (${option.code})") }, onClick = { zone = option.code; expanded = false })
+                            }
+                        }
+                    }
+                    if (checked && zones.none { it.active && it.code.equals(zone, true) }) FieldError(stringResource(R.string.permit_error_choose_zone))
+                }
                 PermitField(vehicle, { vehicle = it; vehicleEdited = true }, R.string.permit_field_vehicle, errors.vehicle, ImeAction.Done, R.string.permit_vehicle_profile_hint)
                 Text(stringResource(R.string.permit_field_expiry), style = MaterialTheme.typography.titleSmall)
                 form.expiry?.let { Text(formatDate(it), style = MaterialTheme.typography.bodyLarge) }
@@ -66,8 +84,9 @@ fun PermitFormScreen(permit: ResidentPermit?, onSave: (ResidentPermit) -> Unit, 
                 if (saveFailed) FieldError(stringResource(R.string.permit_save_failed))
                 PrimaryButton(stringResource(R.string.permit_save), {
                     checked = true
-                    form.toPermit(today)?.let(onSave)
-                }, enabled = !saving)
+                    if (zones.isEmpty() || zones.any { it.active && it.code.equals(zone, true) }) form.toPermit(today)?.let(onSave)
+                }, enabled = !saving && (!requireCouncilZones || zones.isNotEmpty()))
+                SecondaryButton(stringResource(R.string.parking_cancel), onBack, enabled = !saving)
             }
         }
     }
