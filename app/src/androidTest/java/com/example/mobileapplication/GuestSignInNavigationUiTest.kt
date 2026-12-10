@@ -2,6 +2,7 @@ package com.example.mobileapplication
 
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -119,8 +120,13 @@ class GuestSignInNavigationUiTest {
         ui.onNodeWithText("Sign in").performScrollTo().performClick()
         waitFor("Continue as guest")
         ui.onNode(hasSetTextAction() and hasText("Email")).performTextInput("resident@example.com")
-        ui.onNode(hasSetTextAction() and hasText("Password")).performTextInput("Resident-Demo-2026")
-        ui.onAllNodesWithText("Sign in")[0].performScrollTo().performClick()
+        val password = ui.onNode(hasSetTextAction() and hasText("Password"))
+        password.performTextInput("Resident-Demo-2026")
+        // Login's own button: the guest screen's "Sign in" can still be in the tree underneath.
+        val passwordBottom = password.fetchSemanticsNode().boundsInRoot.bottom
+        val buttons = ui.onAllNodes(hasText("Sign in") and hasClickAction())
+        val index = buttons.fetchSemanticsNodes().indexOfFirst { it.boundsInRoot.top >= passwordBottom }
+        buttons[index].performScrollTo().performClick()
 
         // Home, with Login and the guest's screens gone.
         waitFor("How can we help you today?")
