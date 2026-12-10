@@ -202,6 +202,9 @@ fun BristolCityCompanionApp(openRentAccount: Boolean = false, onRentAccountOpene
                 .weight(1f)
                 .padding(contentPadding)
                 .consumeWindowInsets(innerPadding)
+                // With the rail, the space it doesn't fill (below its last tab) is the surface
+                // colour, not the teal Home background behind the Scaffold.
+                .then(if (showNavigation && useRail) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
         ) {
             // Phones on their side and tablets: the tabs go down the side, so the screens keep their height.
             if (showNavigation && useRail) NavigationRail(
