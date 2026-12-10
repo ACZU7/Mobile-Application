@@ -92,6 +92,13 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
         onUnavailable = { locationMessage = R.string.street_location_unavailable },
         onDenied = { locationMessage = R.string.street_location_denied }
     )
+    val deniedRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(locationMessage) {
+        if (locationMessage == R.string.street_location_denied) {
+            withFrameNanos {} // Let the message and button be laid out first.
+            deniedRequester.bringIntoView()
+        }
+    }
     var editing by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
     StreetPage(R.string.street_title, leave) {
@@ -132,13 +139,20 @@ fun StreetFormScreen(state: StreetFormState, onCategory: (StreetCategory) -> Uni
             state.pinPlaced -> R.string.street_check_pin
             else -> null
         }
-        (addressMessage ?: locationMessage)?.let {
+        val locationDenied = locationMessage == R.string.street_location_denied
+        (addressMessage ?: locationMessage.takeUnless { locationDenied })?.let {
             Text(stringResource(it), style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
+        // Location refused for good: the message and its settings button sit together, scrolled into view.
+        if (locationDenied) Column(Modifier.bringIntoViewRequester(deniedRequester),
+            verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
+            Text(stringResource(R.string.street_location_denied), style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            AppSettingsButton()
+        }
         state.locationError?.let { StreetError(it) }
         SecondaryButton(stringResource(R.string.street_use_location), requestLocation)
-        if (locationMessage == R.string.street_location_denied) AppSettingsButton()
         }
         OutlinedTextField(value = state.description, onValueChange = onDescription,
             label = { Text(stringResource(R.string.street_description)) },
