@@ -37,7 +37,7 @@ class HomeProfileIntegrationTest {
         visible("Find parking")
         screenshot("01-home")
         val tabOf = mapOf("Find parking" to "Parking", "Permit zones" to "Parking", "Report a street issue" to "Streets",
-            "Clean Air Zone" to "Streets", "Report a repair" to "Housing", "Rent account" to "Housing")
+            "Clean Air Zone" to "Parking", "Report a repair" to "Housing", "Rent account" to "Housing")
         listOf("Find parking" to "Search car parks or addresses", "Permit zones" to "Your resident's permit",
             "Report a street issue" to "Submit report", "Clean Air Zone" to "Check vehicle",
             "Report a repair" to "Which room is the problem in?", "Rent account" to "Pay rent").forEach { (tile, destination) ->

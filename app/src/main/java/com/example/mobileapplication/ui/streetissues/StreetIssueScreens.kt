@@ -13,6 +13,7 @@ import org.osmdroid.views.MapView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -310,30 +312,52 @@ fun StreetStatusScreen(report: StreetReport?, onReports: () -> Unit, onBack: () 
     }
 }
 
-/** Mockup screen 6: photo thumbnails with a remove button, then an add tile while fewer than the maximum. Also used by Housing repairs. */
+/**
+ * Mockup screen 6: photo thumbnails with a remove button, then an add tile while fewer than the maximum.
+ * The photos with their remove buttons, then "Add photo". They wrap onto a second row
+ * when they don't fit, so every photo and its remove button stay fully visible.
+ * Also used by Housing repairs, which passes its own [photoDescription] for screen readers.
+ */
 @Composable
-internal fun StreetPhotoRow(photos: List<String>, canAdd: Boolean, onAdd: () -> Unit, onRemove: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
-        photos.forEachIndexed { index, photo ->
-            Box(Modifier.size(width = PhotoTileWidth, height = PhotoTileHeight)) {
-                StreetPhoto(photo, Modifier.fillMaxSize(), stringResource(R.string.street_photo_description, index + 1))
-                val removeDescription = stringResource(R.string.street_photo_remove, index + 1)
-                Surface(onClick = { onRemove(photo) }, shape = CircleShape, color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
-                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(Dimens.ButtonHeight)) {
-                    Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Close, removeDescription, Modifier.size(20.dp)) }
-                }
-            }
-        }
-        if (canAdd) {
-            Surface(onClick = onAdd, shape = MaterialTheme.shapes.medium, color = MaterialTheme.extendedColors.chipNeutral,
-                modifier = Modifier.size(width = PhotoTileWidth, height = PhotoTileHeight)) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(Dimens.GroupSpacing)) {
-                    Icon(Icons.Default.PhotoCamera, null, tint = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(if (photos.isEmpty()) R.string.street_photo_add else R.string.street_photo_add_another),
-                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center)
+internal fun StreetPhotoRow(
+    photos: List<String>,
+    canAdd: Boolean,
+    onAdd: () -> Unit,
+    onRemove: (String) -> Unit,
+    @StringRes photoDescription: Int = R.string.street_photo_description
+) {
+    // Tiles: each photo (by its index), then null for "Add photo".
+    val tiles: List<Int?> = photos.indices.toList() + if (canAdd) listOf(null) else emptyList()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val perRow = photoTilesPerRow(maxWidth, PhotoTileWidth, Dimens.CardSpacing)
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
+            tiles.chunked(perRow).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.CardSpacing)) {
+                    row.forEach { index ->
+                        if (index != null) {
+                            val photo = photos[index]
+                            Box(Modifier.size(width = PhotoTileWidth, height = PhotoTileHeight)) {
+                                StreetPhoto(photo, Modifier.fillMaxSize(), stringResource(photoDescription, index + 1))
+                                val removeDescription = stringResource(R.string.street_photo_remove, index + 1)
+                                Surface(onClick = { onRemove(photo) }, shape = CircleShape, color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f),
+                                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(Dimens.ButtonHeight)) {
+                                    Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Close, removeDescription, Modifier.size(20.dp)) }
+                                }
+                            }
+                        } else {
+                            Surface(onClick = onAdd, shape = MaterialTheme.shapes.medium, color = MaterialTheme.extendedColors.chipNeutral,
+                                modifier = Modifier.size(width = PhotoTileWidth, height = PhotoTileHeight)) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                                    modifier = Modifier.padding(Dimens.GroupSpacing)) {
+                                    Icon(Icons.Default.PhotoCamera, null, tint = MaterialTheme.colorScheme.primary)
+                                    Text(stringResource(if (photos.isEmpty()) R.string.street_photo_add else R.string.street_photo_add_another),
+                                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -351,4 +375,8 @@ internal fun StreetPhoto(uri: String, modifier: Modifier, description: String? =
 }
 
 private val PhotoTileWidth = 150.dp
+
+/** How many photo tiles of [tileWidth] fit side by side in [width], with [spacing] between them. At least one. */
+internal fun photoTilesPerRow(width: Dp, tileWidth: Dp, spacing: Dp): Int =
+    ((width + spacing) / (tileWidth + spacing)).toInt().coerceAtLeast(1)
 private val PhotoTileHeight = 112.dp

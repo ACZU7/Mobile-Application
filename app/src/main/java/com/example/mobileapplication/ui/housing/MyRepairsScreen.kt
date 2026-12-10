@@ -115,9 +115,12 @@ private fun RepairRow(request: RepairRequest, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        },
-        trailing = {
-            StatusChip(text = stringResource(request.status.labelRes), type = request.status.chipType)
+            // On its own line, so a long title has the full width.
+            StatusChip(
+                text = stringResource(request.status.labelRes),
+                type = request.status.chipType,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
     )
 }

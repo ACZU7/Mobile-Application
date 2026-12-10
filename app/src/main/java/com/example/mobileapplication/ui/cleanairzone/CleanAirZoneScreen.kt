@@ -63,6 +63,7 @@ import com.example.mobileapplication.R
 import com.example.mobileapplication.data.repository.SampleVehicleRepository
 import com.example.mobileapplication.domain.cleanairzone.CazRulesEngine
 import com.example.mobileapplication.domain.cleanairzone.RegistrationError
+import com.example.mobileapplication.ui.shared.DemoNotice
 import com.example.mobileapplication.ui.shared.PrimaryButton
 import com.example.mobileapplication.ui.shared.SecondaryButton
 import com.example.mobileapplication.ui.shared.TopBar
@@ -142,6 +143,11 @@ fun CleanAirZoneScreen(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                val lookupNotSetUp = state.liveLookup && !state.lookupConfigured
+                if (lookupNotSetUp) {
+                    Spacer(Modifier.height(Dimens.ScreenPadding))
+                    LookupNotSetUpNotice()
+                }
                 Spacer(Modifier.height(24.dp))
                 NumberPlateField(
                     value = state.registration,
@@ -154,6 +160,7 @@ fun CleanAirZoneScreen(
                     Spacer(Modifier.height(4.dp))
                 }
                 state.error?.let {
+                    Spacer(Modifier.height(4.dp))
                     FieldError(it.messageRes)
                     Spacer(Modifier.height(4.dp))
                 }
@@ -162,21 +169,38 @@ fun CleanAirZoneScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = if (state.liveLookup) stringResource(R.string.caz_live_lookup_notice) else stringResource(R.string.caz_demo_hint, demoRegistrations.joinToString(", ")),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                // The DVLA promise is only shown when the lookup can actually be used.
+                if (!lookupNotSetUp) {
+                    // A clear gap, so the DVLA notice doesn't read as part of the format hint.
+                    Spacer(Modifier.height(Dimens.CardSpacing))
+                    Text(
+                        text = if (state.liveLookup) stringResource(R.string.caz_live_lookup_notice) else stringResource(R.string.caz_demo_hint, demoRegistrations.joinToString(", ")),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Spacer(Modifier.height(Dimens.ScreenPadding))
-                PrimaryButton(text = stringResource(if (state.loading) R.string.caz_live_loading else R.string.caz_check_button), onClick = onCheck, enabled = !state.loading)
-                state.lookupError?.let { error ->
+                val checkText = stringResource(if (state.loading) R.string.caz_live_loading else R.string.caz_check_button)
+                if (lookupNotSetUp) {
+                    // The lookup can't work, so the official checker is the main action.
+                    PrimaryButton(stringResource(R.string.caz_official_checker_button), onOpenOfficialChecker)
+                    state.officialCheckerFallbackUrl?.let {
+                        Spacer(Modifier.height(Dimens.GroupSpacing))
+                        LinkFallbackMessage(it)
+                    }
+                    Spacer(Modifier.height(Dimens.CardSpacing))
+                    SecondaryButton(text = checkText, onClick = onCheck, enabled = !state.loading)
+                } else {
+                    PrimaryButton(text = checkText, onClick = onCheck, enabled = !state.loading)
+                }
+                state.lookupError?.takeIf { showsLookupError(it, lookupNotSetUp) }?.let { error ->
                     val message = when (error) {
                         com.example.mobileapplication.data.remote.VehicleLookupError.NOT_CONFIGURED -> R.string.caz_live_not_configured
                         com.example.mobileapplication.data.remote.VehicleLookupError.NOT_FOUND -> R.string.caz_live_not_found
                         com.example.mobileapplication.data.remote.VehicleLookupError.RATE_LIMITED -> R.string.caz_live_rate_limited
                         com.example.mobileapplication.data.remote.VehicleLookupError.UNAVAILABLE -> R.string.caz_live_unavailable
                     }
+                    Spacer(Modifier.height(Dimens.CardSpacing))
                     FieldError(message)
                 }
                 state.vehicleDetails?.let { details ->
@@ -201,7 +225,7 @@ fun CleanAirZoneScreen(
                     }
                     Text(stringResource(R.string.caz_live_charge_unknown), style = MaterialTheme.typography.bodySmall)
                 }
-                if (state.liveLookup) {
+                if (state.liveLookup && !lookupNotSetUp) {
                     Spacer(Modifier.height(Dimens.CardSpacing))
                     SecondaryButton(stringResource(R.string.caz_official_checker_button), onOpenOfficialChecker)
                     state.officialCheckerFallbackUrl?.let { LinkFallbackMessage(it) }
@@ -324,9 +348,11 @@ private fun PlateTextField(
                 modifier = Modifier.padding(horizontal = Dimens.CardSpacing, vertical = Dimens.CardSpacing)
             ) {
                 if (value.isEmpty()) {
+                    // Smaller than the plate lettering, so the words fit at large font sizes.
                     Text(
                         text = stringResource(R.string.caz_plate_placeholder),
-                        style = textStyle.copy(color = plateText.copy(alpha = 0.35f))
+                        style = MaterialTheme.typography.titleLarge.copy(color = plateText.copy(alpha = 0.6f)),
+                        textAlign = TextAlign.Center
                     )
                 }
                 innerTextField()
@@ -361,6 +387,18 @@ private fun SavedVehicleChip(registration: String, onClick: () -> Unit) {
         border = null,
         modifier = Modifier.semantics { contentDescription = description }
     )
+}
+
+/**
+ * Shown at the top when the DVLA lookup isn't set up, so people know before they
+ * tap anything that only the official checker can give an answer.
+ */
+@Composable
+private fun LookupNotSetUpNotice() {
+    // The app's info box, as used for the demo notice.
+    DemoNotice {
+        Text(stringResource(R.string.caz_live_not_configured), style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 /** Width of the bridge illustration next to the intro text. */
@@ -445,6 +483,13 @@ private fun CleanAirZonePreview(state: CleanAirZoneState, darkTheme: Boolean = f
     }
 }
 
+/** Preview when the DVLA lookup isn't set up: the notice at the top and the official checker first. */
+@Preview(showBackground = true, heightDp = 700)
+@Composable
+private fun CleanAirZoneLookupNotSetUpPreview() {
+    CleanAirZonePreview(CleanAirZoneState(liveLookup = true, lookupConfigured = false))
+}
+
 /** Preview before anything is typed, showing the placeholder plate. */
 @Preview(showBackground = true, heightDp = 700)
 @Composable
@@ -502,3 +547,12 @@ private fun CleanAirZoneUnknownPreview() {
         CleanAirZoneState(registration = "AB12 CDE", result = CazRulesEngine.check("AB12 CDE", null))
     )
 }
+
+/**
+ * Whether to show a lookup [error] under the button. "Not connected yet" is skipped when the
+ * notice at the top already says it, so the same message isn't on the screen twice.
+ */
+internal fun showsLookupError(
+    error: com.example.mobileapplication.data.remote.VehicleLookupError,
+    lookupNotSetUp: Boolean
+): Boolean = !(lookupNotSetUp && error == com.example.mobileapplication.data.remote.VehicleLookupError.NOT_CONFIGURED)

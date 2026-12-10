@@ -86,7 +86,7 @@ class ProfileConsistencyUiTest {
         waitFor("Save a postcode in Profile")
         ui.onAllNodesWithText("Nearest to saved postcode", substring = true).assertCountEquals(0)
         assertEquals(originalReports, reports.reports.value)
-        tab("Profile"); tap("Sign out"); waitFor("Continue as guest"); tap("Continue as guest")
+        tab("Profile"); tap("Sign out"); tap("Yes, sign out"); waitFor("Continue as guest"); tap("Continue as guest")
         waitFor("Find parking")
         openPermit(); waitFor("Sign in to see your permit")
         ui.onAllNodesWithText("XX77 XXX").assertCountEquals(0)

@@ -2,7 +2,7 @@
 
 ## Test approach
 
-**Current results (9 December 2026, merged main):** 345 unit tests pass; debug, release and test builds and lint pass; the full emulator run passed 47 cases with 8 fixture-dependent cases skipped and no failures. See [profile consistency verification](evidence/profile-consistency-2026-12-09/README.md). These results supersede earlier totals.
+**Current results (9 December 2026, after the final-review fixes on `fix/mohammad-review`):** 385 unit tests pass; debug and release builds and lint pass (0 lint errors); the full emulator run passed 45 cases with 11 opt-in cases skipped as designed and no failures. See [Fixed by Mohammad](final-review.md#5-fixed-by-mohammad). These results supersede earlier totals, including the 345 unit / 47 emulator run on merged main earlier the same day.
 
 The dated sections below are kept as history. Each one applies to the version tested on that date, so earlier sample-data, staff-parking-editor and prototype-geography results are superseded by the live-data integration of 8–9 December.
 
@@ -41,6 +41,7 @@ Test every acceptance criterion manually on the primary emulator. Repeat key tes
 | Add my permit | 2026-12-06 | Passed: empty and wrong fields show errors; a valid permit is saved; a reminder that is on moves to the new date (unit test). | Coding agent | [form](evidence/organisation/20-permit-form.png), [saved](evidence/organisation/21-permit-saved.png) |
 | T04 / T05 (street report) | 2026-12-06 | Passed: changing the address moves the pin and the report saves that place; an address that cannot be found must be placed by tapping the map; Back on a half-filled form asks "Discard this report?"; a failed Submit scrolls to the first error; staff pins at the same address are separated. | Coding agent | [moved pin](evidence/organisation/22-street-report-moved-pin.png), [discard](evidence/organisation/23-discard-report.png), [staff map](evidence/organisation/28-staff-map.png) |
 | Full test run | 2026-12-06 | 326 unit tests passed. 44 instrumented tests: 38 passed and 6 opt-in tests were skipped as designed. The 6 opt-in tests were then run separately with their arguments and passed; the system gallery test needed a second try. The reminder test was run without restarting the phone. | Coding agent | Test output |
+| Final-review fixes (Mohammad) | 2026-12-09 | Passed: 385 unit tests; 56 instrumented cases, 45 passed and 11 opt-in cases skipped as designed, none failed. Release build and lint passed. Screens checked on the emulator at normal size, largest font and density 320. | Coding agent | [Final review, section 5](final-review.md#5-fixed-by-mohammad), [screenshots](evidence/fixes-mohammad/) |
 
 ## Final test summary (2 December 2026)
 

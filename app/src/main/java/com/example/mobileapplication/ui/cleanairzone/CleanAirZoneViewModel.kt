@@ -37,6 +37,10 @@ import kotlinx.coroutines.launch
  * @property savedRegistration The vehicle saved in the demo profile, formatted
  * for display (for example "AB12 CDE"), or null if none is saved. When set, the
  * screen offers a "Check my saved vehicle" chip.
+ * @property liveLookup True when the app uses the DVLA lookup rather than the sample vehicles.
+ * @property lookupConfigured False when the DVLA lookup is in use but not set up (no server
+ * address or token in local.properties). The screen then says so at the top and makes the
+ * official checker the main button.
  */
 data class CleanAirZoneState(
     val registration: String = "",
@@ -45,6 +49,7 @@ data class CleanAirZoneState(
     val officialCheckerFallbackUrl: String? = null,
     val savedRegistration: String? = null,
     val liveLookup: Boolean = false,
+    val lookupConfigured: Boolean = true,
     val loading: Boolean = false,
     val vehicleDetails: com.example.mobileapplication.data.remote.VehicleDetails? = null,
     val lookupError: com.example.mobileapplication.data.remote.VehicleLookupError? = null
@@ -67,7 +72,8 @@ class CleanAirZoneViewModel(
     private val vehicleLookup: com.example.mobileapplication.data.remote.VehicleLookup? = null
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(CleanAirZoneState(liveLookup = vehicleLookup != null))
+    private val lookupConfigured = vehicleLookup?.isConfigured ?: true
+    private val _state = MutableStateFlow(initialState())
     private var lookupJob: kotlinx.coroutines.Job? = null
 
     /** The current state of the checker, observed by the screen. */
@@ -85,7 +91,8 @@ class CleanAirZoneViewModel(
                     _state.update { it.copy(savedRegistration = formatted) }
                     if (vehicleLookup != null && (formatted != null || enteredWasSaved)) {
                         onRegistrationChanged(formatted.orEmpty())
-                        if (formatted != null) onCheck()
+                        // Only look it up when the lookup can work; otherwise the plate is just filled in.
+                        if (formatted != null && lookupConfigured) onCheck()
                     }
                 }
         }
@@ -104,8 +111,10 @@ class CleanAirZoneViewModel(
      */
     fun onRegistrationChanged(text: String) {
         lookupJob?.cancel()
-        _state.update { CleanAirZoneState(registration = text, savedRegistration = it.savedRegistration, liveLookup = vehicleLookup != null) }
+        _state.update { initialState().copy(registration = text, savedRegistration = it.savedRegistration) }
     }
+
+    private fun initialState() = CleanAirZoneState(liveLookup = vehicleLookup != null, lookupConfigured = lookupConfigured)
 
     /**
      * Called when the user taps "Check my saved vehicle": fills the plate field

@@ -53,6 +53,9 @@ sealed interface SignInResult {
     /** The email or password is wrong. Deliberately does not say which. */
     data object InvalidCredentials : SignInResult
 
+    /** Wrong again, and the next wrong attempt will block sign-in: one try left. */
+    data object LastAttemptLeft : SignInResult
+
     /** Too many wrong attempts; sign-in is blocked for [secondsLeft] more seconds. */
     data class LockedOut(val secondsLeft: Int) : SignInResult
 }
@@ -61,7 +64,7 @@ sealed interface SignInResult {
 interface SessionManager {
     val session: Flow<Session?>
 
-    /** Ends the session and clears the saved profile, so the next person can't see it. */
+    /** Ends the session. Each account's saved profile stays on the phone for its next sign-in. */
     suspend fun signOut()
 }
 
@@ -77,16 +80,13 @@ interface SessionManager {
  * @param store Where the session and lockout state are saved.
  * @param accounts The accounts that can sign in.
  * @param now The current time in epoch milliseconds, replaceable in tests.
- * @param clearProfile Deletes the saved profile (name, email, postcode, vehicle). Called when
- * signing out and when continuing as a guest, so nobody sees the previous person's details.
  * @param hashContext Where the (deliberately slow) password hashing runs. Tests pass an immediate context.
  */
 class AuthRepository(
     private val store: AuthStore,
     private val accounts: List<DemoAccount> = DemoAccounts.all,
     private val now: () -> Long = System::currentTimeMillis,
-    private val hashContext: CoroutineContext = Dispatchers.Default,
-    private val clearProfile: suspend () -> Unit = {}
+    private val hashContext: CoroutineContext = Dispatchers.Default
 ) : SessionManager {
 
     override val session: Flow<Session?> = store.state.map { it.session }.distinctUntilChanged()
@@ -126,28 +126,23 @@ class AuthRepository(
                 state.copy(failedAttempts = attempts)
             }
         }
-        val lockedAfter = store.state.first().lockedUntilMillis - failedAt
-        return if (lockedAfter > 0) SignInResult.LockedOut(ceilSeconds(lockedAfter)) else SignInResult.InvalidCredentials
+        val after = store.state.first()
+        val lockedAfter = after.lockedUntilMillis - failedAt
+        return when {
+            lockedAfter > 0 -> SignInResult.LockedOut(ceilSeconds(lockedAfter))
+            after.failedAttempts == MAX_FAILED_ATTEMPTS - 1 -> SignInResult.LastAttemptLeft
+            else -> SignInResult.InvalidCredentials
+        }
     }
 
-    /** Saves a guest session ("Continue as guest"). */
+    /** Saves a guest session ("Continue as guest"). Guests see no saved profile and change none. */
     suspend fun continueAsGuest() {
-        clearProfileSafely()
         store.update { it.copy(session = Session.Guest) }
     }
 
+    /** Ends the session. Profiles are kept per account (see [DataStoreProfileRepository]). */
     override suspend fun signOut() {
-        clearProfileSafely()
         store.update { it.copy(session = null) }
-    }
-
-    /** A profile file that can't be written must not stop anyone signing out. */
-    private suspend fun clearProfileSafely() {
-        try {
-            clearProfile()
-        } catch (_: IOException) {
-            // It is tried again when the next person continues as a guest.
-        }
     }
 
     /** Holds the limits and the app-wide instance. */
@@ -168,10 +163,7 @@ class AuthRepository(
         /** The repository shared by the whole app, saving to DataStore. */
         fun getInstance(context: Context): AuthRepository =
             instance ?: synchronized(this) {
-                instance ?: AuthRepository(
-                    store = DataStoreAuthStore(context),
-                    clearProfile = DataStoreProfileRepository(context)::clear
-                ).also { instance = it }
+                instance ?: AuthRepository(store = DataStoreAuthStore(context)).also { instance = it }
             }
     }
 }

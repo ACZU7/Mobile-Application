@@ -8,6 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.example.mobileapplication.ui.shared.FullScreenPhoto
 import com.example.mobileapplication.ui.streetissues.StreetPhoto
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +29,8 @@ import com.example.mobileapplication.ui.shared.StatusChipType
 import com.example.mobileapplication.ui.theme.Dimens
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.temporal.ChronoField
 import java.util.Locale
 
 /**
@@ -69,10 +77,12 @@ fun RepairDetailsCard(
 /**
  * The photos attached to a repair, as a row of small thumbnails. Reuses the Streets photo
  * composable, so photos are loaded off the main thread and shown the right way up.
- * Used on the confirmation and progress screens.
+ * Used on the confirmation and progress screens. Tapping one opens it full screen.
  */
 @Composable
 fun RepairPhotoThumbnails(photos: List<String>, modifier: Modifier = Modifier) {
+    // The photo open full screen, by its index; null when none is.
+    var opened by rememberSaveable { mutableStateOf<Int?>(null) }
     Row(
         horizontalArrangement = Arrangement.spacedBy(Dimens.GroupSpacing),
         modifier = modifier.horizontalScroll(rememberScrollState())
@@ -80,9 +90,16 @@ fun RepairPhotoThumbnails(photos: List<String>, modifier: Modifier = Modifier) {
         photos.forEachIndexed { index, uri ->
             StreetPhoto(
                 uri = uri,
-                modifier = Modifier.size(width = 96.dp, height = 72.dp),
+                modifier = Modifier
+                    .size(width = 96.dp, height = 72.dp)
+                    .clickable(onClickLabel = stringResource(R.string.photo_open_full_screen)) { opened = index },
                 description = stringResource(R.string.housing_photo_description, index + 1)
             )
+        }
+    }
+    opened?.let { index ->
+        photos.getOrNull(index)?.let { uri ->
+            FullScreenPhoto(uri, stringResource(R.string.housing_photo_description, index + 1)) { opened = null }
         }
     }
 }
@@ -104,12 +121,25 @@ private fun DetailRow(@StringRes labelRes: Int, value: String) {
 val RepairStatus.chipType: StatusChipType
     get() = when (this) {
         RepairStatus.SUBMITTED -> StatusChipType.SUBMITTED
-        RepairStatus.APPOINTMENT_BOOKED, RepairStatus.IN_PROGRESS -> StatusChipType.IN_PROGRESS
+        RepairStatus.APPOINTMENT_BOOKED -> StatusChipType.APPOINTMENT
+        RepairStatus.IN_PROGRESS -> StatusChipType.IN_PROGRESS
         RepairStatus.COMPLETED -> StatusChipType.FIXED
     }
 
-/** UK date style, for example "22 Oct 2026", whatever the phone's language. */
-private val ukDateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.UK)
+/** The month names, always three letters: "Sep", never "Sept" (which newer Java uses for the UK). */
+private val shortMonths: Map<Long, String> =
+    listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        .mapIndexed { index, name -> (index + 1).toLong() to name }
+        .toMap()
+
+/** One date pattern for the whole app, for example "14 Sep 2026", whatever the phone's language. */
+private val ukDateFormatter: DateTimeFormatter = DateTimeFormatterBuilder()
+    .appendValue(ChronoField.DAY_OF_MONTH)
+    .appendLiteral(' ')
+    .appendText(ChronoField.MONTH_OF_YEAR, shortMonths)
+    .appendLiteral(' ')
+    .appendValue(ChronoField.YEAR, 4)
+    .toFormatter(Locale.UK)
 
 /** Formats a date the UK way, for example "22 Oct 2026". */
 fun formatDate(date: LocalDate): String = date.format(ukDateFormatter)

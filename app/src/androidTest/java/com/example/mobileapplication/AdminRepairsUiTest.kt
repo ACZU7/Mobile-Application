@@ -79,14 +79,15 @@ class AdminRepairsUiTest {
             ui.onNode(hasText(desiredLabel) and hasAnyAncestor(isPopup())).performClick()
             ui.onAllNodes(hasText("Update") and isEnabled()).onFirst().performClick()
             ui.waitUntil(10_000) { runBlocking { repairs.getRequest(request.reference)?.status == desired } }
-            waitFor("Saved on this device.")
+            waitFor("Saved on this phone.")
 
             tab("Analytics")
             waitFor("By room")
 
             tab("Account")
-            waitFor("Signed in as admin@example.com (Admin)")
+            waitFor("Signed in as admin@example.com (Staff)")
             tap("Sign out")
+            tap("Yes, sign out")
             waitFor("Continue as guest")
             com.example.mobileapplication.data.repository.AuthRepository.getInstance(context)
                 .signIn("resident@example.com", "Resident-Demo-2026")

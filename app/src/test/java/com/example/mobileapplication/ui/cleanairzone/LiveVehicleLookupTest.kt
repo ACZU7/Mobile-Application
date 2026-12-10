@@ -66,4 +66,38 @@ class LiveVehicleLookupTest {
         assertNotNull(vm.state.value.error)
         assertEquals(0, requests)
     }
+
+    private val notSetUp = object : VehicleLookup {
+        override val isConfigured = false
+        override suspend fun find(registration: String): VehicleDetails =
+            throw VehicleLookupException(VehicleLookupError.NOT_CONFIGURED)
+    }
+
+    @Test fun lookupNotSetUp_isKnownBeforeAnythingIsTapped() {
+        val vm = CleanAirZoneViewModel(vehicleLookup = notSetUp)
+        assertTrue(vm.state.value.liveLookup)
+        assertFalse(vm.state.value.lookupConfigured)
+        vm.onRegistrationChanged("AB12CDE")
+        assertFalse(vm.state.value.lookupConfigured)
+    }
+
+    @Test fun lookupNotSetUp_savedVehicleFillsThePlateWithoutCheckingIt() {
+        val vm = CleanAirZoneViewModel(savedVehicle = kotlinx.coroutines.flow.flowOf("AB12CDE"), vehicleLookup = notSetUp)
+        assertEquals("AB12 CDE", vm.state.value.registration)
+        assertNull(vm.state.value.lookupError)
+    }
+
+    @Test fun configuredLookup_reportsItIsSetUp() {
+        val vm = CleanAirZoneViewModel(vehicleLookup = VehicleLookup { error("not called") })
+        assertTrue(vm.state.value.lookupConfigured)
+    }
+
+    @Test fun configurationCheck_needsAnHttpsAddressAndAToken() {
+        assertFalse(isVehicleLookupConfigured("", ""))
+        assertFalse(isVehicleLookupConfigured("https://example.com/lookup", ""))
+        assertFalse(isVehicleLookupConfigured("http://example.com/lookup", "token"))
+        assertTrue(isVehicleLookupConfigured("https://example.com/lookup", "token"))
+        assertTrue(isVehicleLookupConfigured("http://10.0.2.2:8080/lookup", "token"))
+        assertFalse(VehicleLookupApi("", "").isConfigured)
+    }
 }

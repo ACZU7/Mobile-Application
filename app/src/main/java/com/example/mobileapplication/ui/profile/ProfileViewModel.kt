@@ -177,8 +177,8 @@ class ProfileViewModel(
     }
 
     /**
-     * Called when the user taps "Sign out" (or "Sign in" as a guest). Ends the session
-     * and clears the profile. The app shell then returns to Login.
+     * Called when the user taps "Sign out" (or "Sign in" as a guest). Ends the session;
+     * the profile is kept for the same account. The app shell then returns to Login.
      */
     fun signOut() {
         viewModelScope.launch { sessions.signOut() }

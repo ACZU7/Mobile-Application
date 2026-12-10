@@ -34,7 +34,8 @@ class AuthRepositoryTest {
 
     @Test
     fun fifthWrongAttempt_blocksForThirtySeconds_evenWithTheRightPassword() = runTest {
-        repeat(4) { assertEquals(SignInResult.InvalidCredentials, repository.signIn("admin@example.com", "wrong")) }
+        repeat(3) { assertEquals(SignInResult.InvalidCredentials, repository.signIn("admin@example.com", "wrong")) }
+        assertEquals(SignInResult.LastAttemptLeft, repository.signIn("admin@example.com", "wrong"))
 
         assertEquals(SignInResult.LockedOut(30), repository.signIn("admin@example.com", "wrong"))
 
@@ -68,5 +69,14 @@ class AuthRepositoryTest {
 
         repository.signOut()
         assertNull(repository.session.first())
+    }
+
+    @Test
+    fun continueAsGuest_onlySavesAGuestSession() = runTest {
+        repository.signIn("resident@example.com", "Resident-Demo-2026")
+        repository.continueAsGuest()
+
+        assertEquals(Session.Guest, repository.session.first())
+        assertEquals(0, store.current.failedAttempts)
     }
 }

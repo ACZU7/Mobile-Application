@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -64,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withResumed
 import com.example.mobileapplication.R
+import com.example.mobileapplication.ui.navigation.AdaptiveLayout
 import com.example.mobileapplication.data.model.AppointmentPreference
 import com.example.mobileapplication.data.model.IssueType
 import com.example.mobileapplication.data.model.RepairRequest
@@ -150,7 +152,8 @@ fun HomeScreen(
                 val services = state.services.filter { it.group == group }
                 if (services.isNotEmpty()) {
                     SectionHeading(stringResource(group.labelRes))
-                    ServiceRow(services, onServiceSelected)
+                    // Two tiles to a row, as in the rest of Home.
+                    services.chunked(2).forEach { row -> ServiceRow(row, onServiceSelected) }
                 }
             }
             if (state.isGuest && !searching) {
@@ -178,6 +181,8 @@ private fun HomeHeader(
             TimeOfDay.EVENING -> stringResource(R.string.home_greeting_evening, name)
         }
     } ?: stringResource(R.string.home_greeting_welcome)
+    // Phones on their side: a smaller greeting and no subtitle, so the services stay in view.
+    val short = AdaptiveLayout.isShortHeight(LocalConfiguration.current.screenHeightDp)
 
     Box(
         contentAlignment = Alignment.TopCenter,
@@ -189,23 +194,25 @@ private fun HomeHeader(
             modifier = Modifier
                 .widthIn(max = Dimens.MaxContentWidth)
                 .fillMaxWidth()
-                .padding(start = Dimens.ScreenPadding, end = Dimens.ScreenPadding, top = 16.dp)
+                .padding(start = Dimens.ScreenPadding, end = Dimens.ScreenPadding, top = if (short) Dimens.GroupSpacing else 16.dp)
         ) {
             Text(
                 text = greeting,
-                style = MaterialTheme.typography.headlineMedium,
+                style = if (short) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.extendedColors.onHomeHeader,
                 // Hidden (but still taking its space) until the profile is read, so "Welcome" doesn't flash.
                 modifier = Modifier
                     .alpha(if (state.isLoaded) 1f else 0f)
                     .semantics { heading() }
             )
-            Text(
-                text = stringResource(R.string.home_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.extendedColors.onHomeHeader
-            )
-            Spacer(Modifier.height(Dimens.ScreenPadding))
+            if (!short) {
+                Text(
+                    text = stringResource(R.string.home_subtitle),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.extendedColors.onHomeHeader
+                )
+            }
+            Spacer(Modifier.height(if (short) Dimens.GroupSpacing else Dimens.ScreenPadding))
             HomeSearchField(query = query, onQueryChanged = onQueryChanged, onClearQuery = onClearQuery)
             // Decorative drawing of the Clifton Suspension Bridge; screen readers skip it.
             // Left out on short screens (landscape phones) so the tiles stay in view.
@@ -219,7 +226,7 @@ private fun HomeHeader(
                     .fillMaxWidth()
                     .height(BridgeHeight)
                     .padding(top = Dimens.GroupSpacing)
-            ) else Spacer(Modifier.height(Dimens.ScreenPadding))
+            ) else Spacer(Modifier.height(if (short) Dimens.GroupSpacing else Dimens.ScreenPadding))
         }
     }
 }

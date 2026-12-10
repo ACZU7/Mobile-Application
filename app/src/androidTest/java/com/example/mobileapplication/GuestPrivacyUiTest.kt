@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -14,8 +15,10 @@ import com.example.mobileapplication.data.model.Role
 import com.example.mobileapplication.data.model.UserProfile
 import com.example.mobileapplication.data.repository.AuthRepository
 import com.example.mobileapplication.data.repository.DataStoreProfileRepository
+import com.example.mobileapplication.data.repository.SignInResult
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -46,9 +49,11 @@ class GuestPrivacyUiTest {
         tab("Profile")
         waitFor("Signed in as resident@example.com (Resident)")
         ui.onNodeWithText("Sign out").performScrollTo().performClick()
+        ui.onNodeWithText("Yes, sign out").performClick()
         waitFor("Continue as guest")
-        assertTrue(runBlocking { profile.profile.first() }.isEmpty)
         ui.onNodeWithText("Continue as guest").performScrollTo().performClick()
+        // A guest sees no saved profile.
+        ui.waitUntil(10_000) { runBlocking { profile.profile.first() }.isEmpty }
 
         // Home: the sign-in card instead of Aisha's name and repair.
         waitFor(signInTitle)
@@ -79,11 +84,15 @@ class GuestPrivacyUiTest {
     }
 
     @Test
-    fun theSignInCardOnHome_opensLogin() {
+    fun theSignInCardOnHome_opensLogin_andBackReturnsAsAGuest() {
         runBlocking { AuthRepository.getInstance(context).continueAsGuest() }
         waitFor(signInTitle)
         ui.onNodeWithText("Sign in").performScrollTo().performClick()
         waitFor("Continue as guest")
+
+        pressBack()
+        waitFor(signInTitle)
+        assertEquals(Role.GUEST, runBlocking { AuthRepository.getInstance(context).session.first() }?.role)
     }
 
     @Test
@@ -104,5 +113,30 @@ class GuestPrivacyUiTest {
         waitFor("Sign in")
         waitFor("Sign in to report a repair")
         ui.onAllNodesWithText("Which room is the problem in?").assertCountEquals(0)
+    }
+
+    /** Each account keeps its own profile: a staff sign-in in between doesn't touch the resident's. */
+    @Test
+    fun residentThenStaffThenResident_keepsTheResidentsProfile() {
+        val auth = AuthRepository.getInstance(context)
+        val profile = DataStoreProfileRepository(context)
+        val resident = UserProfile(name = "Aisha Khan", postcode = "BS1 5TR", vehicleRegistration = "IB15PTL")
+        runBlocking { profile.save(resident) }
+        waitFor("Aisha", substring = true)
+
+        runBlocking {
+            auth.signOut()
+            assertTrue(auth.signIn("admin@example.com", "Admin-Demo-2026") is SignInResult.Success)
+            assertTrue(profile.profile.first().isEmpty)
+            auth.signOut()
+            assertTrue(auth.signIn("resident@example.com", "Resident-Demo-2026") is SignInResult.Success)
+            assertEquals(resident, profile.profile.first())
+        }
+
+        tab("Profile")
+        waitFor("Aisha Khan")
+        listOf("Postcode, BS1 5TR", "Saved vehicle registration, IB15 PTL").forEach { row ->
+            ui.waitUntil(10_000) { ui.onAllNodesWithContentDescription(row).fetchSemanticsNodes().isNotEmpty() }
+        }
     }
 }

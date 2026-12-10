@@ -24,6 +24,9 @@ sealed interface LoginError {
     /** Wrong email or password. Deliberately doesn't say which. */
     data object InvalidCredentials : LoginError
 
+    /** Wrong email or password, with a warning that the next wrong one blocks sign-in. */
+    data object LastAttemptLeft : LoginError
+
     /** Too many wrong attempts; sign-in is blocked for [secondsLeft] seconds. */
     data class LockedOut(val secondsLeft: Int) : LoginError
 }
@@ -41,7 +44,10 @@ data class LoginUiState(
     @param:StringRes val passwordError: Int? = null,
     val error: LoginError? = null,
     val isSigningIn: Boolean = false
-)
+) {
+    /** False while signing in or while sign-in is blocked, so the button can't be tapped. */
+    val canSignIn: Boolean get() = !isSigningIn && error !is LoginError.LockedOut
+}
 
 /**
  * The ViewModel for the Login screen (the "VM" in MVVM).
@@ -74,7 +80,7 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
     /** Called when the user taps "Sign in" or the keyboard's Done key. */
     fun onSignIn() {
         val current = _state.value
-        if (current.isSigningIn) return
+        if (!current.canSignIn) return
         val emailError = when {
             current.email.isBlank() -> R.string.login_error_email_empty
             !ProfileFormValidator.isValidEmail(current.email) -> R.string.login_error_email_format
@@ -94,6 +100,9 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
                 is SignInResult.Success -> _state.update { LoginUiState() }
                 SignInResult.InvalidCredentials -> _state.update {
                     it.copy(isSigningIn = false, password = "", error = LoginError.InvalidCredentials)
+                }
+                SignInResult.LastAttemptLeft -> _state.update {
+                    it.copy(isSigningIn = false, password = "", error = LoginError.LastAttemptLeft)
                 }
                 is SignInResult.LockedOut -> {
                     _state.update {
