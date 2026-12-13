@@ -15,7 +15,7 @@ enum class AppArea {
     /** The resident tabs: Home, Parking, Streets, Housing, Profile and everything inside them. */
     RESIDENT,
 
-    /** The admin section: Reports, Repairs, Parking, Analytics, Account. */
+    /** The admin section: Reports, Repairs, Analytics, Account. */
     ADMIN
 }
 

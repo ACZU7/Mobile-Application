@@ -4,7 +4,7 @@ package com.example.mobileapplication.domain.cleanairzone
  * Checks that what the user typed looks like a UK registration.
  *
  * It only checks the format. It never tries to identify a real vehicle; the
- * Clean Air Zone checker looks the plate up in sample data only.
+ * Clean Air Zone screen then asks the DVLA lookup for the vehicle details.
  *
  * It is plain Kotlin with no string resources, so it can be unit tested without
  * Android. The screen turns each [RegistrationError] into a message from `strings.xml`.

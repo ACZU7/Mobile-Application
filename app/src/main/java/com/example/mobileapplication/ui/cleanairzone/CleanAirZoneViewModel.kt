@@ -58,9 +58,9 @@ data class CleanAirZoneState(
 /**
  * The ViewModel for the Clean Air Zone checker (the "VM" in MVVM).
  *
- * It holds what the user types, checks the format with [RegistrationValidator],
- * looks the plate up in the [SampleVehicleRepository] and asks [CazRulesEngine]
- * for a prototype result. The screen only reads [state] and calls the event functions.
+ * It holds what the user types, checks the format with [RegistrationValidator], then asks the
+ * DVLA lookup (`vehicleLookup`) for the vehicle details. The sample vehicles and [CazRulesEngine] are
+ * only used when no lookup is given (tests and previews). The screen reads [state] and calls the events.
  *
  * @param repository Where the sample vehicles come from. Tests can pass their own instance.
  * @param savedVehicle The registration saved in the demo profile (null when none),
