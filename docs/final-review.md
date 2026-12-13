@@ -234,3 +234,18 @@ The permit-form cases now wait for the loaded council picker. Street location re
 392 unit tests passed (0 skipped, 0 failed); release build passed; lint passed with 0 errors and 107 warnings. Exactly one full device run recorded 44 passed, 11 skipped and 5 failed. The five integration-test corrections and focused rerun results are recorded separately in [integration evidence](evidence/pr18-main-integration/README.md), so the full run is not presented as clean. Its profile account-switch, guest-report isolation and GPS street-name cases passed.
 
 The separate PR 18 focused correction run passed 10 cases, with 0 skips and 0 failures, including all five originally failed cases and all three permit-form cases. Full-run totals remain 44 passed, 11 skipped and 5 failed; no second full run was performed.
+
+## 6. Final state (10 December 2026)
+
+Each of us fixed the findings on our own screens, and the other member tested each pull request on the emulator before it was merged.
+
+| PR | By | What it fixed |
+|---|---|---|
+| 18 | Omar | Omar's findings on Parking, permits, Streets and the staff Reports and Analytics |
+| 19 | Mohammad | Mohammad's findings on Home, Profile, Housing, the Clean Air Zone, sign-in and the staff area |
+| 20 | Mohammad | The rest of Mohammad's findings and the Housing sign-in crash |
+| 21 | Mohammad, on Omar's screens (agreed with Omar) | Safe screen lookup, the discard test, the settings button, a shorter search label on small screens and the street-name fallback |
+
+All 74 findings and 31 text fixes are resolved on main.
+
+Final checks on main after PR 21: 399 unit tests passed, 0 failed; `assembleRelease` builds; lint reports 0 errors and 107 warnings; one full `connectedDebugAndroidTest` run on a wiped emulator ran 64 cases: 53 passed, 11 skipped (they need live data, permissions or other apps) and 0 failed; the vehicle server's 2 tests pass (`node --test`).
