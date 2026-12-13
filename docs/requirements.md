@@ -17,14 +17,14 @@ Priorities use MoSCoW (Must, Should, Could).
 | FR03 | View car park details and directions. | Omar Abdelatty | Must | Selecting a car park opens its details; Directions opens a maps app or shows a clear fallback. |
 | FR04 | Report a street issue. | Omar Abdelatty | Must | A user selects an issue type, writes a description, adds up to three optional photos, sets the location by address or map pin and submits. Invalid input is highlighted, and Back on a half-filled report asks before discarding it. |
 | FR05 | Track street reports. | Omar Abdelatty | Must | A saved report appears in My reports with a reference and status (Submitted, In progress, Fixed). |
-| FR06 | Report a housing repair. | Mohammad AlAbwah | Must | A signed-in resident completes four steps (room, problem, up to three photos, appointment preference); each step is validated, and a failed save keeps the answers. |
-| FR07 | Track repairs. | Mohammad AlAbwah | Must | A saved repair appears in My repairs with a reference and progress. |
-| FR08 | Check a vehicle for the Clean Air Zone. | Mohammad AlAbwah (DVLA lookup: Omar Abdelatty) | Must | A valid UK registration, typed or taken from Profile, shows the vehicle's DVLA details when the vehicle-api backend is configured, or a clear unavailable message when it is not. The official Clean Air Zone checker is always offered; the app makes no charge decision. |
-| FR09 | Provide shared navigation. | Omar Abdelatty + Mohammad AlAbwah | Must | A bottom bar reaches Home, Parking, Streets, Housing and Profile; every service tab opens the same kind of menu; Back behaves predictably. |
+| FR06 | Report a housing repair. | Mohammad Alabweh | Must | A signed-in resident completes four steps (room, problem, up to three photos, appointment preference); each step is validated, and a failed save keeps the answers. |
+| FR07 | Track repairs. | Mohammad Alabweh | Must | A saved repair appears in My repairs with a reference and progress. |
+| FR08 | Check a vehicle for the Clean Air Zone. | Mohammad Alabweh (DVLA lookup: Omar Abdelatty) | Must | A valid UK registration, typed or taken from Profile, shows the vehicle's DVLA details when the vehicle-api backend is configured, or a clear unavailable message when it is not. The official Clean Air Zone checker is always offered; the app makes no charge decision. |
+| FR09 | Provide shared navigation. | Omar Abdelatty + Mohammad Alabweh | Must | A bottom bar reaches Home, Parking, Streets, Housing and Profile; every service tab opens the same kind of menu; Back behaves predictably. |
 | FR10 | Manage street reports as staff. | Omar Abdelatty | Must | Staff filter reports, see them on a map and as counts, and change their status; residents see the new status. Staff cannot edit council parking records. |
-| FR11 | Sign in with roles. | Mohammad AlAbwah | Must | Residents and staff sign in with demo accounts (salted PBKDF2 hashes, lockout after five failures); guests can continue without an account; staff get a separate area; guests see a "Sign in" card instead of personal pages. |
-| FR12 | Personal Home and Profile. | Mohammad AlAbwah | Should | Home shows the resident's own activity first, then services grouped by area. Profile saves a name, postcode and vehicle that Home, Parking, permits and the Clean Air Zone reuse. |
-| FR13 | Manage repairs as staff. | Mohammad AlAbwah | Should | Staff open a repair, see its photos and details, and change its status; the resident sees the change in My repairs. |
+| FR11 | Sign in with roles. | Mohammad Alabweh | Must | Residents and staff sign in with demo accounts (salted PBKDF2 hashes, lockout after five failures); guests can continue without an account; staff get a separate area; guests see a "Sign in" card instead of personal pages. |
+| FR12 | Personal Home and Profile. | Mohammad Alabweh | Should | Home shows the resident's own activity first, then services grouped by area. Profile saves a name, postcode and vehicle that Home, Parking, permits and the Clean Air Zone reuse. |
+| FR13 | Manage repairs as staff. | Mohammad Alabweh | Should | Staff open a repair, see its photos and details, and change its status; the resident sees the change in My repairs. |
 | FR14 | Check permit zones. | Omar Abdelatty | Should | The council's permit-zone boundaries (Pinpoint layer 204) are drawn, including holes and separate parts; the saved postcode or device location is matched to a zone approximately; each zone links to the council's official rules. |
 
 ## Quality-core requirements
@@ -32,8 +32,8 @@ Priorities use MoSCoW (Must, Should, Could).
 | ID | Requirement | Owner | Acceptance criteria |
 |---|---|---|---|
 | QR01 | Save a personal parking permit with an expiry reminder. | Omar Abdelatty | A resident adds or changes their permit; after notification permission is granted, a WorkManager reminder follows the saved expiry date. |
-| QR02 | View rent balance and history and set a reminder. | Mohammad AlAbwah | Sample rent data is shown; a WorkManager reminder is scheduled for 9am three days before payment and survives the app closing. |
-| QR03 | Keep saved data. | Omar Abdelatty + Mohammad AlAbwah | Reports, repairs, profile, permits and settings are kept after the app closes, using Room and DataStore. |
+| QR02 | View rent balance and history and set a reminder. | Mohammad Alabweh | Sample rent data is shown; a WorkManager reminder is scheduled for 9am three days before payment and survives the app closing. |
+| QR03 | Keep saved data. | Omar Abdelatty + Mohammad Alabweh | Reports, repairs, profile, permits and settings are kept after the app closes, using Room and DataStore. |
 
 ## Non-functional requirements
 

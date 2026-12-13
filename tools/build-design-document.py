@@ -355,7 +355,7 @@ page('Mobile App Design Document (UFCF7H-15-3)',0)
 para('Bristol City Companion','Title')
 para('Parking, street reporting and housing: a native Android pilot','Subtitle')
 picture(ASSETS/'launcher-actual.png',2.7)
-para('Omar Abdelatty and Mohammad AlAbwah','Subtitle')
+para('Omar Abdelatty and Mohammad Alabweh','Subtitle')
 if not PUBLIC:
     para(f'Student numbers: Omar {student_number}; Mohammad awaiting confirmation.')
 para('2026/27 coursework - revised 2 December 2026')
@@ -564,6 +564,6 @@ para('OpenAI Codex assisted with source verification, diagram preparation, imple
 
 doc.core_properties.title='Bristol City Companion - Mobile App Design'
 doc.core_properties.subject='UFCF7H-15-3 coursework design revision'
-doc.core_properties.author='Omar Abdelatty and Mohammad AlAbwah'
+doc.core_properties.author='Omar Abdelatty and Mohammad Alabweh'
 doc.save(OUT)
 print(OUT)
