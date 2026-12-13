@@ -2,11 +2,16 @@
 
 Screenshots, test logs and verification notes, one folder per feature or check. Each folder applies to the version tested on its date. **Start with the two most recent folders**; older folders are kept to show how the app developed.
 
-## Current review branch
+## Final fixes (10 December, merged)
 
-[Final review resolutions](../final-review.md#follow-up-changes) link the updated screenshots and machine-readable results in [review-regressions](review-regressions/). These changes are not merged yet.
+| Folder | What it shows |
+|---|---|
+| [fixes-mohammad](fixes-mohammad/README.md) | Mohammad's final-review fixes on his screens (PR 19 and PR 20), including the Housing sign-in crash |
+| [fixes-omar-final](fixes-omar-final/README.md) | The last small round on Omar's screens, agreed with Omar (PR 21) |
+| [review-regressions](review-regressions/README.md) | Omar's final-review fixes (PR 18): layouts, font size, dark mode and permission checks |
+| [pr18-main-integration](pr18-main-integration/README.md) | How PR 18 was merged with main and the emulator runs on that branch |
 
-## Previous merged snapshots
+## Previous snapshots
 
 | Folder | What it shows |
 |---|---|
