@@ -5,7 +5,7 @@
 | Contributor | Responsibility |
 |---|---|
 | Omar Abdelatty | Parking, permit zones, Streets, staff street-report management and analytics |
-| Mohammad AlAbwah | Home, Profile, Housing, Clean Air Zone, authentication, staff shell and repair management |
+| Mohammad Alabweh | Home, Profile, Housing, Clean Air Zone, authentication, staff shell and repair management |
 | Shared | Requirements, design, navigation integration, testing and assessment deliverables |
 
 Git commits and merged pull requests retain individual implementation history. The feature allocations describe responsibility; later integration work does not change original authorship.

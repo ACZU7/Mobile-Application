@@ -7,7 +7,7 @@ Bristol City Companion is a native Android coursework pilot using Kotlin, Compos
 | Owner | Features |
 |---|---|
 | Omar Abdelatty | Parking, permit zones, Streets, staff Reports and Analytics |
-| Mohammad AlAbwah | Home, Profile, Housing, Clean Air Zone, authentication, staff shell and Repairs |
+| Mohammad Alabweh | Home, Profile, Housing, Clean Air Zone, authentication, staff shell and Repairs |
 | Shared | Navigation, shared components, integration, design, testing and submission |
 
 ## Current scope

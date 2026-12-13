@@ -1,6 +1,6 @@
 # Bristol City Companion
 
-Native Android pilot app for Bristol City Council, built for UFCF7H-15-3 Mobile Applications at UWE Bristol by **Group 7: Mohammad AlAbwah and Omar Abdelatty**. It brings three council service areas into one app (Parking, Streets and travel, and Housing) with a separate staff area for council officers.
+Native Android pilot app for Bristol City Council, built for UFCF7H-15-3 Mobile Applications at UWE Bristol by **Group 7: Mohammad Alabweh and Omar Abdelatty**. It brings three council service areas into one app (Parking, Streets and travel, and Housing) with a separate staff area for council officers.
 
 Built with Kotlin, Jetpack Compose, Material 3 and feature-based MVVM.
 
