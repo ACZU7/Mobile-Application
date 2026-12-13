@@ -2,7 +2,7 @@
 
 ## Test approach
 
-**Current results (9 December 2026, after the final-review fixes on `fix/mohammad-review`):** 385 unit tests pass; debug and release builds and lint pass (0 lint errors); the full emulator run passed 45 cases with 11 opt-in cases skipped as designed and no failures. See [Fixed by Mohammad](final-review.md#5-fixed-by-mohammad). These results supersede earlier totals, including the 345 unit / 47 emulator run on merged main earlier the same day.
+**Current results (10 December 2026, main after PR 21):** 399 unit tests passed, 0 failed; `assembleRelease` builds; lint reports 0 errors and 107 warnings; one full `connectedDebugAndroidTest` run on a wiped emulator ran 64 cases: 53 passed, 11 skipped (they need live data, permissions or other apps) and 0 failed; the vehicle server's 2 tests pass (`node --test`). These results supersede every earlier total in this document. See [Final state](#final-state--10-december-2026).
 
 The dated sections below are kept as history. Each one applies to the version tested on that date, so earlier sample-data, staff-parking-editor and prototype-geography results are superseded by the live-data integration of 8–9 December.
 
@@ -214,3 +214,17 @@ The [review resolution record](final-review.md#follow-up-changes) covers all 74 
 Latest JVM totals: 392 passed, 0 skipped, 0 failed. Release build and lint passed (0 errors, 107 warnings). One full connectedDebugAndroidTest run: 44 passed, 11 special-fixture skips, 5 failed. Original failures, corrections and the separate focused results are preserved in [integration verification](evidence/pr18-main-integration/README.md). Resident-to-staff-to-resident profile retention, guest-report isolation and GPS street-name saving passed in the full run. No second full run was executed.
 
 The separate PR 18 focused correction run passed 10 cases, with 0 skips and 0 failures, including all five originally failed cases and all three permit-form cases. Full-run totals remain 44 passed, 11 skipped and 5 failed; no second full run was performed.
+
+## Final state – 10 December 2026
+
+Tested on main after PR 21 (`7add9ff`).
+
+| Check | Result |
+|---|---|
+| Unit tests (`testDebugUnitTest`) | 399 passed, 0 failed |
+| Release build (`assembleRelease`) | Builds |
+| Lint | 0 errors, 107 warnings |
+| Emulator tests (`connectedDebugAndroidTest`, one full run on a wiped emulator) | 64 cases: 53 passed, 11 skipped (need live data, permissions or other apps), 0 failed |
+| Vehicle server (`node --test`) | 2 tests pass |
+
+Screenshots of the final fixes: [Mohammad's fixes](evidence/fixes-mohammad/) and [final polish on Omar's screens](evidence/fixes-omar-final/).
