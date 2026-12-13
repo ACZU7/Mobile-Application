@@ -4,6 +4,8 @@ Native Android pilot app for Bristol City Council, built for UFCF7H-15-3 Mobile 
 
 Built with Kotlin, Jetpack Compose, Material 3 and feature-based MVVM.
 
+**Demo video:** [Watch the video on OneDrive](https://uweacuk-my.sharepoint.com/:v:/g/personal/mohammad2_alabweh_live_uwe_ac_uk/cQpopgRsglAJRY9h-BOYygQaEgUDvd1FYnhkJYTkF2XjszF8ew) (under 8 minutes: an overview, then each of us demonstrates and explains our own code).
+
 ## Guide for markers
 
 ### 1. Run the app
@@ -85,6 +87,7 @@ Final checks (10 December 2026, main after PR 21): 399 unit tests passed, 0 fail
 | Design specification and mockups | [docs/design/ui-spec.md](docs/design/ui-spec.md), [docs/design/ui-mockups.png](docs/design/ui-mockups.png) |
 | Design report | [docs/design/Bristol-City-Companion-Design-Document.pdf](docs/design/Bristol-City-Companion-Design-Document.pdf) |
 | Contribution mini report and video link | [docs/Contribution-Mini-Report.pdf](docs/Contribution-Mini-Report.pdf) |
+| Demo video | [OneDrive](https://uweacuk-my.sharepoint.com/:v:/g/personal/mohammad2_alabweh_live_uwe_ac_uk/cQpopgRsglAJRY9h-BOYygQaEgUDvd1FYnhkJYTkF2XjszF8ew) |
 | Technical decisions | [docs/technical-decisions.md](docs/technical-decisions.md) |
 | Ownership and scope | [docs/implementation-plan.md](docs/implementation-plan.md) |
 | First-time user review (48 issues and fixes) | [docs/first-time-user-review.md](docs/first-time-user-review.md) |
